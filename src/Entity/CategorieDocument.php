@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\CategorieDocumentRepository;
@@ -18,14 +20,14 @@ class CategorieDocument implements \Stringable
     #[ORM\Column(length: 150)]
     private ?string $libelle = null;
 
-    #[ORM\OneToMany(targetEntity: CategorieDocument::class, mappedBy: 'categorieParent')]
+    #[ORM\OneToMany(mappedBy: 'categorieParent', targetEntity: CategorieDocument::class)]
     #[ORM\OrderBy(['libelle' => 'ASC'])]
     private Collection $enfants;
 
     #[ORM\ManyToOne(targetEntity: self::class)]
     private ?self $categorieParent = null;
 
-    #[ORM\OneToMany(mappedBy: 'categorie', targetEntity: DocumentsInternes::class)]
+    #[ORM\OneToMany(mappedBy: 'categorieDocument', targetEntity: DocumentsInternes::class)]
     #[ORM\OrderBy(['fichier' => 'ASC'])]
     private Collection $documentsInternes;
 
@@ -77,23 +79,21 @@ class CategorieDocument implements \Stringable
         return $this->documentsInternes;
     }
 
-    public function addDocumentsInterne(DocumentsInternes $documentsInterne): self
+    public function addDocumentsInterne(DocumentsInternes $documentsInternes): self
     {
-        if (!$this->documentsInternes->contains($documentsInterne)) {
-            $this->documentsInternes->add($documentsInterne);
-            $documentsInterne->setCategorie($this);
+        if (!$this->documentsInternes->contains($documentsInternes)) {
+            $this->documentsInternes->add($documentsInternes);
+            $documentsInternes->setCategorie($this);
         }
 
         return $this;
     }
 
-    public function removeDocumentsInterne(DocumentsInternes $documentsInterne): self
+    public function removeDocumentsInterne(DocumentsInternes $documentsInternes): self
     {
-        if ($this->documentsInternes->removeElement($documentsInterne)) {
-            // set the owning side to null (unless already changed)
-            if ($documentsInterne->getCategorie() === $this) {
-                $documentsInterne->setCategorie(null);
-            }
+        // set the owning side to null (unless already changed)
+        if ($this->documentsInternes->removeElement($documentsInternes) && $documentsInternes->getCategorie() === $this) {
+            $documentsInternes->setCategorie(null);
         }
 
         return $this;
@@ -107,23 +107,21 @@ class CategorieDocument implements \Stringable
         return $this->enfants;
     }
 
-    public function addEnfant(CategorieDocument $enfant): self
+    public function addEnfant(CategorieDocument $categorieDocument): self
     {
-        if (!$this->enfants->contains($enfant)) {
-            $this->enfants->add($enfant);
-            $enfant->setCategorieParent($this);
+        if (!$this->enfants->contains($categorieDocument)) {
+            $this->enfants->add($categorieDocument);
+            $categorieDocument->setCategorieParent($this);
         }
 
         return $this;
     }
 
-    public function removeEnfant(CategorieDocument $enfant): self
+    public function removeEnfant(CategorieDocument $categorieDocument): self
     {
-        if ($this->enfants->removeElement($enfant)) {
-            // set the owning side to null (unless already changed)
-            if ($enfant->getCategorieParent() === $this) {
-                $enfant->setCategorieParent(null);
-            }
+        // set the owning side to null (unless already changed)
+        if ($this->enfants->removeElement($categorieDocument) && $categorieDocument->getCategorieParent() === $this) {
+            $categorieDocument->setCategorieParent(null);
         }
 
         return $this;

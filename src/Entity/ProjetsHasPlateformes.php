@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\ProjetsHasPlateformesRepository;
@@ -10,23 +12,19 @@ use Stringable;
  * ProjetsHasPlateformes
  */
 #[ORM\Entity(repositoryClass: ProjetsHasPlateformesRepository::class)]
-#[ORM\Table]
 class ProjetsHasPlateformes implements Stringable
 {
-    /**
-     * @var integer
-     */
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
     #[ORM\ManyToOne(targetEntity: 'Projets', inversedBy: 'plateformes')]
     #[ORM\JoinColumn(name: 'projets_id', referencedColumnName: 'id')]
-    private ?Projets $projet = null;
+    private ?Projets $projets = null;
 
     #[ORM\ManyToOne(targetEntity: 'Plateformes', inversedBy: 'projets')]
-    private ?Plateformes $plateforme = null;
+    private ?Plateformes $plateformes = null;
 
 
     public function __toString(): string
@@ -36,10 +34,8 @@ class ProjetsHasPlateformes implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -49,12 +45,10 @@ class ProjetsHasPlateformes implements Stringable
     /**
      * Set projet
      *
-     *
-     * @return ProjetsHasPlateformes
      */
-    public function setProjet(Projets $projet = null)
+    public function setProjet(Projets $projets = null): static
     {
-        $this->projet = $projet;
+        $this->projets = $projets;
 
         return $this;
     }
@@ -66,18 +60,16 @@ class ProjetsHasPlateformes implements Stringable
      */
     public function getProjet()
     {
-        return $this->projet;
+        return $this->projets;
     }
 
     /**
      * Set plateforme
      *
-     *
-     * @return ProjetsHasPlateformes
      */
-    public function setPlateforme(Plateformes $plateforme = null)
+    public function setPlateforme(Plateformes $plateformes = null): static
     {
-        $this->plateforme = $plateforme;
+        $this->plateformes = $plateformes;
 
         return $this;
     }
@@ -89,6 +81,6 @@ class ProjetsHasPlateformes implements Stringable
      */
     public function getPlateforme()
     {
-        return $this->plateforme;
+        return $this->plateformes;
     }
 }

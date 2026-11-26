@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Entity\Equipes;
@@ -27,15 +29,16 @@ class EquipesCrudController extends AbstractCrudController
 
     public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
     {
-        $result = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
+        $queryBuilder = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
 
         if (!$this->isGranted('ROLE_ADMINISTRATEUR')) {
             # Getting data User wise
-            $result->where('entity.responsable = :user')
-                ->setParameter('user', $this->getUser()->getId());
+            $queryBuilder->where('entity.responsable = :user')
+                ->orWhere('entity.coResponsable = :user')
+                ->setParameter('user', $this->getUser()?->getId());
         }
 
-        return $result;
+        return $queryBuilder;
 
     }
 
@@ -60,8 +63,9 @@ class EquipesCrudController extends AbstractCrudController
             TextField::new('slug', 'Slug (URL)'),
             BooleanField::new('active', 'Equipe active'),
             AssociationField::new('responsable', 'Responsable de l\'équipe')->setCrudController( MembresCrestic::class),
+            AssociationField::new('coResponsable', 'Co-Responsable de l\'équipe')->setCrudController( MembresCrestic::class),
             TextEditorField::new('themeRecherche', 'Thème de recherche')->setFormType(CKEditorType::class)->hideOnIndex()->setNumOfRows(20),
-            ImageField::new('image', 'Image d\'illustration')->hideOnIndex()->setUploadDir('/public/uploads/equipes/')
+            ImageField::new('image', "Image d'illustration")->hideOnIndex()->setUploadDir('/public/uploads/equipes/')
 
 
         ];

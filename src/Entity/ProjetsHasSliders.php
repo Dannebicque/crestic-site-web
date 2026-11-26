@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\ProjetsHasSlidersRepository;
@@ -10,13 +12,9 @@ use Stringable;
  * ProjetsHasSliders
  */
 #[ORM\Entity(repositoryClass: ProjetsHasSlidersRepository::class)]
-#[ORM\Table]
 class ProjetsHasSliders implements Stringable
 {
-    /**
-     * @var integer
-     */
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
@@ -25,7 +23,7 @@ class ProjetsHasSliders implements Stringable
     #[ORM\JoinColumn(name: 'projets_id', referencedColumnName: 'id')]
     private ?Projets $projet = null;
 
-    #[ORM\ManyToOne(targetEntity: 'Slider', inversedBy: 'projets', cascade: ['persist'])]
+    #[ORM\ManyToOne(targetEntity: 'Slider', cascade: ['persist'], inversedBy: 'projets')]
     private ?Slider $slider = null;
 
 
@@ -36,10 +34,8 @@ class ProjetsHasSliders implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -48,10 +44,8 @@ class ProjetsHasSliders implements Stringable
     /**
      * Set projet
      *
-     *
-     * @return ProjetsHasSliders
      */
-    public function setProjet(Projets $projet = null)
+    public function setProjet(Projets $projet = null): static
     {
         $this->projet = $projet;
 
@@ -71,10 +65,8 @@ class ProjetsHasSliders implements Stringable
     /**
      * Set slider
      *
-     *
-     * @return ProjetsHasSliders
      */
-    public function setSlider(Slider $slider = null)
+    public function setSlider(Slider $slider = null): static
     {
         $this->slider = $slider;
 
@@ -86,7 +78,7 @@ class ProjetsHasSliders implements Stringable
      *
      * @return Slider
      */
-    public function getSlider()
+    public function getSlider(): ?\App\Entity\Slider
     {
         return $this->slider;
     }

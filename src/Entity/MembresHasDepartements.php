@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\MembresHasDepartementsRepository;
@@ -10,21 +12,20 @@ use Stringable;
  * MembresHasDepartements
  */
 #[ORM\Entity(repositoryClass: MembresHasDepartementsRepository::class)]
-#[ORM\Table]
 class MembresHasDepartements implements Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
 
     #[ORM\ManyToOne(targetEntity: MembresCrestic::class, fetch: 'EAGER')]
-    private ?MembresCrestic $membre = null;
+    private ?MembresCrestic $membresCrestic = null;
 
     #[ORM\ManyToOne(targetEntity: 'Departements', inversedBy: 'equipes')]
     #[ORM\JoinColumn(name: 'departement_id', referencedColumnName: 'id')]
-    private ?Departements $departement = null;
+    private ?Departements $departements = null;
 
     public function __toString(): string
     {
@@ -33,10 +34,8 @@ class MembresHasDepartements implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -46,23 +45,21 @@ class MembresHasDepartements implements Stringable
      */
     public function getMembre()
     {
-        return $this->membre;
+        return $this->membresCrestic;
     }
 
-    public function setMembre(mixed $membre)
+    public function setMembre(mixed $membre): void
     {
-        $this->membre = $membre;
+        $this->membresCrestic = $membre;
     }
 
     /**
      * Set departement
      *
-     *
-     * @return EquipesHasDepartements
      */
-    public function setDepartement(Departements $departement = null)
+    public function setDepartement(Departements $departements = null): void
     {
-        $this->departement = $departement;
+        $this->departements = $departements;
     }
 
     /**
@@ -72,6 +69,6 @@ class MembresHasDepartements implements Stringable
      */
     public function getDepartement()
     {
-        return $this->departement;
+        return $this->departements;
     }
 }

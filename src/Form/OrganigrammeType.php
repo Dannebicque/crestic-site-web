@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use App\Entity\Data;
@@ -14,18 +16,18 @@ class OrganigrammeType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('responsabiliteFonction', ChoiceType::class,
             ['label' => 'Responsabilité', 'choices' => Data::TAB_ORGANIGRAMME])
-            ->add('ordre', ChoiceType::class, ['label'      => 'Ordre dans l\'organigramme', 'choices'    => ['1' => 1, '2' => 2, '3' => 3, '4' => 4], 'empty_data' => 1])
+            ->add('ordre', ChoiceType::class, ['label'      => "Ordre dans l'organigramme", 'choices'    => ['1' => 1, '2' => 2, '3' => 3, '4' => 4], 'empty_data' => 1])
             ->add('membreCrestic', EntityType::class, ['label'        => 'Membre du CReSTIC', 'class'        => \App\Entity\MembresCrestic::class, 'empty_data'   => 'Choisir le membre', 'choice_label' => 'display', 'attr'         => ['class' => 'select2']]);
     }
 
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => \App\Entity\Organigramme::class]);
     }

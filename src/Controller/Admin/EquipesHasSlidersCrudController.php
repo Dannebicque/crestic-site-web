@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Entity\Equipes;
 use App\Entity\EquipesHasSliders;
+use App\Entity\Slider;
 use App\Repository\EquipesRepository;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
@@ -13,11 +16,12 @@ use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 
 class EquipesHasSlidersCrudController extends AbstractCrudController
 {
     public function __construct(
-        Private EquipesRepository $equipesRepository
+        private readonly EquipesRepository $equipesRepository
     )
     {
     }
@@ -34,21 +38,21 @@ class EquipesHasSlidersCrudController extends AbstractCrudController
             ->showEntityActionsInlined()
             ->setPageTitle('index', 'Equipes - Images du slider des équipes')
             ->setPageTitle('edit', 'Modifier l\'image du slider de l\'équipe')
-            ->setPageTitle('new', 'Ajouter une image au slider de l\'équipe')
-            ;
+            ->setPageTitle('new', 'Ajouter une image au slider de l\'équipe');
     }
 
     public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
     {
-        $result = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
+        $queryBuilder = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
 
         if (!$this->isGranted('ROLE_ADMINISTRATEUR')) {
             # Getting data User wise
-            $result->where('entity.responsable = :user')
+            $queryBuilder->leftJoin('entity.equipe', 'eq');
+            $queryBuilder->where('eq.responsable = :user')
                 ->setParameter('user', $this->getUser()?->getId());
         }
 
-        return $result;
+        return $queryBuilder;
 
     }
 
@@ -57,19 +61,27 @@ class EquipesHasSlidersCrudController extends AbstractCrudController
     {
 
         if (!$this->isGranted('ROLE_ADMINISTRATEUR')) {
+            $userId = $this->getUser()?->getId();
+
             return [
                 AssociationField::new('equipe', 'Equipe')
-                    ->setQueryBuilder($this->equipesRepository->createQueryBuilder('eq')
+                    ->setQueryBuilder(fn() => $this->equipesRepository->createQueryBuilder('eq')
                         ->where('eq.responsable = :user')
-                        ->setParameter('user', $this->getUser()?->getId())
+                        ->setParameter('user', $userId)
                         ->orderBy('eq.nom', 'ASC')),
-                AssociationField::new('slider', 'Image de slider')->renderAsEmbeddedForm( SliderCrudController::class),
+                AssociationField::new('slider', 'Image de slider')->setCrudController(Slider::class)->setHelp('Pour ajouter une image, cliquer sur le bouton "Slides" dans la partie "Site web" dans le menu latéral'),
+                ImageField::new('slider.image', 'Aperçu')
+                    ->setBasePath('/uploads/slider')
+                    ->hideOnForm(),
             ];
         }
 
         return [
-            AssociationField::new('equipe', 'Equipe')->setCrudController( Equipes::class),
-            AssociationField::new('slider', 'Image de slider')->renderAsEmbeddedForm( SliderCrudController::class),
+            AssociationField::new('equipe', 'Equipe')->setCrudController(Equipes::class),
+            AssociationField::new('slider', 'Image de slider')->setCrudController(Slider::class)->setHelp('Pour ajouter une image, cliquer sur le bouton "Slides" dans la partie "Site web" dans le menu latéral'),
+            ImageField::new('slider.image', 'Aperçu')
+                ->setBasePath('/uploads/slider')
+                ->hideOnForm(),
 
         ];
     }

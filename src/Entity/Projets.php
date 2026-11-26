@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\ProjetsRepository;
@@ -18,19 +20,18 @@ use Gedmo\Mapping\Annotation as Gedmo;
  */
 #[ORM\Entity(repositoryClass: ProjetsRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table]
 class Projets implements Stringable
 {
 
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    #[ORM\Column(name: 'titre', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'titre', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $titre = null;
 
-    #[ORM\Column(name: 'description', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'description', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $description = null;
 
     /**
@@ -39,60 +40,60 @@ class Projets implements Stringable
     #[ORM\Column(length: 128, unique: true, nullable: true)]
     private ?string $slug = null;
 
-    #[ORM\Column(name: 'image', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'image', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $image = null;
 
-    #[ORM\Column(name: 'dateDebut', type: 'date')]
+    #[ORM\Column(name: 'dateDebut', type: \Doctrine\DBAL\Types\Types::DATE_MUTABLE)]
     private ?DateTime $dateDebut = null;
 
-    #[ORM\Column(name: 'definestime', type: 'date')]
+    #[ORM\Column(name: 'definestime', type: \Doctrine\DBAL\Types\Types::DATE_MUTABLE)]
     private ?DateTime $dateFin = null;
 
-    #[ORM\Column(name: 'porteurprojet', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'porteurprojet', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $porteurprojet = null;
 
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic', cascade: ['persist'], inversedBy: 'equipes')]
     #[ORM\JoinColumn(name: 'responable_id', referencedColumnName: 'id')]
     #[ORM\OrderBy(['nom' => 'ASC'])]
-    private ?MembresCrestic $responsable = null;
+    private ?MembresCrestic $membresCrestic = null;
 
-    #[ORM\Column(name: 'financement', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'financement', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $financement = null;
 
-    #[ORM\Column(name: 'identification', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'identification', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $identification = null;
 
-    #[ORM\Column(name: 'url', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'url', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $url = null;
 
     #[ORM\Column(name: 'budgetGlobal', nullable: true)]
     private ?float $budgetGlobal = null;
 
-    #[ORM\Column(name: 'actif', type: 'boolean')]
+    #[ORM\Column(name: 'actif', type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
     private bool $actif = true;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $created;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $updated;
 
-    #[ORM\Column(name: 'video', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'video', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $video = null;
 
-    #[ORM\Column(name: 'projetInternational', type: 'boolean')]
+    #[ORM\Column(name: 'projetInternational', type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
     private bool $projetInternational = false;
 
-    #[ORM\Column(name: 'projetValorisation', type: 'boolean')]
+    #[ORM\Column(name: 'projetValorisation', type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
     private bool $projetValorisation = false;
 
-    #[ORM\Column(name: 'projetThese', type: 'boolean')]
+    #[ORM\Column(name: 'projetThese', type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
     private bool $projetThese = false;
 
-    #[ORM\Column(name: 'projetRi', type: 'boolean')]
+    #[ORM\Column(name: 'projetRi', type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
     private bool $projetRi = false;
 
-    #[ORM\Column(type: 'string', length: 30, nullable: true)]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 30, nullable: true)]
     private ?string $typeprojet = null;
 
     #[ORM\OneToMany(mappedBy: 'projet', targetEntity: 'ProjetsHasEquipes', cascade: ['persist'])]
@@ -114,11 +115,11 @@ class Projets implements Stringable
     private Collection $sliders;
 
 
-    #[ORM\OneToMany(mappedBy: 'projet', targetEntity: 'Emplois', fetch: 'EAGER')]
+    #[ORM\OneToMany(mappedBy: 'projets', targetEntity: 'Emplois', fetch: 'EAGER')]
     private Collection $emplois;
 
     #[ORM\ManyToOne(targetEntity: 'CategorieProjet', inversedBy: 'projets')]
-    private ?CategorieProjet $categorie = null;
+    private ?CategorieProjet $categorieProjet = null;
 
     /**
      * Constructor
@@ -146,12 +147,12 @@ class Projets implements Stringable
      *
      * @return string
      */
-    public function getTitre()
+    public function getTitre(): ?string
     {
         return $this->titre;
     }
 
-    public function setTitre($titre)
+    public function setTitre(?string $titre): static
     {
         $this->titre = $titre;
 
@@ -160,10 +161,8 @@ class Projets implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -172,10 +171,8 @@ class Projets implements Stringable
      * Set id
      *
      * @param $id
-     *
-     * @return Projets
      */
-    public function setId($id)
+    public function setId(int $id): static
     {
         $this->id = $id;
 
@@ -187,7 +184,7 @@ class Projets implements Stringable
      *
      * @return string
      */
-    public function getDescription()
+    public function getDescription(): ?string
     {
         return $this->description;
     }
@@ -196,10 +193,8 @@ class Projets implements Stringable
      * Set description
      *
      * @param string $description
-     *
-     * @return Projets
      */
-    public function setDescription($description)
+    public function setDescription(?string $description): static
     {
         $this->description = $description;
 
@@ -211,7 +206,7 @@ class Projets implements Stringable
      *
      * @return \DateTime
      */
-    public function getDateDebut()
+    public function getDateDebut(): ?\DateTime
     {
         return $this->dateDebut;
     }
@@ -220,10 +215,8 @@ class Projets implements Stringable
      * Set dateDebut
      *
      * @param \DateTime $dateDebut
-     *
-     * @return Projets
      */
-    public function setDateDebut($dateDebut)
+    public function setDateDebut(?\DateTime $dateDebut): static
     {
         $this->dateDebut = $dateDebut;
 
@@ -235,7 +228,7 @@ class Projets implements Stringable
      *
      * @return \DateTime
      */
-    public function getDateFin()
+    public function getDateFin(): ?\DateTime
     {
         return $this->dateFin;
     }
@@ -244,10 +237,8 @@ class Projets implements Stringable
      * Set dateFin
      *
      * @param \DateTime $dateFin
-     *
-     * @return Projets
      */
-    public function setDateFin($dateFin)
+    public function setDateFin(?\DateTime $dateFin): static
     {
         $this->dateFin = $dateFin;
 
@@ -259,7 +250,7 @@ class Projets implements Stringable
      *
      * @return string
      */
-    public function getFinancement()
+    public function getFinancement(): ?string
     {
         return $this->financement;
     }
@@ -268,10 +259,8 @@ class Projets implements Stringable
      * Set financement
      *
      * @param string $financement
-     *
-     * @return Projets
      */
-    public function setFinancement($financement)
+    public function setFinancement(?string $financement): static
     {
         $this->financement = $financement;
 
@@ -283,7 +272,7 @@ class Projets implements Stringable
      *
      * @return string
      */
-    public function getIdentification()
+    public function getIdentification(): ?string
     {
         return $this->identification;
     }
@@ -292,22 +281,20 @@ class Projets implements Stringable
      * Set identification
      *
      * @param string $identification
-     *
-     * @return Projets
      */
-    public function setIdentification($identification)
+    public function setIdentification(?string $identification): static
     {
         $this->identification = $identification;
 
         return $this;
     }
 
-    public function getBudgetGlobal()
+    public function getBudgetGlobal(): ?float
     {
         return $this->budgetGlobal;
     }
 
-    public function setBudgetGlobal($budgetGlobal)
+    public function setBudgetGlobal(?float $budgetGlobal): static
     {
         $this->budgetGlobal = $budgetGlobal;
 
@@ -319,7 +306,7 @@ class Projets implements Stringable
      *
      * @return string
      */
-    public function getSlug()
+    public function getSlug(): ?string
     {
         return $this->slug;
     }
@@ -328,10 +315,8 @@ class Projets implements Stringable
      * Set slug
      *
      * @param string $slug
-     *
-     * @return Projets
      */
-    public function setSlug($slug)
+    public function setSlug(?string $slug): static
     {
         $this->slug = $slug;
 
@@ -340,10 +325,8 @@ class Projets implements Stringable
 
     /**
      * Get actif
-     *
-     * @return boolean
      */
-    public function getActif()
+    public function getActif(): bool
     {
         return $this->actif;
     }
@@ -351,11 +334,9 @@ class Projets implements Stringable
     /**
      * Set actif
      *
-     * @param boolean $actif
      *
-     * @return Projets
      */
-    public function setActif($actif)
+    public function setActif(bool $actif): static
     {
         $this->actif = $actif;
 
@@ -367,7 +348,7 @@ class Projets implements Stringable
      *
      * @return string
      */
-    public function getImage()
+    public function getImage(): ?string
     {
         return $this->image;
     }
@@ -375,10 +356,8 @@ class Projets implements Stringable
     /**
      * Set image
      *
-     *
-     * @return Projets
      */
-    public function setImage(?string $image)
+    public function setImage(?string $image): static
     {
         $this->image = $image;
 
@@ -390,7 +369,7 @@ class Projets implements Stringable
      *
      * @return \DateTime
      */
-    public function getCreated()
+    public function getCreated(): ?\DateTime
     {
         return $this->created;
     }
@@ -399,10 +378,8 @@ class Projets implements Stringable
      * Set created
      *
      * @param \DateTime $created
-     *
-     * @return Projets
      */
-    public function setCreated($created)
+    public function setCreated(?\DateTime $created): static
     {
         $this->created = $created;
 
@@ -414,7 +391,7 @@ class Projets implements Stringable
      *
      * @return \DateTime
      */
-    public function getUpdated()
+    public function getUpdated(): ?\DateTime
     {
         return $this->updated;
     }
@@ -423,10 +400,8 @@ class Projets implements Stringable
      * Set updated
      *
      * @param \DateTime $updated
-     *
-     * @return Projets
      */
-    public function setUpdated($updated)
+    public function setUpdated(?\DateTime $updated): static
     {
         $this->updated = $updated;
 
@@ -440,18 +415,16 @@ class Projets implements Stringable
      */
     public function getResponsable()
     {
-        return $this->responsable;
+        return $this->membresCrestic;
     }
 
     /**
      * Set responsable
      *
-     *
-     * @return Projets
      */
-    public function setResponsable(MembresCrestic $responsable = null)
+    public function setResponsable(MembresCrestic $membresCrestic = null): static
     {
-        $this->responsable = $responsable;
+        $this->membresCrestic = $membresCrestic;
 
         return $this;
     }
@@ -461,7 +434,7 @@ class Projets implements Stringable
      *
      * @return string
      */
-    public function getUrl()
+    public function getUrl(): ?string
     {
         return $this->url;
     }
@@ -470,10 +443,8 @@ class Projets implements Stringable
      * Set url
      *
      * @param string $url
-     *
-     * @return Projets
      */
-    public function setUrl($url)
+    public function setUrl(?string $url): static
     {
         $this->url = $url;
 
@@ -485,7 +456,7 @@ class Projets implements Stringable
      *
      * @return string
      */
-    public function getVideo()
+    public function getVideo(): ?string
     {
         return $this->video;
     }
@@ -494,10 +465,8 @@ class Projets implements Stringable
      * Set video
      *
      * @param string $video
-     *
-     * @return Projets
      */
-    public function setVideo($video)
+    public function setVideo(?string $video): static
     {
         $this->video = $video;
 
@@ -506,10 +475,8 @@ class Projets implements Stringable
 
     /**
      * Get projetInternational
-     *
-     * @return boolean
      */
-    public function getProjetInternational()
+    public function getProjetInternational(): bool
     {
         return $this->projetInternational;
     }
@@ -517,11 +484,9 @@ class Projets implements Stringable
     /**
      * Set projetInternational
      *
-     * @param boolean $projetInternational
      *
-     * @return Projets
      */
-    public function setProjetInternational($projetInternational)
+    public function setProjetInternational(bool $projetInternational): static
     {
         $this->projetInternational = $projetInternational;
 
@@ -530,10 +495,8 @@ class Projets implements Stringable
 
     /**
      * Get projetValorisation
-     *
-     * @return boolean
      */
-    public function getProjetValorisation()
+    public function getProjetValorisation(): bool
     {
         return $this->projetValorisation;
     }
@@ -541,11 +504,9 @@ class Projets implements Stringable
     /**
      * Set projetValorisation
      *
-     * @param boolean $projetValorisation
      *
-     * @return Projets
      */
-    public function setProjetValorisation($projetValorisation)
+    public function setProjetValorisation(bool $projetValorisation): static
     {
         $this->projetValorisation = $projetValorisation;
 
@@ -554,10 +515,8 @@ class Projets implements Stringable
 
     /**
      * Get projetThese
-     *
-     * @return boolean
      */
-    public function getProjetThese()
+    public function getProjetThese(): bool
     {
         return $this->projetThese;
     }
@@ -565,11 +524,9 @@ class Projets implements Stringable
     /**
      * Set projetThese
      *
-     * @param boolean $projetThese
      *
-     * @return Projets
      */
-    public function setProjetThese($projetThese)
+    public function setProjetThese(bool $projetThese): static
     {
         $this->projetThese = $projetThese;
 
@@ -578,10 +535,8 @@ class Projets implements Stringable
 
     /**
      * Get projetRi
-     *
-     * @return boolean
      */
-    public function getProjetRi()
+    public function getProjetRi(): bool
     {
         return $this->projetRi;
     }
@@ -589,11 +544,9 @@ class Projets implements Stringable
     /**
      * Set projetRi
      *
-     * @param boolean $projetRi
      *
-     * @return Projets
      */
-    public function setProjetRi($projetRi)
+    public function setProjetRi(bool $projetRi): static
     {
         $this->projetRi = $projetRi;
 
@@ -603,12 +556,10 @@ class Projets implements Stringable
     /**
      * Add equipe
      *
-     *
-     * @return Projets
      */
-    public function addEquipe(ProjetsHasEquipes $equipe)
+    public function addEquipe(ProjetsHasEquipes $projetsHasEquipes): static
     {
-        $this->equipes[] = $equipe;
+        $this->equipes[] = $projetsHasEquipes;
 
         return $this;
     }
@@ -616,17 +567,15 @@ class Projets implements Stringable
     /**
      * Remove equipe
      */
-    public function removeEquipe(ProjetsHasEquipes $equipe)
+    public function removeEquipe(ProjetsHasEquipes $projetsHasEquipes): void
     {
-        $this->equipes->removeElement($equipe);
+        $this->equipes->removeElement($projetsHasEquipes);
     }
 
     /**
      * Get equipes
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getEquipes()
+    public function getEquipes(): \Doctrine\Common\Collections\Collection
     {
         return $this->equipes;
     }
@@ -634,12 +583,10 @@ class Projets implements Stringable
     /**
      * Add membre
      *
-     *
-     * @return Projets
      */
-    public function addMembre(ProjetsHasMembres $membre)
+    public function addMembre(ProjetsHasMembres $projetsHasMembres): static
     {
-        $this->membres[] = $membre;
+        $this->membres[] = $projetsHasMembres;
 
         return $this;
     }
@@ -647,17 +594,15 @@ class Projets implements Stringable
     /**
      * Remove membre
      */
-    public function removeMembre(ProjetsHasMembres $membre)
+    public function removeMembre(ProjetsHasMembres $projetsHasMembres): void
     {
-        $this->membres->removeElement($membre);
+        $this->membres->removeElement($projetsHasMembres);
     }
 
     /**
      * Get membres
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getMembres()
+    public function getMembres(): \Doctrine\Common\Collections\Collection
     {
         return $this->membres;
     }
@@ -665,12 +610,10 @@ class Projets implements Stringable
     /**
      * Add partenaire
      *
-     *
-     * @return Projets
      */
-    public function addPartenaire(ProjetsHasPartenaires $partenaire)
+    public function addPartenaire(ProjetsHasPartenaires $projetsHasPartenaires): static
     {
-        $this->partenaires[] = $partenaire;
+        $this->partenaires[] = $projetsHasPartenaires;
 
         return $this;
     }
@@ -678,17 +621,15 @@ class Projets implements Stringable
     /**
      * Remove partenaire
      */
-    public function removePartenaire(ProjetsHasPartenaires $partenaire)
+    public function removePartenaire(ProjetsHasPartenaires $projetsHasPartenaires): void
     {
-        $this->partenaires->removeElement($partenaire);
+        $this->partenaires->removeElement($projetsHasPartenaires);
     }
 
     /**
      * Get partenaires
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getPartenaires()
+    public function getPartenaires(): \Doctrine\Common\Collections\Collection
     {
         return $this->partenaires;
     }
@@ -696,12 +637,10 @@ class Projets implements Stringable
     /**
      * Add plateforme
      *
-     *
-     * @return Projets
      */
-    public function addPlateforme(ProjetsHasPlateformes $plateforme)
+    public function addPlateforme(ProjetsHasPlateformes $projetsHasPlateformes): static
     {
-        $this->plateformes[] = $plateforme;
+        $this->plateformes[] = $projetsHasPlateformes;
 
         return $this;
     }
@@ -709,17 +648,15 @@ class Projets implements Stringable
     /**
      * Remove plateforme
      */
-    public function removePlateforme(ProjetsHasPlateformes $plateforme)
+    public function removePlateforme(ProjetsHasPlateformes $projetsHasPlateformes): void
     {
-        $this->plateformes->removeElement($plateforme);
+        $this->plateformes->removeElement($projetsHasPlateformes);
     }
 
     /**
      * Get plateformes
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getPlateformes()
+    public function getPlateformes(): \Doctrine\Common\Collections\Collection
     {
         return $this->plateformes;
     }
@@ -727,12 +664,10 @@ class Projets implements Stringable
     /**
      * Add plateformes
      *
-     *
-     * @return Projets
      */
-    public function addPlateformes(ProjetsHasPlateformes $plateformes)
+    public function addPlateformes(ProjetsHasPlateformes $projetsHasPlateformes): static
     {
-        $this->plateformes[] = $plateformes;
+        $this->plateformes[] = $projetsHasPlateformes;
 
         return $this;
     }
@@ -740,17 +675,15 @@ class Projets implements Stringable
     /**
      * Remove slider
      */
-    public function removeSlider(ProjetsHasSliders $slider)
+    public function removeSlider(ProjetsHasSliders $projetsHasSliders): void
     {
-        $this->sliders->removeElement($slider);
+        $this->sliders->removeElement($projetsHasSliders);
     }
 
     /**
      * Get sliders
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getSliders()
+    public function getSliders(): \Doctrine\Common\Collections\Collection
     {
         return $this->sliders;
     }
@@ -758,12 +691,10 @@ class Projets implements Stringable
     /**
      * Add slider
      *
-     *
-     * @return Projets
      */
-    public function addSlider(ProjetsHasSliders $slider)
+    public function addSlider(ProjetsHasSliders $projetsHasSliders): static
     {
-        $this->sliders[] = $slider;
+        $this->sliders[] = $projetsHasSliders;
 
         return $this;
     }
@@ -771,12 +702,10 @@ class Projets implements Stringable
     /**
      * Add emploi
      *
-     *
-     * @return Projets
      */
-    public function addEmploi(Emplois $emploi)
+    public function addEmploi(Emplois $emplois): static
     {
-        $this->emplois[] = $emploi;
+        $this->emplois[] = $emplois;
 
         return $this;
     }
@@ -784,17 +713,15 @@ class Projets implements Stringable
     /**
      * Remove emploi
      */
-    public function removeEmploi(Emplois $emploi)
+    public function removeEmploi(Emplois $emplois): void
     {
-        $this->emplois->removeElement($emploi);
+        $this->emplois->removeElement($emplois);
     }
 
     /**
      * Get emploi
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getEmplois()
+    public function getEmplois(): \Doctrine\Common\Collections\Collection
     {
         return $this->emplois;
     }
@@ -802,10 +729,8 @@ class Projets implements Stringable
     /**
      * Add emplois
      *
-     *
-     * @return Projets
      */
-    public function addEmplois(Emplois $emplois)
+    public function addEmplois(Emplois $emplois): static
     {
         $this->emplois[] = $emplois;
 
@@ -815,7 +740,7 @@ class Projets implements Stringable
     /**
      * Remove emplois
      */
-    public function removeEmplois(Emplois $emplois)
+    public function removeEmplois(Emplois $emplois): void
     {
         $this->emplois->removeElement($emplois);
     }
@@ -823,12 +748,10 @@ class Projets implements Stringable
     /**
      * Add financeur
      *
-     *
-     * @return Projets
      */
-    public function addFinanceur(ProjetsHasFinanceurs $financeur)
+    public function addFinanceur(ProjetsHasFinanceurs $projetsHasFinanceurs): static
     {
-        $this->financeurs[] = $financeur;
+        $this->financeurs[] = $projetsHasFinanceurs;
 
         return $this;
     }
@@ -836,17 +759,17 @@ class Projets implements Stringable
     /**
      * Remove financeur
      */
-    public function removeFinanceur(ProjetsHasFinanceurs $financeur)
+    public function removeFinanceur(ProjetsHasFinanceurs $projetsHasFinanceurs): void
     {
-        $this->financeurs->removeElement($financeur);
+        $this->financeurs->removeElement($projetsHasFinanceurs);
     }
 
     /**
      * Get financeurs
      *
-     * @return \Doctrine\Common\Collections\Collection
+     * @return \Doctrine\Common\Collections\Collection<int, \App\Entity\ProjetsHasFinanceurs>
      */
-    public function getFinanceurs()
+    public function getFinanceurs(): \Doctrine\Common\Collections\Collection
     {
         return $this->financeurs;
     }
@@ -854,12 +777,12 @@ class Projets implements Stringable
     /**
      * @return string
      */
-    public function getTypeprojet()
+    public function getTypeprojet(): ?string
     {
         return $this->typeprojet;
     }
 
-    public function setTypeprojet(?string $typeprojet)
+    public function setTypeprojet(?string $typeprojet): void
     {
         $this->typeprojet = $typeprojet;
     }
@@ -869,12 +792,10 @@ class Projets implements Stringable
     /**
      * Set categorie
      *
-     *
-     * @return Projets
      */
-    public function setCategorie(CategorieProjet $categorie = null)
+    public function setCategorie(CategorieProjet $categorieProjet = null): static
     {
-        $this->categorie = $categorie;
+        $this->categorieProjet = $categorieProjet;
 
         return $this;
     }
@@ -886,17 +807,15 @@ class Projets implements Stringable
      */
     public function getCategorie()
     {
-        return $this->categorie;
+        return $this->categorieProjet;
     }
 
     /**
      * Set porteurprojet
      *
      * @param string $porteurprojet
-     *
-     * @return Projets
      */
-    public function setPorteurprojet($porteurprojet)
+    public function setPorteurprojet(?string $porteurprojet): static
     {
         $this->porteurprojet = $porteurprojet;
 
@@ -908,7 +827,7 @@ class Projets implements Stringable
      *
      * @return string
      */
-    public function getPorteurprojet()
+    public function getPorteurprojet(): ?string
     {
         return $this->porteurprojet;
     }

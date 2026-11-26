@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use App\Entity\PublicationsChapitres;
@@ -17,10 +19,10 @@ class PublicationsChapitresType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('titreOuvrage', TextType::class, ['label' => 'Titre de l\'ouvrage'])
-            ->add('typeOuvrage', TextareaType::class, ['label' => 'Type d\'ouvrage', 'required' => false])
+        $builder->add('titreOuvrage', TextType::class, ['label' => "Titre de l'ouvrage"])
+            ->add('typeOuvrage', TextareaType::class, ['label' => "Type d'ouvrage", 'required' => false])
             ->add('serie', TextType::class, ['label' => 'Série', 'required' => false])
             ->add('numero', TextType::class, ['label' => 'Numéro de chapitre', 'required' => false])
             ->add('isbn', TextType::class, ['label' => 'ISBN', 'required' => false])
@@ -35,7 +37,7 @@ class PublicationsChapitresType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => 'App\Entity\PublicationsChapitres']);
     }

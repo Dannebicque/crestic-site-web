@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\EquipesRepository;
@@ -12,58 +14,62 @@ use Vich\UploaderBundle\Mapping\Annotation as Vich;
 
 #[ORM\Entity(repositoryClass: EquipesRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table]
 class Equipes implements Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    #[ORM\Column(name: 'nom', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'nom', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $nom = null;
 
-    #[ORM\Column(name: 'nomlong', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'nomlong', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $nomlong = null;
 
-    #[ORM\Column(name: 'active', type: 'boolean', nullable: true)]
+    #[ORM\Column(name: 'active', type: \Doctrine\DBAL\Types\Types::BOOLEAN, nullable: true)]
     private bool $active = true;
 
-    #[ORM\Column(name: 'themeRecherche', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'themeRecherche', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $themeRecherche = null;
 
-    #[ORM\ManyToOne(targetEntity: 'MembresCrestic', inversedBy: 'equipes', cascade: ['persist'])]
+    #[ORM\ManyToOne(targetEntity: 'MembresCrestic', cascade: ['persist'], inversedBy: 'equipes')]
     #[ORM\JoinColumn(name: 'responsable_id', referencedColumnName: 'id')]
     #[ORM\OrderBy(['nom' => 'ASC'])]
     private ?MembresCrestic $responsable = null;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\ManyToOne(targetEntity: 'MembresCrestic', cascade: ['persist'], inversedBy: 'coEquipes')]
+    #[ORM\JoinColumn(name: 'co_responsable_id', referencedColumnName: 'id')]
+    #[ORM\OrderBy(['nom' => 'ASC'])]
+    private ?MembresCrestic $coResponsable = null;
+
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $created;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $updated;
 
     #[ORM\Column(length: 128, unique: true)]
     private ?string $slug = null;
 
-    #[ORM\OneToMany(targetEntity: 'EquipesHasMembres', mappedBy: 'equipe', cascade: ['persist'])]
+    #[ORM\OneToMany(mappedBy: 'equipe', targetEntity: 'EquipesHasMembres', cascade: ['persist'])]
     private Collection $membres;
 
-    #[ORM\OneToMany(targetEntity: 'EquipesHasDepartements', mappedBy: 'equipe', cascade: ['persist'])]
+    #[ORM\OneToMany(mappedBy: 'equipe', targetEntity: 'EquipesHasDepartements', cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'departement_id', referencedColumnName: 'id')]
     private Collection $departements;
 
-    #[ORM\OneToMany(targetEntity: 'EquipesHasSliders', mappedBy: 'equipe', cascade: ['persist'])]
+    #[ORM\OneToMany(mappedBy: 'equipe', targetEntity: 'EquipesHasSliders', cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'slider_id', referencedColumnName: 'id')]
     private Collection $sliders;
 
-    #[ORM\OneToMany(targetEntity: 'ProjetsHasEquipes', mappedBy: 'equipe', cascade: ['persist'])]
+    #[ORM\OneToMany(mappedBy: 'equipe', targetEntity: 'ProjetsHasEquipes', cascade: ['persist'])]
     private Collection $projets;
 
-    #[ORM\Column(name: 'image', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'image', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $image = null;
 
-    #[ORM\Column(name: 'video', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'video', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $video = '';
 
     /**
@@ -90,7 +96,7 @@ class Equipes implements Stringable
      *
      * @return string
      */
-    public function getNom()
+    public function getNom(): ?string
     {
         return $this->nom;
     }
@@ -99,10 +105,8 @@ class Equipes implements Stringable
      * Set nom
      *
      * @param string $nom
-     *
-     * @return Equipes
      */
-    public function setNom($nom)
+    public function setNom(?string $nom): static
     {
         $this->nom = $nom;
 
@@ -111,10 +115,8 @@ class Equipes implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -123,10 +125,8 @@ class Equipes implements Stringable
      * Set id
      *
      * @param $id
-     *
-     * @return Equipes
      */
-    public function setId($id)
+    public function setId(int $id): static
     {
         $this->id = $id;
 
@@ -138,7 +138,7 @@ class Equipes implements Stringable
      *
      * @return string
      */
-    public function getThemeRecherche()
+    public function getThemeRecherche(): ?string
     {
         return $this->themeRecherche;
     }
@@ -147,10 +147,8 @@ class Equipes implements Stringable
      * Set themeRecherche
      *
      * @param string $themeRecherche
-     *
-     * @return Equipes
      */
-    public function setThemeRecherche($themeRecherche)
+    public function setThemeRecherche(?string $themeRecherche): static
     {
         $this->themeRecherche = $themeRecherche;
 
@@ -162,7 +160,7 @@ class Equipes implements Stringable
      *
      * @return MembresCrestic
      */
-    public function getResponsable()
+    public function getResponsable(): ?\App\Entity\MembresCrestic
     {
         return $this->responsable;
     }
@@ -170,12 +168,26 @@ class Equipes implements Stringable
     /**
      * Set responsable
      *
-     *
-     * @return Equipes
      */
-    public function setResponsable(MembresCrestic $responsable = null)
+    public function setResponsable(MembresCrestic $membresCrestic = null): static
     {
-        $this->responsable = $responsable;
+        $this->responsable = $membresCrestic;
+
+        return $this;
+    }
+
+    public function getCoResponsable(): ?\App\Entity\MembresCrestic
+    {
+        return $this->coResponsable;
+    }
+
+    /**
+     * Set responsable
+     *
+     */
+    public function setCoResponsable(MembresCrestic $membresCrestic = null): static
+    {
+        $this->coResponsable = $membresCrestic;
 
         return $this;
     }
@@ -185,7 +197,7 @@ class Equipes implements Stringable
      *
      * @return \DateTime
      */
-    public function getCreated()
+    public function getCreated(): ?\DateTime
     {
         return $this->created;
     }
@@ -194,10 +206,8 @@ class Equipes implements Stringable
      * Set created
      *
      * @param \DateTime $created
-     *
-     * @return Equipes
      */
-    public function setCreated($created)
+    public function setCreated(?\DateTime $created): static
     {
         $this->created = $created;
 
@@ -209,7 +219,7 @@ class Equipes implements Stringable
      *
      * @return \DateTime
      */
-    public function getUpdated()
+    public function getUpdated(): ?\DateTime
     {
         return $this->updated;
     }
@@ -218,10 +228,8 @@ class Equipes implements Stringable
      * Set updated
      *
      * @param \DateTime $updated
-     *
-     * @return Equipes
      */
-    public function setUpdated($updated)
+    public function setUpdated(?\DateTime $updated): static
     {
         $this->updated = $updated;
 
@@ -231,12 +239,10 @@ class Equipes implements Stringable
     /**
      * Add membre
      *
-     *
-     * @return Equipes
      */
-    public function addMembre(EquipesHasMembres $membre)
+    public function addMembre(EquipesHasMembres $equipesHasMembres): static
     {
-        $this->membres[] = $membre;
+        $this->membres[] = $equipesHasMembres;
 
         return $this;
     }
@@ -244,17 +250,15 @@ class Equipes implements Stringable
     /**
      * Remove membre
      */
-    public function removeMembre(EquipesHasMembres $membre)
+    public function removeMembre(EquipesHasMembres $equipesHasMembres): void
     {
-        $this->membres->removeElement($membre);
+        $this->membres->removeElement($equipesHasMembres);
     }
 
     /**
      * Get membres
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getMembres()
+    public function getMembres(): \Doctrine\Common\Collections\Collection
     {
         return $this->membres;
     }
@@ -263,12 +267,10 @@ class Equipes implements Stringable
     /**
      * Add departement
      *
-     *
-     * @return Equipes
      */
-    public function addDepartement(EquipesHasDepartements $departement)
+    public function addDepartement(EquipesHasDepartements $equipesHasDepartements): static
     {
-        $this->departements[] = $departement;
+        $this->departements[] = $equipesHasDepartements;
 
         return $this;
     }
@@ -276,23 +278,21 @@ class Equipes implements Stringable
     /**
      * Remove departements
      */
-    public function removeDepartement(EquipesHasMembres $departement)
+    public function removeDepartement(EquipesHasMembres $equipesHasMembres): void
     {
-        $this->departements->removeElement($departement);
+        $this->departements->removeElement($equipesHasMembres);
     }
 
     /**
      * Get departements
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getDepartements()
+    public function getDepartements(): \Doctrine\Common\Collections\Collection
     {
         return $this->departements;
     }
 
 
-    public function getSlug()
+    public function getSlug(): ?string
     {
         return $this->slug;
     }
@@ -301,10 +301,8 @@ class Equipes implements Stringable
      * Set slug
      *
      * @param string $slug
-     *
-     * @return Equipes
      */
-    public function setSlug($slug)
+    public function setSlug(?string $slug): static
     {
         $this->slug = $slug;
 
@@ -316,7 +314,7 @@ class Equipes implements Stringable
      *
      * @return string
      */
-    public function getImage()
+    public function getImage(): ?string
     {
         return $this->image;
     }
@@ -325,10 +323,8 @@ class Equipes implements Stringable
      * Set image
      *
      * @param string $image
-     *
-     * @return Equipes
      */
-    public function setImage($image)
+    public function setImage(?string $image): static
     {
         $this->image = $image;
 
@@ -340,7 +336,7 @@ class Equipes implements Stringable
      *
      * @return string
      */
-    public function getVideo()
+    public function getVideo(): ?string
     {
         return $this->video;
     }
@@ -349,10 +345,8 @@ class Equipes implements Stringable
      * Set video
      *
      * @param string $video
-     *
-     * @return Equipes
      */
-    public function setVideo(?string $video)
+    public function setVideo(?string $video): static
     {
         $this->video = $video;
 
@@ -361,10 +355,8 @@ class Equipes implements Stringable
 
     /**
      * Get active
-     *
-     * @return boolean
      */
-    public function getActive()
+    public function getActive(): bool
     {
         return $this->active;
     }
@@ -372,11 +364,9 @@ class Equipes implements Stringable
     /**
      * Set active
      *
-     * @param boolean $active
      *
-     * @return Equipes
      */
-    public function setActive($active)
+    public function setActive(bool $active): static
     {
         $this->active = $active;
 
@@ -386,12 +376,10 @@ class Equipes implements Stringable
     /**
      * Add slider
      *
-     *
-     * @return Equipes
      */
-    public function addSlider(EquipesHasSliders $slider)
+    public function addSlider(EquipesHasSliders $equipesHasSliders): static
     {
-        $this->sliders[] = $slider;
+        $this->sliders[] = $equipesHasSliders;
 
         return $this;
     }
@@ -399,17 +387,15 @@ class Equipes implements Stringable
     /**
      * Remove slider
      */
-    public function removeSlider(EquipesHasSliders $slider)
+    public function removeSlider(EquipesHasSliders $equipesHasSliders): void
     {
-        $this->sliders->removeElement($slider);
+        $this->sliders->removeElement($equipesHasSliders);
     }
 
     /**
      * Get sliders
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getSliders()
+    public function getSliders(): \Doctrine\Common\Collections\Collection
     {
         return $this->sliders;
     }
@@ -417,12 +403,10 @@ class Equipes implements Stringable
     /**
      * Add projet
      *
-     *
-     * @return Equipes
      */
-    public function addProjet(ProjetsHasEquipes $projet)
+    public function addProjet(ProjetsHasEquipes $projetsHasEquipes): static
     {
-        $this->projets[] = $projet;
+        $this->projets[] = $projetsHasEquipes;
 
         return $this;
     }
@@ -430,17 +414,15 @@ class Equipes implements Stringable
     /**
      * Remove projet
      */
-    public function removeProjet(ProjetsHasEquipes $projet)
+    public function removeProjet(ProjetsHasEquipes $projetsHasEquipes): void
     {
-        $this->projets->removeElement($projet);
+        $this->projets->removeElement($projetsHasEquipes);
     }
 
     /**
      * Get projets
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getProjets()
+    public function getProjets(): \Doctrine\Common\Collections\Collection
     {
         return $this->projets;
     }
@@ -450,7 +432,7 @@ class Equipes implements Stringable
      *
      * @return string
      */
-    public function getNomlong()
+    public function getNomlong(): ?string
     {
         return $this->nomlong;
     }
@@ -459,10 +441,8 @@ class Equipes implements Stringable
      * Set nomlong
      *
      * @param string $nomlong
-     *
-     * @return Equipes
      */
-    public function setNomlong($nomlong)
+    public function setNomlong(?string $nomlong): static
     {
         $this->nomlong = $nomlong;
 

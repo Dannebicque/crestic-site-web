@@ -15,6 +15,21 @@
     <link rel="mask-icon" href="{{ asset('safari-pinned-tab.svg') }}" color="#ffffff">
     <meta name="msapplication-TileColor" content="#ffffff">
     <meta name="theme-color" content="#ffffff">
+    
+    <script>
+        (function() {
+            const theme = localStorage.getItem('theme') || 'light';
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    
+    <!-- Google Fonts Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <title>{% block title %}Bienvenue{% endblock %} | CRESTIC | URCA | laboratoire de recherche</title>
 
     <link href="{{ asset('assets/css/royal_preloader.css') }}" rel="stylesheet"/>
@@ -38,6 +53,7 @@
 
     {% block stylesheets %}{% endblock %}
             {{ encore_entry_link_tags('app') }}
+    <link href="{{ asset('assets/css/nosstyles.css') }}" rel="stylesheet"/>
 
     {# <script src="{{ asset('assets/js/jquery-2.1.4.min.js') }}"></script> #}
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
@@ -85,6 +101,12 @@
 
       $.notify.defaults({ globalPosition: 'top right' })
 
+      window.toggleTheme = function() {
+          const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+          const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', newTheme);
+          localStorage.setItem('theme', newTheme);
+      }
     </script>
 
     {% block javascripts %}
@@ -117,29 +139,49 @@
 <footer class="footer-light">
     <div class="container">
         <div class="row">
-            <div class="col-sm-2">
+            <!-- Col 1: About -->
+            <div class="col-md-4 col-sm-6 mb30">
+                <a href="{{ path('homepage') }}" style="display: block; margin-bottom: 20px;">
+                    <img src="{{ asset('assets/img/logocresticst.png') }}" alt="CReSTIC" height="40px" style="filter: brightness(0) invert(1);">
+                </a>
+                <p style="font-size: 13.5px; line-height: 1.7; color: #94a3b8; margin-bottom: 20px;">
+                    Centre de Recherche en Sciences et Technologies de l'Information et de la Communication de l'Université de Reims Champagne-Ardenne.
+                </p>
                 <a href="http://www.univ-reims.fr" target="_blank">
-                    <img src="{{ asset('assets/img/web.jpg') }}" alt="Logo URCA" width="100px">
+                    <img src="{{ asset('assets/img/web.jpg') }}" alt="Logo URCA" width="120px">
                 </a>
             </div>
-            <div class="col-sm-10 mg25-xs">
-                <p>
-                    <small class="address">
-                        <span class="ion-home da-footer-info-icons"></span>
-                        CReSTIC - UFR Sciences Exactes et Naturelles - Moulin de la Housse - BP 1039 - 51687 Reims CEDEX
-                        2<br/>
-
-                        <span class="ion-email da-footer-info-icons"></span>
-                        <a href="mailto:{{ settings('mail') }}" target="_blank">{{ settings('mail') }}</a>
-                        <span class="ion-ios7-telephone da-footer-info-icons"></span>
-                        {{ settings('telephonePrincipal') }}
-                    </small>
-                </p>
-                <p class="copyright">
-                    Template &copy; 2015 Raleway. All rights reserved. Site et développement &copy; CReSTIC & David
-                    Annebicque
-                    <a href="{{ path('visiteur_page', {slug:'mentions-legales'}) }}">{{ 'navigation.mentions-legales.title'|trans }}</a>
-                </p>
+            
+            <!-- Col 2: Quick Links -->
+            <div class="col-md-3 col-sm-6 mb30 col-md-offset-1">
+                <h5 style="color: #ffffff; margin-bottom: 20px; font-size: 15px; font-weight: 700;">Navigation</h5>
+                <ul style="list-style: none; padding: 0; margin: 0; line-height: 2;">
+                    <li><a href="{{ path('homepage') }}"><span class="fa fa-angle-right" style="color: var(--primary); margin-right: 5px;"></span> Accueil</a></li>
+                    <li><a href="{{ path('public_membres') }}"><span class="fa fa-angle-right" style="color: var(--primary); margin-right: 5px;"></span> Annuaire & Membres</a></li>
+                    <li><a href="https://www.univ-reims.fr" target="_blank"><span class="fa fa-angle-right" style="color: var(--primary); margin-right: 5px;"></span> Université URCA</a></li>
+                </ul>
+            </div>
+            
+            <!-- Col 3: Contact Info -->
+            <div class="col-md-4 col-sm-12 mb30">
+                <h5 style="color: #ffffff; margin-bottom: 20px; font-size: 15px; font-weight: 700;">Contact & Adresse</h5>
+                <div class="address" style="font-size: 13.5px; line-height: 1.8; color: #cbd5e1;">
+                    <p><span class="ion-home da-footer-info-icons"></span> CReSTIC - UFR SEN<br>Moulin de la Housse - BP 1039<br>51687 Reims CEDEX 2, France</p>
+                    <p><span class="ion-email da-footer-info-icons"></span> <a href="mailto:{{ settings('mail') }}">{{ settings('mail') }}</a></p>
+                    <p><span class="ion-ios7-telephone da-footer-info-icons"></span> {{ settings('telephonePrincipal') }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Copyright Bottom -->
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="copyright">
+                    <span>&copy; {{ "now"|date("Y") }} CReSTIC — Université de Reims Champagne-Ardenne. Tous droits réservés.</span>
+                    <span>
+                        <a href="{{ path('visiteur_page', {slug:'mentions-legales'}) }}">{{ 'navigation.mentions-legales.title'|trans }}</a>
+                    </span>
+                </div>
             </div>
         </div>
     </div>

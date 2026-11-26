@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Entity\Equipes;
@@ -21,7 +23,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 class ProjetsHasSlidersCrudController extends AbstractCrudController
 {
     public function __construct(
-        Private ProjetsRepository $projetsRepository
+        private readonly ProjetsRepository $projetsRepository
     )
     {
     }
@@ -41,15 +43,15 @@ class ProjetsHasSlidersCrudController extends AbstractCrudController
 
     public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
     {
-        $result = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
+        $queryBuilder = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
 
         if (!$this->isGranted('ROLE_ADMINISTRATEUR')) {
             # Getting data User wise
-            $result->where('entity.responsable = :user')
+            $queryBuilder->where('entity.responsable = :user')
                 ->setParameter('user', $this->getUser()?->getId());
         }
 
-        return $result;
+        return $queryBuilder;
 
     }
 

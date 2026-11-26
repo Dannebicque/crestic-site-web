@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\EquipesHasSlidersRepository;
@@ -10,10 +12,9 @@ use Stringable;
  * EquipesHasSliders
  */
 #[ORM\Entity(repositoryClass: EquipesHasSlidersRepository::class)]
-#[ORM\Table]
 class EquipesHasSliders implements Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
@@ -22,7 +23,7 @@ class EquipesHasSliders implements Stringable
     #[ORM\JoinColumn(name: 'equipe_id', referencedColumnName: 'id')]
     private ?Equipes $equipe = null;
 
-    #[ORM\ManyToOne(targetEntity: 'Slider', inversedBy: 'equipes', cascade: ['persist'])]
+    #[ORM\ManyToOne(targetEntity: 'Slider', cascade: ['persist'], inversedBy: 'equipes')]
     #[ORM\JoinColumn(name: 'slider_id', referencedColumnName: 'id')]
     private ?Slider $slider = null;
 
@@ -33,10 +34,8 @@ class EquipesHasSliders implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -45,10 +44,8 @@ class EquipesHasSliders implements Stringable
     /**
      * Set equipe
      *
-     *
-     * @return EquipesHasSliders
      */
-    public function setEquipe(Equipes $equipe = null)
+    public function setEquipe(Equipes $equipe = null): static
     {
         $this->equipe = $equipe;
 
@@ -68,10 +65,8 @@ class EquipesHasSliders implements Stringable
     /**
      * Set slider
      *
-     *
-     * @return EquipesHasSliders
      */
-    public function setSlider(Slider $slider = null)
+    public function setSlider(Slider $slider = null): static
     {
         $this->slider = $slider;
 
@@ -83,7 +78,7 @@ class EquipesHasSliders implements Stringable
      *
      * @return Slider
      */
-    public function getSlider()
+    public function getSlider(): ?\App\Entity\Slider
     {
         return $this->slider;
     }

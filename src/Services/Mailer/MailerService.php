@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Mailer;
 
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -11,16 +13,13 @@ use Symfony\Component\Mime\Email;
  */
 class MailerService
 {
-    private MailerInterface $mailer;
-
     /**
      * Constructeur de la classe MailerService.
      *
      * @param MailerInterface $mailer Instance du service de messagerie à injecter
      */
-    public function __construct(MailerInterface $mailer)
+    public function __construct(private readonly MailerInterface $mailer)
     {
-        $this->mailer = $mailer;
     }
 
     /**
@@ -35,8 +34,8 @@ class MailerService
     public function Mailer_sent(string $subject, string $text): void
     {
         $email = (new Email())
-            ->from("") // Adresse e-mail de l'expéditeur
-            ->to("") // Adresse e-mail du destinataire
+            ->from("bart.lamiroy@univ-reims.fr") // Adresse e-mail de l'expéditeur
+            ->to("sympa@univ-reims.fr") // Adresse e-mail du destinataire
             ->subject($subject) // Sujet de l'e-mail
             ->text($text) // Contenu de l'e-mail
         ;

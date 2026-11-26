@@ -1,11 +1,13 @@
 <?php
+
+declare(strict_types=1);
+
 /**
  * Created by PhpStorm.
  * User: davidannebicque
  * Date: 03/07/2017
  * Time: 22:14
  */
-
 namespace App\Entity;
 
 /**
@@ -84,6 +86,7 @@ class Data
         'Fonds privés' => 'prives',
         'Autres' => 'autres',
     ];
+
     const TAB_ROLES_FORM = [
         'Utilisateur' => 'ROLE_UTILISATEUR',
         'Administrateur' => 'ROLE_ADMINISTRATEUR',

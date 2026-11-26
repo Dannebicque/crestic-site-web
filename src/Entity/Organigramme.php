@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\OrganigrammeRepository;
@@ -10,36 +12,33 @@ use Stringable;
  * Organigramme
  */
 #[ORM\Entity(repositoryClass: OrganigrammeRepository::class)]
-#[ORM\Table]
 class Organigramme implements Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic', cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'membreCrestic_id', referencedColumnName: 'id')]
-    private ?MembresCrestic $membreCrestic = null;
+    private ?MembresCrestic $membresCrestic = null;
 
-    #[ORM\Column(name: 'responsabiliteFonction', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'responsabiliteFonction', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $responsabiliteFonction = null;
 
-    #[ORM\Column(name: 'ordre', type: 'integer')]
+    #[ORM\Column(name: 'ordre', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     private int $ordre = 1;
 
 
     public function __toString(): string
     {
-        return $this->membreCrestic . ' ' . $this->responsabiliteFonction;
+        return $this->membresCrestic . ' ' . $this->responsabiliteFonction;
     }
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -49,7 +48,7 @@ class Organigramme implements Stringable
      *
      * @return boolean
      */
-    public function getResponsabiliteFonction()
+    public function getResponsabiliteFonction(): ?string
     {
         return $this->responsabiliteFonction;
     }
@@ -58,10 +57,8 @@ class Organigramme implements Stringable
      * Set responsabiliteFonction
      *
      * @param boolean $responsabiliteFonction
-     *
-     * @return Organigramme
      */
-    public function setResponsabiliteFonction($responsabiliteFonction)
+    public function setResponsabiliteFonction(?string $responsabiliteFonction): static
     {
         $this->responsabiliteFonction = $responsabiliteFonction;
 
@@ -75,28 +72,24 @@ class Organigramme implements Stringable
      */
     public function getMembreCrestic()
     {
-        return $this->membreCrestic;
+        return $this->membresCrestic;
     }
 
     /**
      * Set membreCrestic
      *
-     *
-     * @return Organigramme
      */
-    public function setMembreCrestic(MembresCrestic $membreCrestic = null)
+    public function setMembreCrestic(MembresCrestic $membresCrestic = null): static
     {
-        $this->membreCrestic = $membreCrestic;
+        $this->membresCrestic = $membresCrestic;
 
         return $this;
     }
 
     /**
      * Get ordre
-     *
-     * @return integer
      */
-    public function getOrdre()
+    public function getOrdre(): int
     {
         return $this->ordre;
     }
@@ -104,11 +97,9 @@ class Organigramme implements Stringable
     /**
      * Set ordre
      *
-     * @param integer $ordre
      *
-     * @return Organigramme
      */
-    public function setOrdre($ordre)
+    public function setOrdre(int $ordre): static
     {
         $this->ordre = $ordre;
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\SitesRepository;
@@ -10,46 +12,45 @@ use Stringable;
  * Sites
  */
 #[ORM\Entity(repositoryClass: SitesRepository::class)]
-#[ORM\Table]
 class Sites implements Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    #[ORM\Column(name: 'adresse', type: 'text')]
+    #[ORM\Column(name: 'adresse', type: \Doctrine\DBAL\Types\Types::TEXT)]
     private ?string $adresse = null;
 
-    #[ORM\Column(name: 'cp', type: 'string', length: 5)]
+    #[ORM\Column(name: 'cp', type: \Doctrine\DBAL\Types\Types::STRING, length: 5)]
     private ?string $cp = null;
 
-    #[ORM\Column(name: 'mail', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'mail', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $mail = null;
 
-    #[ORM\Column(name: 'ville', type: 'string', length: 255)]
+    #[ORM\Column(name: 'ville', type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
     private ?string $ville = null;
 
 
-    #[ORM\Column(name: 'tel', type: 'string', length: 20, nullable: true)]
+    #[ORM\Column(name: 'tel', type: \Doctrine\DBAL\Types\Types::STRING, length: 20, nullable: true)]
     private ?string $tel = null;
 
 
-    #[ORM\Column(name: 'fax', type: 'string', length: 20, nullable: true)]
+    #[ORM\Column(name: 'fax', type: \Doctrine\DBAL\Types\Types::STRING, length: 20, nullable: true)]
     private ?string $fax = null;
 
-    #[ORM\Column(name: 'titre', type: 'string', length: 100)]
+    #[ORM\Column(name: 'titre', type: \Doctrine\DBAL\Types\Types::STRING, length: 100)]
     private ?string $titre = null;
 
-    #[ORM\Column(name: 'map', type: 'text')]
+    #[ORM\Column(name: 'map', type: \Doctrine\DBAL\Types\Types::TEXT)]
     private ?string $map = null;
 
-    #[ORM\Column(name: 'principale', type: 'boolean')]
+    #[ORM\Column(name: 'principale', type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
     private bool $principale = false;
 
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic')]
     #[ORM\JoinColumn(name: 'membre_id', referencedColumnName: 'id')]
-    private ?MembresCrestic $membreCrestic = null;
+    private ?MembresCrestic $membresCrestic = null;
 
     #[ORM\ManyToOne(targetEntity: 'Cms')]
     private ?Cms $cms = null;
@@ -67,29 +68,25 @@ class Sites implements Stringable
      */
     public function getMembreCrestic()
     {
-        return $this->membreCrestic;
+        return $this->membresCrestic;
     }
 
     /**
      * Set membre
      *
-     * @param MembresCrestic|null $membreCrestic
-     *
-     * @return Sites
+     * @param MembresCrestic|null $membresCrestic
      */
-    public function setMembreCrestic(MembresCrestic $membreCrestic = null)
+    public function setMembreCrestic(MembresCrestic $membresCrestic = null): static
     {
-        $this->membreCrestic = $membreCrestic;
+        $this->membresCrestic = $membresCrestic;
 
         return $this;
     }
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -98,10 +95,8 @@ class Sites implements Stringable
      * Set id
      *
      * @param $id
-     *
-     * @return Sites
      */
-    public function setId($id)
+    public function setId(int $id): static
     {
         $this->id = $id;
 
@@ -113,7 +108,7 @@ class Sites implements Stringable
      *
      * @return string
      */
-    public function getAdresse()
+    public function getAdresse(): ?string
     {
         return $this->adresse;
     }
@@ -122,10 +117,8 @@ class Sites implements Stringable
      * Set adresse
      *
      * @param string $adresse
-     *
-     * @return Sites
      */
-    public function setAdresse($adresse)
+    public function setAdresse(?string $adresse): static
     {
         $this->adresse = $adresse;
 
@@ -137,7 +130,7 @@ class Sites implements Stringable
      *
      * @return string
      */
-    public function getCp()
+    public function getCp(): ?string
     {
         return $this->cp;
     }
@@ -146,10 +139,8 @@ class Sites implements Stringable
      * Set cp
      *
      * @param string $cp
-     *
-     * @return Sites
      */
-    public function setCp($cp)
+    public function setCp(?string $cp): static
     {
         $this->cp = $cp;
 
@@ -161,7 +152,7 @@ class Sites implements Stringable
      *
      * @return string
      */
-    public function getVille()
+    public function getVille(): ?string
     {
         return $this->ville;
     }
@@ -170,10 +161,8 @@ class Sites implements Stringable
      * Set ville
      *
      * @param string $ville
-     *
-     * @return Sites
      */
-    public function setVille($ville)
+    public function setVille(?string $ville): static
     {
         $this->ville = $ville;
 
@@ -185,7 +174,7 @@ class Sites implements Stringable
      *
      * @return string
      */
-    public function getTel()
+    public function getTel(): ?string
     {
         return $this->tel;
     }
@@ -194,10 +183,8 @@ class Sites implements Stringable
      * Set tel
      *
      * @param string $tel
-     *
-     * @return Sites
      */
-    public function setTel($tel)
+    public function setTel(?string $tel): static
     {
         $this->tel = $tel;
 
@@ -209,7 +196,7 @@ class Sites implements Stringable
      *
      * @return string
      */
-    public function getFax()
+    public function getFax(): ?string
     {
         return $this->fax;
     }
@@ -218,10 +205,8 @@ class Sites implements Stringable
      * Set fax
      *
      * @param string $fax
-     *
-     * @return Sites
      */
-    public function setFax($fax)
+    public function setFax(?string $fax): static
     {
         $this->fax = $fax;
 
@@ -233,7 +218,7 @@ class Sites implements Stringable
      *
      * @return string
      */
-    public function getTitre()
+    public function getTitre(): ?string
     {
         return $this->titre;
     }
@@ -242,10 +227,8 @@ class Sites implements Stringable
      * Set titre
      *
      * @param string $titre
-     *
-     * @return Sites
      */
-    public function setTitre($titre)
+    public function setTitre(?string $titre): static
     {
         $this->titre = $titre;
 
@@ -257,7 +240,7 @@ class Sites implements Stringable
      *
      * @return string
      */
-    public function getMap()
+    public function getMap(): ?string
     {
         return $this->map;
     }
@@ -266,10 +249,8 @@ class Sites implements Stringable
      * Set map
      *
      * @param string $map
-     *
-     * @return Sites
      */
-    public function setMap($map)
+    public function setMap(?string $map): static
     {
         $this->map = $map;
 
@@ -278,10 +259,8 @@ class Sites implements Stringable
 
     /**
      * Get principale
-     *
-     * @return boolean
      */
-    public function getPrincipale()
+    public function getPrincipale(): bool
     {
         return $this->principale;
     }
@@ -289,11 +268,9 @@ class Sites implements Stringable
     /**
      * Set principale
      *
-     * @param boolean $principale
      *
-     * @return Sites
      */
-    public function setPrincipale($principale)
+    public function setPrincipale(bool $principale): static
     {
         $this->principale = $principale;
 
@@ -305,7 +282,7 @@ class Sites implements Stringable
      *
      * @return string
      */
-    public function getMail()
+    public function getMail(): ?string
     {
         return $this->mail;
     }
@@ -314,10 +291,8 @@ class Sites implements Stringable
      * Set mail
      *
      * @param string $mail
-     *
-     * @return Sites
      */
-    public function setMail($mail)
+    public function setMail(?string $mail): static
     {
         $this->mail = $mail;
 
@@ -329,7 +304,7 @@ class Sites implements Stringable
      *
      * @return Cms
      */
-    public function getCms()
+    public function getCms(): ?\App\Entity\Cms
     {
         return $this->cms;
     }
@@ -337,10 +312,8 @@ class Sites implements Stringable
     /**
      * Set cms
      *
-     *
-     * @return Sites
      */
-    public function setCms(Cms $cms = null)
+    public function setCms(Cms $cms = null): static
     {
         $this->cms = $cms;
 

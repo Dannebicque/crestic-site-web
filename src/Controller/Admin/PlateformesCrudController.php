@@ -1,11 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
+use App\Entity\MembresCrestic;
 use App\Entity\Plateformes;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
@@ -33,11 +38,14 @@ class PlateformesCrudController extends AbstractCrudController
     {
         return [
             TextField::new('nom', 'Nom'),
-            TextEditorField::new('description', 'Description')->setFormType(CKEditorType::class)->hideOnIndex()->setNumOfRows(20),
+            TextEditorField::new('description', 'Description')->hideOnIndex()->setNumOfRows(20)
+                ->setTrixEditorConfig([]),
             TextField::new('localisation', 'Localisation (bâtiment, site)'),
-            ImageField::new('image', 'Illustration')->setUploadDir('/public/uploads/plateformes/')->hideOnIndex(),
+            AssociationField::new('responsable', 'Référent de la plateforme')->setCrudController( MembresCrestic::class),
+            ImageField::new('image', 'Illustration')
+                ->setUploadDir('/public/uploads/plateformes/')->setBasePath('/uploads/plateformes/')
+                ->hideOnIndex(),
             UrlField::new('url', 'Site Web')
-
         ];
     }
 

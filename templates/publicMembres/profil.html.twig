@@ -1,393 +1,895 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}CReSTIC | {{ user.display }}{% endblock %}
+
+
 {% block content %}
-    {% if user.ancienMembresCrestic == true %}
-    <div class="alert alert-warning">
-        {{ user.display }} ne fait plus partie du CReSTIC depuis le {{ user.dateDepart|date('d/m/Y') }}.
-    </div>
-    {% endif %}
-    <div class="heading mb20">
-        <h1>{{ user.display }}</h1>
-    </div>
-    <div class="row">
-        <div class="col-sm-4 text-center">
-            <div class="content-box-profile content-box-bordered no-margin">
-                {% if user.image == 'noimage.png' or
-                    user.image == '' or
-                    user.image == null %}
-                    <div class="avatar">
-                        <p>{{ user.initiales }}</p>
-                    </div>
-                {% else %}
-                    <img src="{{ asset('uploads/membresCrestic/'~user.image) }}"
-                         style="width:auto;height:200px" alt="Photo de {{ user.display }}">
-                {% endif %}
-                {#                <img src="{% if user.image != null %}{{ asset('uploads/membresCrestic/'~user.image) }}{% else %}{{ #}
-                {#                asset('uploads/membresCrestic/noimage.jpg') }}{% endif %}" #}
-                {#                     height="200px" #}
-                {#                     alt="Photo de {{ user.display }}"/> #}
-                {% if user.membreAssocie == true %}
-                    <p>{{ 'visiteur.membreAssocie'|trans }}</p>
-                {% endif %}
+    {% set is_owner = app.user is not null and (app.user.id == user.id or is_granted('ROLE_ADMINISTRATEUR')) %}
 
-                {% if is_granted('ROLE_UTILISATEUR') %}
-                    <dl>
-                        {% if user.corpsgrade  != '' and user.corpsgrade != null %}
-                            <dt>
-                                {{ 'corps'|trans }}/{{ 'grade'|trans }}
-                            </dt>
-                            <dd>
-                                {{ user.corpsgrade }}
-                            </dd>
-                        {% endif %}
+    <!-- Wrapper with Stimulus controller -->
+    <div data-controller="profile-edit"
+         data-profile-edit-update-url="{{ path('api_profile_update') }}"
+         class="profile-container">
 
-                        {#                        {% if user.datenomination  != '' and user.datenomination != null %} #}
-                        {#                            <dt> #}
-                        {#                                {{ 'visiteur.MembresCrestic.datenomination'|trans }} #}
-                        {#                            </dt> #}
-                        {#                            <dd> #}
-                        {#                                {{ user.datenomination|date('d/m/Y') }} #}
-                        {#                            </dd> #}
-                        {#                        {% endif %} #}
-                    </dl>
-                {% endif %}
-
-                <h4 class="team-member-name-imgtop">
-                    {{ 'visiteur.MembresCrestic.contact'|trans }}
-                </h4>
-                <dl>
-                    <dt>
-                        {{ 'visiteur.MembresCrestic.email'|trans }}
-                    </dt>
-                    <dd>
-                        <a href="mailto:{{ user.email }}" target="_blank">{{ user.email }}</a>
-                    </dd>
-                    {% if user.tel  != '' and user.tel != null %}
-                        <dt>
-                            {{ 'visiteur.MembresCrestic.telephone'|trans }}
-                        </dt>
-                        <dd>
-                            {{ user.tel|tel_format }}
-                        </dd>
-                    {% endif %}
-
-                    {% if user.telPortable  != '' and user.telPortable != null %}
-                        <dt>
-                            {{ 'visiteur.MembresCrestic.telportable'|trans }}
-                        </dt>
-                        <dd>
-                            {{ user.telPortable|tel_format }}
-                        </dd>
-                    {% endif %}
-
-                    {% if user.url != '' %}
-                        <dt>
-                            {{ 'visiteur.MembresCrestic.siteweb'|trans }}
-                        </dt>
-                        <dd>
-                            <a href="{{ user.url }}" target="_blank">{{ user.url }}</a>
-                        </dd>
-                    {% endif %}
-                    <dt>
-                        {{ 'visiteur.MembresCrestic.equipes'|trans }}
-                    </dt>
-                    <dd>
-                        {% for equipe in user.equipesHasMembres %}
-                            <a href="{{ path('public_equipes_profil', {slug:equipe.equipe.slug}) }}" target="_blank">
-                                {{ equipe.equipe.nom }}
-                            </a>
-                            {% if not loop.last %}, {% endif %}
-                        {% endfor %}
-                    </dd>
-                </dl>
-                <div class="team-description">
-                    {# todo: réseaux sociaux
-                    <!-- Social -->
-                    <a href="#"><span class="ion-social-twitter team-ico mr15"></span></a>
-                    <a href="#"><span class="ion-social-facebook team-ico mr15"></span></a>
-                    <a href="#"><span class="ion-social-googleplus-outline team-ico"></span></a> #}
+        <!-- Sticky live-edit switcher for Owner -->
+        {% if is_owner %}
+            <div class="profile-edit-mode-bar">
+                <div class="edit-mode-label">
+                    <span class="fa fa-lock"></span> Fiche sécurisée — Propriétaire
+                </div>
+                <div class="profile-edit-mode-container">
+                    <label class="edit-switch">
+                        <input type="checkbox" data-action="change->profile-edit#toggleEditMode" data-profile-edit-target="globalToggle">
+                        <span class="edit-slider"></span>
+                    </label>
+                    <span class="edit-mode-status">Mode Édition</span>
                 </div>
             </div>
+        {% endif %}
 
+        {% if user.ancienMembresCrestic == true %}
+            <div class="alert alert-warning profile-alert">
+                <span class="fa fa-exclamation-triangle"></span> {{ user.display }} ne fait plus partie du CReSTIC depuis le {{ user.dateDepart|date('d/m/Y') }}.
+            </div>
+        {% endif %}
+
+        <!-- Profile Header -->
+        <div class="profile-header-card">
+            <div class="profile-header-content">
+                <div class="profile-avatar-container">
+                    {% if user.image == 'noimage.png' or user.image == '' or user.image == null %}
+                        <div class="profile-avatar-initials">
+                            {{ user.initiales }}
+                        </div>
+                    {% else %}
+                        <img class="profile-avatar" src="{{ asset('uploads/membresCrestic/'~user.image) }}" alt="Photo de {{ user.display }}">
+                    {% endif %}
+                </div>
+
+                <!-- Status/Grade Edit section -->
+                <div class="profile-info" data-profile-edit-target="editableSection">
+                    <h1 class="profile-name">{{ user.display }}</h1>
+
+                    <div data-profile-edit-target="viewState" class="view-state-container" style="justify-content: flex-start;">
+                        <div>
+                            {% if user.status != '' and user.status != null %}
+                                <div class="profile-grade">
+                                    <span class="display-value">{{ user.statutLong|statut_long }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% if is_owner %}
+                            <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit" style="border-radius: 50%; width: 28px; height: 28px; padding: 0;" title="Modifier le statut"><span class="fa fa-pencil"></span></button>
+                        {% endif %}
+                    </div>
+
+                    {% if is_owner %}
+                        <div data-profile-edit-target="editState" class="edit-state-container d-none" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); color: #fff;">
+                            <label class="edit-lang-label" style="color: #fff;">Statut Professionnel</label>
+                            <select data-field="status" data-default-value="{{ user.status }}" class="form-control input-sm" style="color: #333; margin-bottom: 10px;">
+                                <option value="PR" {% if user.status == 'PR' %}selected{% endif %}>Professeur des Universités</option>
+                                <option value="PR-EM" {% if user.status == 'PR-EM' %}selected{% endif %}>Professeur Émérite</option>
+                                <option value="MCF" {% if user.status == 'MCF' %}selected{% endif %}>Maître de Conférences</option>
+                                <option value="IE" {% if user.status == 'IE' %}selected{% endif %}>Ingénieur d'Études</option>
+                                <option value="IR" {% if user.status == 'IR' %}selected{% endif %}>Ingénieur de Recherche</option>
+                                <option value="AI" {% if user.status == 'AI' %}selected{% endif %}>Assistant Ingénieur</option>
+                                <option value="ATER" {% if user.status == 'ATER' %}selected{% endif %}>ATER</option>
+                                <option value="DOC" {% if user.status == 'DOC' or user.status == 'DOCTORANT' %}selected{% endif %}>Doctorant</option>
+                                <option value="POSTDOC" {% if user.status == 'POSTDOC' %}selected{% endif %}>Post-doctorant</option>
+                                <option value="ADM" {% if user.status == 'ADM' %}selected{% endif %}>Administratif</option>
+                                <option value="TEC" {% if user.status == 'TEC' %}selected{% endif %}>Technicien</option>
+                                <option value="PH" {% if user.status == 'PH' %}selected{% endif %}>Praticien Hospitalier</option>
+                            </select>
+                            <div class="edit-buttons-row">
+                                <button class="btn btn-primary btn-xs" data-action="click->profile-edit#saveSimple" data-field="status">Enregistrer</button>
+                                <button class="btn btn-default btn-xs" data-action="click->profile-edit#cancelEdit" style="color: #333;">Annuler</button>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="profile-badges">
+                        {% if user.ancienMembresCrestic == true %}
+                            <span class="badge-status badge-status-former">
+                                <span class="fa fa-history"></span> Ancien membre
+                            </span>
+                        {% elseif user.membreAssocie == true %}
+                            <span class="badge-status">
+                                <span class="fa fa-handshake-o"></span> Membre associé
+                            </span>
+                        {% else %}
+                            <span class="badge-status">
+                                <span class="fa fa-check-circle"></span> Membre permanent
+                            </span>
+                        {% endif %}
+
+                        <!-- CNU Badge Editable -->
+                        <div class="badge-status" data-profile-edit-target="editableSection" style="padding: 0 10px; border-radius: 50px;">
+                            <div data-profile-edit-target="viewState" class="view-state-container" style="gap: 5px;">
+                                <span>
+                                    <span class="fa fa-graduation-cap"></span> CNU : <strong class="display-value">{% if user.cnu != '' and user.cnu != null %}{{ user.cnu }}{% else %}-{% endif %}</strong>
+                                </span>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit" style="border-radius: 50%; width: 20px; height: 20px; font-size: 9px; margin-left: 2px; padding: 0;" title="Modifier le CNU"><span class="fa fa-pencil"></span></button>
+                                {% endif %}
+                            </div>
+                            {% if is_owner %}
+                                <div data-profile-edit-target="editState" class="edit-state-container d-none" style="padding: 5px; margin: 2px 0; background: none; border: none;">
+                                    <input type="text" data-field="cnu" data-default-value="{{ user.cnu }}" value="{{ user.cnu }}" class="form-control input-sm" style="display: inline-block; width: 70px; height: 24px; padding: 2px 5px; font-size: 12px; color: #333;">
+                                    <button class="btn btn-primary btn-xs" data-action="click->profile-edit#saveSimple" data-field="cnu" style="padding: 2px 6px; font-size: 11px;">OK</button>
+                                    <button class="btn btn-default btn-xs" data-action="click->profile-edit#cancelEdit" style="padding: 2px 6px; font-size: 11px; color: #333;">X</button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="col-sm-8">
+        <!-- Profile Layout Grid -->
+        <div class="profile-grid-layout">
+            <!-- Left Column: Contact & Teams -->
+            <div class="profile-sidebar-col">
+                <!-- Contact Card -->
+                <div class="profile-card">
+                    <h4 class="card-title">
+                        <span class="fa fa-id-card-o"></span> Coordonnées
+                    </h4>
+                    <ul class="info-list">
 
-            <h4>
-                {% if user.cnu != '' and user.cnu != null %} {{ 'visiteur.MembresCrestic.cnu'|trans }} : {{ user.cnu }}{% endif %}
-            </h4>
-            <br/>
-            <h4>{{ 'visiteur.MembresCrestic.localisation'|trans }}</h4>
+                        <!-- Email Field -->
+                        <li class="info-item" data-profile-edit-target="editableSection">
+                            <span class="info-label">{{ 'visiteur.MembresCrestic.email'|trans }}</span>
+                            <div data-profile-edit-target="viewState" class="view-state-container">
+                                <span class="info-value">
+                                    <a href="mailto:{{ user.email }}" target="_blank">
+                                        <span class="fa fa-envelope-o"></span> <span class="display-value">{{ user.email }}</span>
+                                    </a>
+                                </span>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit" style="border-radius: 50%; width: 28px; height: 28px; padding: 0;"><span class="fa fa-pencil"></span></button>
+                                {% endif %}
+                            </div>
+                            {% if is_owner %}
+                                <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                    <input type="email" data-field="email" data-default-value="{{ user.email }}" value="{{ user.email }}" class="form-control input-sm">
+                                    <div class="edit-buttons-row">
+                                        <button class="btn btn-primary btn-xs" data-action="click->profile-edit#saveSimple" data-field="email">Enregistrer</button>
+                                        <button class="btn btn-default btn-xs" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </li>
 
-            {{ user.adresse }} <br/>
-            {{ user.localisation }}
-            <br/><br/>
-            <h4>CV</h4>
-            {% if app.request.locale == 'en' and user.cvEn != '' and user.cvEn != null %}
-                {{ user.cvEn|raw }}
-            {% else %}
-                {{ user.cv|raw }}
-            {% endif %}
-            <br>
+                        <!-- Tel Fixe Field -->
+                        <li class="info-item" data-profile-edit-target="editableSection">
+                            <span class="info-label">{{ 'visiteur.MembresCrestic.telephone'|trans }}</span>
+                            <div data-profile-edit-target="viewState" class="view-state-container">
+                                <span class="info-value">
+                                    <span class="fa fa-phone"></span> <span class="display-value">{% if user.tel != '' and user.tel != null %}{{ user.tel|tel_format }}{% else %}-{% endif %}</span>
+                                </span>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit" style="border-radius: 50%; width: 28px; height: 28px; padding: 0;"><span class="fa fa-pencil"></span></button>
+                                {% endif %}
+                            </div>
+                            {% if is_owner %}
+                                <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                    <input type="text" data-field="tel" data-default-value="{{ user.tel }}" value="{{ user.tel }}" class="form-control input-sm" placeholder="Ex: 0326913131">
+                                    <div class="edit-buttons-row">
+                                        <button class="btn btn-primary btn-xs" data-action="click->profile-edit#saveSimple" data-field="tel">Enregistrer</button>
+                                        <button class="btn btn-default btn-xs" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </li>
+
+                        <!-- Tel Portable Field -->
+                        <li class="info-item" data-profile-edit-target="editableSection">
+                            <span class="info-label">{{ 'visiteur.MembresCrestic.telportable'|trans }}</span>
+                            <div data-profile-edit-target="viewState" class="view-state-container">
+                                <span class="info-value">
+                                    <span class="fa fa-mobile-phone" style="font-size: 18px;"></span> <span class="display-value">{% if user.telPortable != '' and user.telPortable != null %}{{ user.telPortable|tel_format }}{% else %}-{% endif %}</span>
+                                </span>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit" style="border-radius: 50%; width: 28px; height: 28px; padding: 0;"><span class="fa fa-pencil"></span></button>
+                                {% endif %}
+                            </div>
+                            {% if is_owner %}
+                                <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                    <input type="text" data-field="telPortable" data-default-value="{{ user.telPortable }}" value="{{ user.telPortable }}" class="form-control input-sm" placeholder="Ex: 0600000000">
+                                    <div class="edit-buttons-row">
+                                        <button class="btn btn-primary btn-xs" data-action="click->profile-edit#saveSimple" data-field="telPortable">Enregistrer</button>
+                                        <button class="btn btn-default btn-xs" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </li>
+
+                        <!-- Site Personnel Field -->
+                        <li class="info-item" data-profile-edit-target="editableSection">
+                            <span class="info-label">{{ 'visiteur.MembresCrestic.siteweb'|trans }}</span>
+                            <div data-profile-edit-target="viewState" class="view-state-container">
+                                <span class="info-value">
+                                    {% if user.url != '' and user.url != null %}
+                                        <a href="{{ user.url }}" target="_blank">
+                                            <span class="fa fa-globe"></span> <span class="display-value">Site personnel</span>
+                                        </a>
+                                    {% else %}
+                                        <span class="display-value">-</span>
+                                    {% endif %}
+                                </span>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit" style="border-radius: 50%; width: 28px; height: 28px; padding: 0;"><span class="fa fa-pencil"></span></button>
+                                {% endif %}
+                            </div>
+                            {% if is_owner %}
+                                <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                    <input type="url" data-field="url" data-default-value="{{ user.url }}" value="{{ user.url }}" class="form-control input-sm" placeholder="Ex: https://monsite.fr">
+                                    <div class="edit-buttons-row">
+                                        <button class="btn btn-primary btn-xs" data-action="click->profile-edit#saveSimple" data-field="url">Enregistrer</button>
+                                        <button class="btn btn-default btn-xs" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </li>
+
+                        <!-- ID HAL Field -->
+                        <li class="info-item" data-profile-edit-target="editableSection">
+                            <span class="info-label">Identifiant HAL (IDHAL)</span>
+                            <div data-profile-edit-target="viewState" class="view-state-container">
+                                <span class="info-value">
+                                    {% if user.idhal != '' and user.idhal != null %}
+                                        <a href="https://hal.archives-ouvertes.fr/" target="_blank">
+                                            <span class="fa fa-search"></span> <span class="display-value">{{ user.idhal }}</span>
+                                        </a>
+                                    {% else %}
+                                        <span class="display-value">-</span>
+                                    {% endif %}
+                                </span>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit" style="border-radius: 50%; width: 28px; height: 28px; padding: 0;" title="Modifier l'ID HAL"><span class="fa fa-pencil"></span></button>
+                                {% endif %}
+                            </div>
+                            {% if is_owner %}
+                                <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                    <input type="text" data-field="idhal" data-default-value="{{ user.idhal }}" value="{{ user.idhal }}" class="form-control input-sm" placeholder="Ex: jean-dupont">
+                                    <span class="help-block" style="font-size: 11px; margin-top: 5px; color: #718096;">Saisir votre identifiant HAL pour charger vos publications. La page se rechargera après validation.</span>
+                                    <div class="edit-buttons-row">
+                                        <button class="btn btn-primary btn-xs" data-action="click->profile-edit#saveSimple" data-field="idhal">Enregistrer</button>
+                                        <button class="btn btn-default btn-xs" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </li>
+
+                        <!-- Adresse Field -->
+                        <li class="info-item" data-profile-edit-target="editableSection">
+                            <span class="info-label">Adresse bureau</span>
+                            <div data-profile-edit-target="viewState" class="view-state-container">
+                                <span class="info-value">
+                                    <span class="fa fa-map-marker"></span> <span class="display-value">{% if user.adresse != '' and user.adresse != null %}{{ user.adresse }}{% else %}-{% endif %}</span>
+                                </span>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit" style="border-radius: 50%; width: 28px; height: 28px; padding: 0;"><span class="fa fa-pencil"></span></button>
+                                {% endif %}
+                            </div>
+                            {% if is_owner %}
+                                <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                    <input type="text" data-field="adresse" data-default-value="{{ user.adresse }}" value="{{ user.adresse }}" class="form-control input-sm" placeholder="Ex: Bureau 204, Bâtiment 10">
+                                    <div class="edit-buttons-row">
+                                        <button class="btn btn-primary btn-xs" data-action="click->profile-edit#saveSimple" data-field="adresse">Enregistrer</button>
+                                        <button class="btn btn-default btn-xs" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </li>
+
+                        <!-- Localisation Campus Field -->
+                        <li class="info-item" data-profile-edit-target="editableSection">
+                            <span class="info-label">{{ 'visiteur.MembresCrestic.localisation'|trans }} (Campus)</span>
+                            <div data-profile-edit-target="viewState" class="view-state-container">
+                                <span class="info-value">
+                                    <span class="fa fa-university"></span> <span class="display-value">{% if user.localisation != '' and user.localisation != null %}{{ user.localisation }}{% else %}-{% endif %}</span>
+                                </span>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit" style="border-radius: 50%; width: 28px; height: 28px; padding: 0;"><span class="fa fa-pencil"></span></button>
+                                {% endif %}
+                            </div>
+                            {% if is_owner %}
+                                <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                    <input type="text" data-field="localisation" data-default-value="{{ user.localisation }}" value="{{ user.localisation }}" class="form-control input-sm" placeholder="Ex: Campus Moulin de la Housse, Reims">
+                                    <div class="edit-buttons-row">
+                                        <button class="btn btn-primary btn-xs" data-action="click->profile-edit#saveSimple" data-field="localisation">Enregistrer</button>
+                                        <button class="btn btn-default btn-xs" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Teams Card -->
+                {% if user.equipesHasMembres is not empty %}
+                <div class="profile-card">
+                    <h4 class="card-title">
+                        <span class="fa fa-users"></span> Affiliations
+                    </h4>
+                    <div class="teams-container">
+                        {% for equipe in user.equipesHasMembres %}
+                            <a href="{{ path('public_equipes_profil', {slug:equipe.equipe.slug}) }}" class="team-badge" target="_blank">
+                                <span class="fa fa-tag"></span> {{ equipe.equipe.nom }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Column: Biography/CV (BILINGUAL) -->
+            <div class="profile-main-col">
+                <div class="profile-card" style="height: 100%; margin-bottom: 0;" data-profile-edit-target="editableSection">
+                    <h4 class="card-title">
+                        <span class="fa fa-file-text-o"></span> Biographie & CV
+                        {% if is_owner %}
+                            <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit" title="Modifier le CV"><span class="fa fa-pencil"></span> Modifier</button>
+                        {% endif %}
+                    </h4>
+
+                    <div data-profile-edit-target="viewState">
+                        <div class="cv-content display-value-locale">
+                            {% if app.request.locale == 'en' and user.cvEn != '' and user.cvEn != null %}
+                                {{ user.cvEn|raw }}
+                            {% else %}
+                                {{ user.cv|raw }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if is_owner %}
+                        <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <label class="edit-lang-label"><span class="badge label-primary">FR</span> Français</label>
+                                    <textarea class="form-control input-fr" rows="15" data-default-value="{{ user.cv }}">{{ user.cv }}</textarea>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="edit-lang-label"><span class="badge label-info">EN</span> Anglais</label>
+                                    <textarea class="form-control input-en" rows="15" data-default-value="{{ user.cvEn }}">{{ user.cvEn }}</textarea>
+                                </div>
+                            </div>
+                            <div class="edit-buttons-row">
+                                <button class="btn btn-primary btn-sm" data-action="click->profile-edit#saveBilingual" data-field="cv">Enregistrer</button>
+                                <button class="btn btn-default btn-sm" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
         </div>
     </div>
 
+    <!-- ACCORDION SECTION (OPTION 2) -->
     <div class="heading mt30">
         <h4>
-            {{ 'visiteur.MembresCrestic.activites'| trans }}
+            <span class="fa fa-tasks"></span> {{ 'visiteur.MembresCrestic.activites'| trans }}
         </h4>
     </div>
 
-    <!-- Begin Tabs Justified -->
-    <ul id="membresTabActivites" class="nav nav-tabs nav-justified mt15" role="tablist">
-        {% if attribute (user,'responsabilitesAdministratives') is not empty %}
-            <li>
-                <a href="#responsabilitesAdministratives" role="tab" data-toggle="tab">
-                    {{ 'visiteur.MembresCrestic.responsabilitesAdministratives'| trans }}
-                </a>
-            </li>
-        {% endif %}
+    <div class="accordion-container">
 
-        {% if attribute (user,'themes') is not empty %}
-            <li>
-                <a href="#themes" role="tab" data-toggle="tab">
-                    {{ 'visiteur.MembresCrestic.themes'| trans }}
-                </a>
-            </li>
-        {% endif %}
-
-        {% if attribute (user,'responsabilitesScientifiques') is not empty %}
-            <li>
-                <a href="#responsabilitesScientifiques" role="tab" data-toggle="tab">
-                    {{ 'visiteur.MembresCrestic.responsabilitesScientifiques'| trans }}
-                </a>
-            </li>
-        {% endif %}
-
-        {# <li> #}
-        {# <a href="#publications" role="tab" data-toggle="tab"> #}
-        {# {{ 'visiteur.MembresCrestic.publications'| trans }} #}
-        {# </a> #}
-        {# </li> #}
-
-        <li>
-            <a href="#hal" role="tab" data-toggle="tab">
-                {{ 'visiteur.MembresCrestic.publications'| trans }}
-            </a>
-        </li>
-        <li>
-            <a href="#halAutres" role="tab" data-toggle="tab">
-                {{ 'visiteur.MembresCrestic.publicationsAutres'| trans }}
-            </a>
-        </li>
-
-        {% if attribute (user,'international') is not empty %}
-            <li>
-                <a href="#international" role="tab" data-toggle="tab">
-                    {{ 'visiteur.MembresCrestic.international'| trans }}
-                </a>
-            </li>
-        {% endif %}
-
-        {% if attribute (user,'editorial') is not empty %}
-            <li>
-                <a href="#editorial" role="tab" data-toggle="tab">
-                    {{ 'visiteur.MembresCrestic.editoriale'| trans }}
-                </a>
-            </li>
-        {% endif %}
-
-        {% if attribute (user,'valorisation') is not empty %}
-            <li>
-                <a href="#valorisation" role="tab" data-toggle="tab">
-                    {{ 'visiteur.MembresCrestic.valorisation'| trans }}
-                </a>
-            </li>
-        {% endif %}
-
-        {% if attribute (user,'evaluation') is not empty %}
-            <li>
-                <a href="#evaluation" role="tab" data-toggle="tab">
-                    {{ 'visiteur.MembresCrestic.evaluation'| trans }}
-                </a>
-            </li>
-        {% endif %}
-
-        {% if attribute (user,'vulgarisation') is not empty %}
-            <li>
-                <a href="#vulgarisation" role="tab" data-toggle="tab">
-                    {{ 'visiteur.MembresCrestic.vulgarisation'| trans }}
-                </a>
-            </li>
-        {% endif %}
-
-        {% if attribute (user,'enseignements') is not empty %}
-            <li>
-                <a href="#enseignements" role="tab" data-toggle="tab">
-                    {{ 'visiteur.MembresCrestic.enseignements'| trans }}
-                </a>
-            </li>
-        {% endif %}
-
-    </ul>
-
-    <div id="membresTabDivActivites" class="tab-content tab-default mb15">
-
-        {% if attribute (user,'responsabilitesAdministratives') is not empty %}
-            <div class="tab-pane tab-profil" id="responsabilitesAdministratives">
-                {% if app.request.locale == 'en' and user.responsabilitesAdministrativesEn != '' and user.responsabilitesAdministrativesEn != null %}
-                    {{ user.responsabilitesAdministrativesEn|raw }}
-                {% else %}
-                    {{ user.responsabilitesAdministratives|raw }}
-                {% endif %}
+        <!-- 1. Thèmes de recherche -->
+        {% if is_owner or user.themes is not empty or user.themesEn is not empty %}
+            <div class="accordion-item active" data-controller="accordion">
+                <div class="accordion-header" data-action="click->accordion#toggle">
+                    <div class="accordion-title">
+                        <span class="fa fa-lightbulb-o"></span> {{ 'visiteur.MembresCrestic.themes'| trans }}
+                    </div>
+                    <span class="fa fa-chevron-down accordion-icon"></span>
+                </div>
+                <div class="accordion-content" data-accordion-target="content">
+                    <div data-profile-edit-target="editableSection">
+                        <div data-profile-edit-target="viewState">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                                <h5 style="margin: 0; font-weight: 700; color: #4a5568;">Description des thèmes de recherche</h5>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit"><span class="fa fa-pencil"></span> Modifier</button>
+                                {% endif %}
+                            </div>
+                            <div class="cv-content display-value-locale">
+                                {% if app.request.locale == 'en' and user.themesEn != '' and user.themesEn != null %}
+                                    {{ user.themesEn|raw }}
+                                {% else %}
+                                    {{ user.themes|raw }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if is_owner %}
+                            <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-primary">FR</span> Français</label>
+                                        <textarea class="form-control input-fr" rows="8" data-default-value="{{ user.themes }}">{{ user.themes }}</textarea>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-info">EN</span> Anglais</label>
+                                        <textarea class="form-control input-en" rows="8" data-default-value="{{ user.themesEn }}">{{ user.themesEn }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="edit-buttons-row">
+                                    <button class="btn btn-primary btn-sm" data-action="click->profile-edit#saveBilingual" data-field="themes">Enregistrer</button>
+                                    <button class="btn btn-default btn-sm" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
         {% endif %}
 
-        {% if attribute (user,'valorisation') is not empty %}
-            <div class="tab-pane tab-profil" id="valorisation">
-                {% if app.request.locale == 'en' and user.valorisationEn != '' and user.valorisationEn != null %}
-                    {{ user.valorisationEn|raw }}
-                {% else %}
-                    {{ user.valorisation|raw }}
-                {% endif %}
+        <!-- 2. Publications principales (HAL) -->
+        <div class="accordion-item active" data-controller="accordion">
+            <div class="accordion-header" data-action="click->accordion#toggle">
+                <div class="accordion-title">
+                    <span class="fa fa-book"></span> {{ 'visiteur.MembresCrestic.publications'| trans }}
+                </div>
+                <span class="fa fa-chevron-down accordion-icon"></span>
             </div>
-        {% endif %}
-
-        {% if attribute (user,'vulgarisation') is not empty %}
-            <div class="tab-pane tab-profil" id="vulgarisation">
-                {% if app.request.locale == 'en' and user.vulgarisationEn != '' and user.vulgarisationEn != null %}
-                    {{ user.vulgarisationEn|raw }}
-                {% else %}
-                    {{ user.vulgarisation|raw }}
-                {% endif %}
-            </div>
-        {% endif %}
-
-        {% if attribute (user,'international') is not empty %}
-            <div class="tab-pane tab-profil" id="international">
-                {% if app.request.locale == 'en' and user.internationalEn != '' and user.internationalEn != null %}
-                    {{ user.internationalEn|raw }}
-                {% else %}
-                    {{ user.international|raw }}
-                {% endif %}
-            </div>
-        {% endif %}
-
-        {% if attribute (user,'enseignements') is not empty %}
-            <div class="tab-pane tab-profil" id="enseignements">
-                {% if app.request.locale == 'en' and user.enseignementsEn != '' and user.enseignementsEn != null %}
-                    {{ user.enseignementsEn|raw }}
-                {% else %}
-                    {{ user.enseignements|raw }}
-                {% endif %}
-            </div>
-        {% endif %}
-
-        {% if attribute (user,'responsabilitesScientifiques') is not empty %}
-            <div class="tab-pane tab-profil" id="responsabilitesScientifiques">
-                {% if app.request.locale == 'en' and user.responsabilitesScientifiquesEn != '' and user.responsabilitesScientifiquesEn != null %}
-                    {{ user.responsabilitesScientifiquesEn|raw }}
-                {% else %}
-                    {{ user.responsabilitesScientifiques|raw }}
-                {% endif %}
-            </div>
-        {% endif %}
-
-        {% if attribute (user,'themes') is not empty %}
-            <div class="tab-pane tab-profil" id="themes">
-                {% if app.request.locale == 'en' and user.themesEn != '' and user.themesEn != null %}
-                    {{ user.themesEn|raw }}
-                {% else %}
-                    {{ user.themes|raw }}
-                {% endif %}
-            </div>
-        {% endif %}
-
-        {% if attribute (user,'evaluation') is not empty %}
-            <div class="tab-pane tab-profil" id="evaluation">
-                {% if app.request.locale == 'en' and user.evaluationEn != '' and user.evaluationEn != null %}
-                    {{ user.evaluationEn|raw }}
-                {% else %}
-                    {{ user.evaluation|raw }}
-                {% endif %}
-            </div>
-        {% endif %}
-
-        {% if attribute (user,'editorial') is not empty %}
-            <div class="tab-pane tab-profil" id="editorial">
-                {% if app.request.locale == 'en' and user.editorialEn != '' and user.editorialEn != null %}
-                    {{ user.editorialEn|raw }}
-                {% else %}
-                    {{ user.editorial|raw }}
-                {% endif %}
-            </div>
-        {% endif %}
-
-        <div class="tab-pane tab-profil" id="hal">
-            <div class="alert alert-info">Cette liste bibliographique est récupérée automatiquement depuis
-                <a href="https://hal.archives-ouvertes.fr/" target="_blank">HAL</a></div>
-            <div id="result_hal">
-
+            <div class="accordion-content" data-accordion-target="content">
+                <div class="alert alert-info" style="border-radius: 8px; font-size: 13.5px; padding: 12px 18px;">
+                    Cette liste bibliographique est récupérée automatiquement depuis
+                    <a href="https://hal.archives-ouvertes.fr/" target="_blank" style="font-weight: 600; text-decoration: underline;">HAL</a>
+                    (IDHAL : <strong>{{ user.idhal }}</strong>).
+                </div>
+                <div id="result_hal"></div>
             </div>
         </div>
-        <div class="tab-pane tab-profil" id="halAutres">
-            <div class="alert alert-info">Cette liste bibliographique est récupérée automatiquement depuis
-                <a href="https://hal.archives-ouvertes.fr/" target="_blank">HAL</a></div>
-            <div id="result_hal_autres">
 
+        <!-- 3. Autres publications (HAL) -->
+        <div class="accordion-item" data-controller="accordion">
+            <div class="accordion-header" data-action="click->accordion#toggle">
+                <div class="accordion-title">
+                    <span class="fa fa-bookmark-o"></span> {{ 'visiteur.MembresCrestic.publicationsAutres'| trans }}
+                </div>
+                <span class="fa fa-chevron-down accordion-icon"></span>
+            </div>
+            <div class="accordion-content" data-accordion-target="content">
+                <div class="alert alert-info" style="border-radius: 8px; font-size: 13.5px; padding: 12px 18px;">
+                    Cette liste bibliographique est récupérée automatiquement depuis
+                    <a href="https://hal.archives-ouvertes.fr/" target="_blank" style="font-weight: 600; text-decoration: underline;">HAL</a>
+                    (IDHAL : <strong>{{ user.idhal }}</strong>).
+                </div>
+                <div id="result_hal_autres"></div>
             </div>
         </div>
+
+        <!-- 4. Responsabilités Administratives -->
+        {% if is_owner or user.responsabilitesAdministratives is not empty or user.responsabilitesAdministrativesEn is not empty %}
+            <div class="accordion-item" data-controller="accordion">
+                <div class="accordion-header" data-action="click->accordion#toggle">
+                    <div class="accordion-title">
+                        <span class="fa fa-sitemap"></span> {{ 'visiteur.MembresCrestic.responsabilitesAdministratives'| trans }}
+                    </div>
+                    <span class="fa fa-chevron-down accordion-icon"></span>
+                </div>
+                <div class="accordion-content" data-accordion-target="content">
+                    <div data-profile-edit-target="editableSection">
+                        <div data-profile-edit-target="viewState">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                                <h5 style="margin: 0; font-weight: 700; color: #4a5568;">Détail des responsabilités administratives</h5>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit"><span class="fa fa-pencil"></span> Modifier</button>
+                                {% endif %}
+                            </div>
+                            <div class="cv-content display-value-locale">
+                                {% if app.request.locale == 'en' and user.responsabilitesAdministrativesEn != '' and user.responsabilitesAdministrativesEn != null %}
+                                    {{ user.responsabilitesAdministrativesEn|raw }}
+                                {% else %}
+                                    {{ user.responsabilitesAdministratives|raw }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if is_owner %}
+                            <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-primary">FR</span> Français</label>
+                                        <textarea class="form-control input-fr" rows="8" data-default-value="{{ user.responsabilitesAdministratives }}">{{ user.responsabilitesAdministratives }}</textarea>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-info">EN</span> Anglais</label>
+                                        <textarea class="form-control input-en" rows="8" data-default-value="{{ user.responsabilitesAdministrativesEn }}">{{ user.responsabilitesAdministrativesEn }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="edit-buttons-row">
+                                    <button class="btn btn-primary btn-sm" data-action="click->profile-edit#saveBilingual" data-field="responsabilitesAdministratives">Enregistrer</button>
+                                    <button class="btn btn-default btn-sm" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- 5. Responsabilités Scientifiques -->
+        {% if is_owner or user.responsabilitesScientifiques is not empty or user.responsabilitesScientifiquesEn is not empty %}
+            <div class="accordion-item" data-controller="accordion">
+                <div class="accordion-header" data-action="click->accordion#toggle">
+                    <div class="accordion-title">
+                        <span class="fa fa-cubes"></span> {{ 'visiteur.MembresCrestic.responsabilitesScientifiques'| trans }}
+                    </div>
+                    <span class="fa fa-chevron-down accordion-icon"></span>
+                </div>
+                <div class="accordion-content" data-accordion-target="content">
+                    <div data-profile-edit-target="editableSection">
+                        <div data-profile-edit-target="viewState">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                                <h5 style="margin: 0; font-weight: 700; color: #4a5568;">Détail des responsabilités scientifiques</h5>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit"><span class="fa fa-pencil"></span> Modifier</button>
+                                {% endif %}
+                            </div>
+                            <div class="cv-content display-value-locale">
+                                {% if app.request.locale == 'en' and user.responsabilitesScientifiquesEn != '' and user.responsabilitesScientifiquesEn != null %}
+                                    {{ user.responsabilitesScientifiquesEn|raw }}
+                                {% else %}
+                                    {{ user.responsabilitesScientifiques|raw }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if is_owner %}
+                            <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-primary">FR</span> Français</label>
+                                        <textarea class="form-control input-fr" rows="8" data-default-value="{{ user.responsabilitesScientifiques }}">{{ user.responsabilitesScientifiques }}</textarea>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-info">EN</span> Anglais</label>
+                                        <textarea class="form-control input-en" rows="8" data-default-value="{{ user.responsabilitesScientifiquesEn }}">{{ user.responsabilitesScientifiquesEn }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="edit-buttons-row">
+                                    <button class="btn btn-primary btn-sm" data-action="click->profile-edit#saveBilingual" data-field="responsabilitesScientifiques">Enregistrer</button>
+                                    <button class="btn btn-default btn-sm" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- 6. Coopération Internationale -->
+        {% if is_owner or user.international is not empty or user.internationalEn is not empty %}
+            <div class="accordion-item" data-controller="accordion">
+                <div class="accordion-header" data-action="click->accordion#toggle">
+                    <div class="accordion-title">
+                        <span class="fa fa-globe"></span> {{ 'visiteur.MembresCrestic.international'| trans }}
+                    </div>
+                    <span class="fa fa-chevron-down accordion-icon"></span>
+                </div>
+                <div class="accordion-content" data-accordion-target="content">
+                    <div data-profile-edit-target="editableSection">
+                        <div data-profile-edit-target="viewState">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                                <h5 style="margin: 0; font-weight: 700; color: #4a5568;">Coopérations et relations internationales</h5>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit"><span class="fa fa-pencil"></span> Modifier</button>
+                                {% endif %}
+                            </div>
+                            <div class="cv-content display-value-locale">
+                                {% if app.request.locale == 'en' and user.internationalEn != '' and user.internationalEn != null %}
+                                    {{ user.internationalEn|raw }}
+                                {% else %}
+                                    {{ user.international|raw }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if is_owner %}
+                            <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-primary">FR</span> Français</label>
+                                        <textarea class="form-control input-fr" rows="8" data-default-value="{{ user.international }}">{{ user.international }}</textarea>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-info">EN</span> Anglais</label>
+                                        <textarea class="form-control input-en" rows="8" data-default-value="{{ user.internationalEn }}">{{ user.internationalEn }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="edit-buttons-row">
+                                    <button class="btn btn-primary btn-sm" data-action="click->profile-edit#saveBilingual" data-field="international">Enregistrer</button>
+                                    <button class="btn btn-default btn-sm" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- 7. Activités Éditoriales -->
+        {% if is_owner or user.editorial is not empty or user.editorialEn is not empty %}
+            <div class="accordion-item" data-controller="accordion">
+                <div class="accordion-header" data-action="click->accordion#toggle">
+                    <div class="accordion-title">
+                        <span class="fa fa-pencil-square-o"></span> {{ 'visiteur.MembresCrestic.editoriale'| trans }}
+                    </div>
+                    <span class="fa fa-chevron-down accordion-icon"></span>
+                </div>
+                <div class="accordion-content" data-accordion-target="content">
+                    <div data-profile-edit-target="editableSection">
+                        <div data-profile-edit-target="viewState">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                                <h5 style="margin: 0; font-weight: 700; color: #4a5568;">Activités éditoriales</h5>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit"><span class="fa fa-pencil"></span> Modifier</button>
+                                {% endif %}
+                            </div>
+                            <div class="cv-content display-value-locale">
+                                {% if app.request.locale == 'en' and user.editorialEn != '' and user.editorialEn != null %}
+                                    {{ user.editorialEn|raw }}
+                                {% else %}
+                                    {{ user.editorial|raw }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if is_owner %}
+                            <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-primary">FR</span> Français</label>
+                                        <textarea class="form-control input-fr" rows="8" data-default-value="{{ user.editorial }}">{{ user.editorial }}</textarea>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-info">EN</span> Anglais</label>
+                                        <textarea class="form-control input-en" rows="8" data-default-value="{{ user.editorialEn }}">{{ user.editorialEn }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="edit-buttons-row">
+                                    <button class="btn btn-primary btn-sm" data-action="click->profile-edit#saveBilingual" data-field="editorial">Enregistrer</button>
+                                    <button class="btn btn-default btn-sm" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- 8. Évaluation de la Recherche -->
+        {% if is_owner or user.evaluation is not empty or user.evaluationEn is not empty %}
+            <div class="accordion-item" data-controller="accordion">
+                <div class="accordion-header" data-action="click->accordion#toggle">
+                    <div class="accordion-title">
+                        <span class="fa fa-eye"></span> {{ 'visiteur.MembresCrestic.evaluation'| trans }}
+                    </div>
+                    <span class="fa fa-chevron-down accordion-icon"></span>
+                </div>
+                <div class="accordion-content" data-accordion-target="content">
+                    <div data-profile-edit-target="editableSection">
+                        <div data-profile-edit-target="viewState">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                                <h5 style="margin: 0; font-weight: 700; color: #4a5568;">Activités d'évaluation de la recherche</h5>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit"><span class="fa fa-pencil"></span> Modifier</button>
+                                {% endif %}
+                            </div>
+                            <div class="cv-content display-value-locale">
+                                {% if app.request.locale == 'en' and user.evaluationEn != '' and user.evaluationEn != null %}
+                                    {{ user.evaluationEn|raw }}
+                                {% else %}
+                                    {{ user.evaluation|raw }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if is_owner %}
+                            <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-primary">FR</span> Français</label>
+                                        <textarea class="form-control input-fr" rows="8" data-default-value="{{ user.evaluation }}">{{ user.evaluation }}</textarea>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-info">EN</span> Anglais</label>
+                                        <textarea class="form-control input-en" rows="8" data-default-value="{{ user.evaluationEn }}">{{ user.evaluationEn }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="edit-buttons-row">
+                                    <button class="btn btn-primary btn-sm" data-action="click->profile-edit#saveBilingual" data-field="evaluation">Enregistrer</button>
+                                    <button class="btn btn-default btn-sm" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- 9. Valorisation -->
+        {% if is_owner or user.valorisation is not empty or user.valorisationEn is not empty %}
+            <div class="accordion-item" data-controller="accordion">
+                <div class="accordion-header" data-action="click->accordion#toggle">
+                    <div class="accordion-title">
+                        <span class="fa fa-line-chart"></span> {{ 'visiteur.MembresCrestic.valorisation'| trans }}
+                    </div>
+                    <span class="fa fa-chevron-down accordion-icon"></span>
+                </div>
+                <div class="accordion-content" data-accordion-target="content">
+                    <div data-profile-edit-target="editableSection">
+                        <div data-profile-edit-target="viewState">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                                <h5 style="margin: 0; font-weight: 700; color: #4a5568;">Valorisation et transfert de technologie</h5>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit"><span class="fa fa-pencil"></span> Modifier</button>
+                                {% endif %}
+                            </div>
+                            <div class="cv-content display-value-locale">
+                                {% if app.request.locale == 'en' and user.valorisationEn != '' and user.valorisationEn != null %}
+                                    {{ user.valorisationEn|raw }}
+                                {% else %}
+                                    {{ user.valorisation|raw }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if is_owner %}
+                            <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-primary">FR</span> Français</label>
+                                        <textarea class="form-control input-fr" rows="8" data-default-value="{{ user.valorisation }}">{{ user.valorisation }}</textarea>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-info">EN</span> Anglais</label>
+                                        <textarea class="form-control input-en" rows="8" data-default-value="{{ user.valorisationEn }}">{{ user.valorisationEn }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="edit-buttons-row">
+                                    <button class="btn btn-primary btn-sm" data-action="click->profile-edit#saveBilingual" data-field="valorisation">Enregistrer</button>
+                                    <button class="btn btn-default btn-sm" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- 10. Enseignements -->
+        {% if is_owner or user.enseignements is not empty or user.enseignementsEn is not empty %}
+            <div class="accordion-item" data-controller="accordion">
+                <div class="accordion-header" data-action="click->accordion#toggle">
+                    <div class="accordion-title">
+                        <span class="fa fa-graduation-cap"></span> {{ 'visiteur.MembresCrestic.enseignements'| trans }}
+                    </div>
+                    <span class="fa fa-chevron-down accordion-icon"></span>
+                </div>
+                <div class="accordion-content" data-accordion-target="content">
+                    <div data-profile-edit-target="editableSection">
+                        <div data-profile-edit-target="viewState">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                                <h5 style="margin: 0; font-weight: 700; color: #4a5568;">Activités d'enseignement</h5>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit"><span class="fa fa-pencil"></span> Modifier</button>
+                                {% endif %}
+                            </div>
+                            <div class="cv-content display-value-locale">
+                                {% if app.request.locale == 'en' and user.enseignementsEn != '' and user.enseignementsEn != null %}
+                                    {{ user.enseignementsEn|raw }}
+                                {% else %}
+                                    {{ user.enseignements|raw }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if is_owner %}
+                            <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-primary">FR</span> Français</label>
+                                        <textarea class="form-control input-fr" rows="8" data-default-value="{{ user.enseignements }}">{{ user.enseignements }}</textarea>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-info">EN</span> Anglais</label>
+                                        <textarea class="form-control input-en" rows="8" data-default-value="{{ user.enseignementsEn }}">{{ user.enseignementsEn }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="edit-buttons-row">
+                                    <button class="btn btn-primary btn-sm" data-action="click->profile-edit#saveBilingual" data-field="enseignements">Enregistrer</button>
+                                    <button class="btn btn-default btn-sm" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- 11. Vulgarisation & Médiation -->
+        {% if is_owner or user.vulgarisation is not empty or user.vulgarisationEn is not empty %}
+            <div class="accordion-item" data-controller="accordion">
+                <div class="accordion-header" data-action="click->accordion#toggle">
+                    <div class="accordion-title">
+                        <span class="fa fa-comments-o"></span> {{ 'visiteur.MembresCrestic.vulgarisation'| trans }}
+                    </div>
+                    <span class="fa fa-chevron-down accordion-icon"></span>
+                </div>
+                <div class="accordion-content" data-accordion-target="content">
+                    <div data-profile-edit-target="editableSection">
+                        <div data-profile-edit-target="viewState">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                                <h5 style="margin: 0; font-weight: 700; color: #4a5568;">Vulgarisation scientifique et médiation</h5>
+                                {% if is_owner %}
+                                    <button class="btn-edit-inline hidden-edit-btn" data-action="click->profile-edit#startEdit"><span class="fa fa-pencil"></span> Modifier</button>
+                                {% endif %}
+                            </div>
+                            <div class="cv-content display-value-locale">
+                                {% if app.request.locale == 'en' and user.vulgarisationEn != '' and user.vulgarisationEn != null %}
+                                    {{ user.vulgarisationEn|raw }}
+                                {% else %}
+                                    {{ user.vulgarisation|raw }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if is_owner %}
+                            <div data-profile-edit-target="editState" class="edit-state-container d-none">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-primary">FR</span> Français</label>
+                                        <textarea class="form-control input-fr" rows="8" data-default-value="{{ user.vulgarisation }}">{{ user.vulgarisation }}</textarea>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="edit-lang-label"><span class="badge label-info">EN</span> Anglais</label>
+                                        <textarea class="form-control input-en" rows="8" data-default-value="{{ user.vulgarisationEn }}">{{ user.vulgarisationEn }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="edit-buttons-row">
+                                    <button class="btn btn-primary btn-sm" data-action="click->profile-edit#saveBilingual" data-field="vulgarisation">Enregistrer</button>
+                                    <button class="btn btn-default btn-sm" data-action="click->profile-edit#cancelEdit">Annuler</button>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
     </div>
 
 {% endblock %}
 
 {% block javascripts %}
+    {{ parent() }}
     <script>
-      var $locale = "{{ app.request.getLocale() }}"
+      var $locale = "{{ app.request.getLocale() }}";
     </script>
     <script src="{{ asset('assets/js/bibliov2.js') }}"></script>
     <script>
-
       $(document).ready(function () {
-        recupereHal()
-        var max_height = 0
-        $('#membresTabActivites a:first').tab('show')
-
-        $('#membresTabActivites a').each(function () {
-          var id_tab = $(this).attr('href')
-          if (max_height < $(id_tab).height()) {
-            max_height = $(id_tab).height()
-          }
-        })
-
-        $('#membresTabDivActivites').height(max_height)
-
-        $('.link-share').attr('data-link', '/fiche/membre/{{ user.slug }}')
-
-      })
+        recupereHal();
+        $('.link-share').attr('data-link', '/fiche/membre/{{ user.slug }}');
+      });
 
       function recupereHal () {
-        var $resultat = $('#result_hal')
-        var $resultatAutres = $('#result_hal_autres')
-        var $nbResults = 0
-        var $nbResultsAutres = 0
-        $resultat.empty()
-        $resultatAutres.empty()
+        var $resultat = $('#result_hal');
+        var $resultatAutres = $('#result_hal_autres');
+        var $nbResults = 0;
+        var $nbResultsAutres = 0;
+        $resultat.empty();
+        $resultatAutres.empty();
 
         $.ajaxSetup({
           scriptCharset: 'iso-8859-1',
           cache: false
-        })
+        });
 
         //compte le nombre de résultats
         $.ajax({
           url: encodeURI("https://api.archives-ouvertes.fr/search/?q=authIdHal_s:{{ user.idhal }}&wt=xml&rows=0"),
           dataType: 'xml',
           success: function (data) {
-            var $xml = $(data)
-            var $xResult = $xml.find('result')
-            $nbResults = $xResult.attr('numFound')
+            var $xml = $(data);
+            var $xResult = $xml.find('result');
+            $nbResults = $xResult.attr('numFound');
           }
         }).then(function () {
           //récupère les data
@@ -395,21 +897,21 @@
             'conferenceTitle_s,' +
             'country_t,' +
             'halId_s,inPress_bool,invitedCommunication_s,isbn_s,issue_s,journalPublisher_s,journalTitle_s,page_s,' +
-            'proceedings_s,producedDateY_i,publisher_s,title_s,volume_s,doiId_s,uri_s,authorityInstitution_s'
+            'proceedings_s,producedDateY_i,publisher_s,title_s,volume_s,doiId_s,uri_s,authorityInstitution_s';
           $.ajax({
             url: encodeURI("https://api.archives-ouvertes.fr/search/?q=authIdHal_s:{{ user.idhal }}" +
               '&wt=json&indent=true&sort=producedDate_s desc,docType_s ASC& ' +
               '&uri_s&rows=' + $nbResults + '&' + $fields),
             dataType: 'json',
             success: function (data) {
-              var $references = data.response.docs
-              var $html = ''
-              var $htmlPrec = ''
+              var $references = data.response.docs;
+              var $html = '';
+              var $htmlPrec = '';
 
-              var $tableauPublis = []
-              var tabType = ['rouge', 'bleu', 'cyan', 'orange', 'jaune', 'autre']
-              var now = new Date()
-              var annee = now.getFullYear() + 2
+              var $tableauPublis = [];
+              var tabType = ['rouge', 'bleu', 'cyan', 'orange', 'jaune', 'autre'];
+              var now = new Date();
+              var annee = now.getFullYear() + 2;
 
               for (var i = 0; i < $references.length; i++) {
                 if ($references[i].docType_s !== 'IMG' && $references[i].docType_s !== 'VIDEO' && $references[i]
@@ -422,20 +924,20 @@
                     qu'il y en ait, mais on ne sait jamais]*/
 
                   if (!($references[i].producedDateY_i in $tableauPublis)) {
-                    var a = $references[i].producedDateY_i
-                    $tableauPublis[a] = []
+                    var a = $references[i].producedDateY_i;
+                    $tableauPublis[a] = [];
                     for (var type = 0; type < tabType.length; type++) {
-                      $tableauPublis[a][tabType[type]] = []
+                      $tableauPublis[a][tabType[type]] = [];
                     }
                   }
 
                   switch ($references[i].docType_s) {
                     case 'ART':
-                      $tableauPublis[$references[i].producedDateY_i]['rouge'].push($references[i])
-                      break
+                      $tableauPublis[$references[i].producedDateY_i]['rouge'].push($references[i]);
+                      break;
                     case 'COMM':
-                      $tableauPublis[$references[i].producedDateY_i]['bleu'].push($references[i])
-                      break
+                      $tableauPublis[$references[i].producedDateY_i]['bleu'].push($references[i]);
+                      break;
                     case 'PRESCONF':
                     case 'OUV':
                     case 'DOUV':
@@ -443,53 +945,76 @@
                     case 'book':
                     case 'ISSUE':
                     case 'PROCEEDINGS':
-                      $tableauPublis[$references[i].producedDateY_i]['cyan'].push($references[i])
-                      break
+                      $tableauPublis[$references[i].producedDateY_i]['cyan'].push($references[i]);
+                      break;
                     case 'COUV':
-                      $tableauPublis[$references[i].producedDateY_i]['orange'].push($references[i])
-                      break
+                      $tableauPublis[$references[i].producedDateY_i]['orange'].push($references[i]);
+                      break;
                     case 'HDR':
                     case 'THESE':
                     case 'phdthesis':
                     case 'REPORT_DOCT':
-                      $tableauPublis[$references[i].producedDateY_i]['jaune'].push($references[i])
-                      break
+                      $tableauPublis[$references[i].producedDateY_i]['jaune'].push($references[i]);
+                      break;
                     default:
-                      $tableauPublis[$references[i].producedDateY_i]['autre'].push($references[i])
+                      $tableauPublis[$references[i].producedDateY_i]['autre'].push($references[i]);
                   }
 
                 }
               }
 
               for (var a = annee - 1; a > 2000; a--) {
-                $htmlPrec = $htmlPrec + '<br><br><div class="heading"><h4>' + a + '</h4></div>'
-                $html = $html + '<br><br><div class="heading"><h4>' + a + '</h4></div>'
-                for (var type = 0; type < tabType.length; type++) {
-                  if (a in $tableauPublis && tabType[type] in $tableauPublis[a]) {
-                    for (var i = 0; i < $tableauPublis[a][tabType[type]].length; i++) {
-                      var $text = convertToHtml($tableauPublis[a][tabType[type]][i])
-                      if ($tableauPublis[a][tabType[type]][i].docType_s !== 'ART' && $tableauPublis[a][tabType[type]][i]
-                        .proceedings_s === '0') {
-                        if ($tableauPublis[a][tabType[type]][i].docType_s === 'COMM') {
-                          $htmlPrec = $htmlPrec + '<div class="row hal_entry"><div class="col-sm-1">' + arrayType[$tableauPublis[a][tabType[type]][i].docType_s + '_SANS_ACTE'] + '</div> <div class="col-sm-11 hal_reference">' + $text + '</div></div>'
+                var hasDocsInYear = false;
+                var yearHtml = '<br><br><div class="heading"><h4>' + a + '</h4></div>';
+                var yearHtmlPrec = '<br><br><div class="heading"><h4>' + a + '</h4></div>';
+
+                if (a in $tableauPublis) {
+                  for (var type = 0; type < tabType.length; type++) {
+                    if (tabType[type] in $tableauPublis[a]) {
+                      for (var i = 0; i < $tableauPublis[a][tabType[type]].length; i++) {
+                        var $text = convertToHtml($tableauPublis[a][tabType[type]][i]);
+                        if ($tableauPublis[a][tabType[type]][i].docType_s !== 'ART' && $tableauPublis[a][tabType[type]][i]
+                          .proceedings_s === '0') {
+                          if ($tableauPublis[a][tabType[type]][i].docType_s === 'COMM') {
+                            yearHtmlPrec = yearHtmlPrec + '<div class="row hal_entry"><div class="col-sm-1">' + arrayType[$tableauPublis[a][tabType[type]][i].docType_s + '_SANS_ACTE'] + '</div> <div class="col-sm-11 hal_reference">' + $text + '</div></div>';
+                          } else {
+                            yearHtmlPrec = yearHtmlPrec + '<div class="row hal_entry"><div class="col-sm-1">' + arrayType[$tableauPublis[a][tabType[type]][i].docType_s] + '</div> <div class="col-sm-11 hal_reference">' + $text + '</div></div>';
+                          }
+                          $nbResultsAutres++;
                         } else {
-                          $htmlPrec = $htmlPrec + '<div class="row hal_entry"><div class="col-sm-1">' + arrayType[$tableauPublis[a][tabType[type]][i].docType_s] + '</div> <div class="col-sm-11 hal_reference">' + $text + '</div></div>'
+                          yearHtml = yearHtml + '<div class="row hal_entry"><div class="col-sm-1">' + arrayType[$tableauPublis[a][tabType[type]][i].docType_s] + '</div> <div class="col-sm-11 hal_reference">' + $text + '</div></div>';
+                          $nbResults++;
                         }
-                      } else {
-                        $html = $html + '<div class="row hal_entry"><div class="col-sm-1">' + arrayType[$tableauPublis[a][tabType[type]][i].docType_s] + '</div> <div class="col-sm-11 hal_reference">' + $text + '</div></div>'
                       }
                     }
                   }
                 }
+
+                if (yearHtml !== '<br><br><div class="heading"><h4>' + a + '</h4></div>') {
+                    $html = $html + yearHtml;
+                }
+                if (yearHtmlPrec !== '<br><br><div class="heading"><h4>' + a + '</h4></div>') {
+                    $htmlPrec = $htmlPrec + yearHtmlPrec;
+                }
               }
 
-              $resultat.empty()
-              $resultatAutres.empty()
-              $resultat.append($html)
-              $resultatAutres.append($htmlPrec)
+              $resultat.empty();
+              $resultatAutres.empty();
+
+              if ($nbResults > 0) {
+                $resultat.append($html);
+              } else {
+                $resultat.append('<p class="text-muted">Aucune publication principale trouvée dans HAL.</p>');
+              }
+
+              if ($nbResultsAutres > 0) {
+                $resultatAutres.append($htmlPrec);
+              } else {
+                $resultatAutres.append('<p class="text-muted">Aucune autre publication trouvée dans HAL.</p>');
+              }
             }
-          })
-        })
+          });
+        });
       }
     </script>
 {% endblock %}

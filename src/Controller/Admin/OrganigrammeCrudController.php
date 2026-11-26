@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Entity\Data;
@@ -35,7 +37,7 @@ class OrganigrammeCrudController extends AbstractCrudController
             ->showEntityActionsInlined()
             ->setPageTitle('index', 'Organigramme')
             ->setPageTitle('new', 'Ajouter un membre à l\'organigramme')
-            ->setPageTitle('edit', 'Modifier un membre de l\'organigramme')
+            ->setPageTitle('edit', "Modifier un membre de l'organigramme")
             ;
     }
 

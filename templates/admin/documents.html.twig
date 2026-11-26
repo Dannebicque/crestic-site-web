@@ -5,6 +5,11 @@
         url: path('admin_show_categorie'),
         urlCategories: path('admin_documents_categories'),
     }) }}>
+        <div class="col-12">
+            <div class="alert alert-danger" role="alert" aria-live="assertive"
+                    {{ stimulus_target('document', 'status') }} hidden>
+            </div>
+        </div>
         <div class="col-3" {{ stimulus_target('document', 'categories') }}>
 
         </div>
@@ -24,4 +29,3 @@
         {{ parent() }}
         {{ encore_entry_script_tags('app') }}
     {% endblock %}
-

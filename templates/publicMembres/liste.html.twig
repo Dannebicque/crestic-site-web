@@ -1,32 +1,75 @@
-<div class="row" style="clear: both; margin-top: 20px;">
+<div class="row" style="clear: both; margin-top: 10px;">
 	<div class="col-sm-12">
 		{% for key, cat in categories %}
-			<h2>{{ ('cat.'~key)|trans }} {% if is_granted('ROLE_UTILISATEUR') %}({{ membres|filter(membre => membre
-				.status	in cat)|length }}){% endif %}</h2>
-			<table class="table table-striped">
-				<thead>
-				<tr>
-					<th>{{ 'nom'|trans }}</th>
-					<th>{{ 'prenom'|trans }}</th>
-					<th>{{ 'grade'|trans }}</th>
-					<th>{{ 'site'|trans }}</th>
-					<th>{{ 'visiteur.MembresCrestic.email'|trans }}</th>
-				</tr>
-				</thead>
-				{% for membre in membres|filter(membre => membre.status in cat) %}
-					<tr>
-						<td><a href="{{ path('public_membres_profil', {slug: membre.slug}) }}" target="_blank"
-							   title="Profil de {{ membre.display }}">{{ membre.nom|title }}</a></td>
-						<td><a href="{{ path('public_membres_profil', {slug: membre.slug}) }}" target="_blank"
-							   title="Profil de {{ membre.display }}">{{ membre.prenom|title }}</a></td>
-						<td>{{ membre.statutLong|trans }}</td>
-						<td>{{ membre.site }}</td>
-						<td>
-							<a href="mailto:{{ membre.email }}" target="_blank">{{ membre.email }}</a>
-						</td>
-					</tr>
-				{% endfor %}
-			</table>
+			{% set icon_class = 'fa-users' %}
+			{% if key == 'ec' %}{% set icon_class = 'fa-graduation-cap' %}
+			{% elseif key == 'assoc' %}{% set icon_class = 'fa-handshake-o' %}
+			{% elseif key == 'past' %}{% set icon_class = 'fa-briefcase' %}
+			{% elseif key == 'pdoc' %}{% set icon_class = 'fa-user-md' %}
+			{% elseif key == 'ater' %}{% set icon_class = 'fa-pencil-square-o' %}
+			{% elseif key == 'ing' %}{% set icon_class = 'fa-cogs' %}
+			{% elseif key == 'adm' %}{% set icon_class = 'fa-support' %}
+			{% elseif key == 'doc' %}{% set icon_class = 'fa-book' %}
+			{% endif %}
+
+			<div class="directory-card" style="padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid #edf2f7; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03); margin-bottom: 30px;">
+				<div style="padding: 20px 24px; border-bottom: 2px solid #ebf8ff; display: flex; align-items: center; justify-content: space-between; background-color: #fcfdfe;">
+					<h3 class="directory-card-title" style="margin: 0; border: none; padding: 0; display: inline-flex; align-items: center; gap: 10px;">
+						<i class="fa {{ icon_class }}" style="color: #3182ce;"></i>
+						{{ ('cat.'~key)|trans }}
+					</h3>
+					{% if is_granted('ROLE_UTILISATEUR') %}
+						<span class="badge" style="background-color: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; border-radius: 50px; font-size: 13px; font-weight: 700; padding: 4px 12px;">
+							{{ membres|filter(membre => membre.status in cat)|length }} membres
+						</span>
+					{% endif %}
+				</div>
+				<div class="table-responsive">
+					<table class="directory-table">
+						<thead>
+							<tr>
+								<th>{{ 'nom'|trans }}</th>
+								<th>{{ 'prenom'|trans }}</th>
+								<th>{{ 'grade'|trans }}</th>
+								<th>{{ 'site'|trans }}</th>
+								<th>{{ 'visiteur.MembresCrestic.email'|trans }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for membre in membres|filter(membre => membre.status in cat) %}
+								<tr>
+									<td>
+										<a href="{{ path('public_membres_profil', {slug: membre.slug}) }}" target="_blank" title="Profil de {{ membre.display }}">
+											{{ membre.nom|upper }}
+										</a>
+									</td>
+									<td>
+										<a href="{{ path('public_membres_profil', {slug: membre.slug}) }}" target="_blank" title="Profil de {{ membre.display }}">
+											{{ membre.prenom|title }}
+										</a>
+									</td>
+									<td>
+										<span class="badge-grade">{{ membre.statutLong|trans }}</span>
+									</td>
+									<td>
+										{% if membre.site != '' and membre.site != null %}
+											<span class="text-muted"><i class="fa fa-map-marker" style="color: #3182ce; margin-right: 4px;"></i>{{ membre.site }}</span>
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+									<td>
+										<a href="mailto:{{ membre.email }}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px;">
+											<i class="fa fa-envelope-o" style="font-size: 13px;"></i> {{ membre.email }}
+										</a>
+									</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
 		{% endfor %}
 	</div>
 </div>
+

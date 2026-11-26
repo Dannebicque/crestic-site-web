@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\EventListener;
 
 use App\Entity\EquipesHasMembres;
@@ -19,9 +21,9 @@ use App\Entity\MembresCrestic;
  */
 class EntityListener
 {
-    private MailerInterface $mailer;
-    private EntityManagerInterface $entityManager;
-    private bool $option;
+
+
+    private bool $option = false;
 
     /**
      * Constructeur de la classe EntityListener.
@@ -29,24 +31,21 @@ class EntityListener
      * @param MailerInterface $mailer L'interface de messagerie utilisée pour envoyer des emails.
      * @param EntityManagerInterface $entityManager L'interface du gestionnaire d'entités pour interagir avec la base de données.
      */
-    public function __construct(MailerInterface $mailer, EntityManagerInterface $entityManager)
+    public function __construct(private readonly MailerInterface $mailer, private readonly EntityManagerInterface $entityManager)
     {
-        $this->mailer = $mailer;
-        $this->entityManager = $entityManager;
-        $this->option = false;
     }
 
     /**
      * Action exécutée avant la suppression d'une entité.
      * Cette méthode envoie un e-mail pour notifier la suppression d'un utilisateur.
      *
-     * @param PreRemoveEventArgs $args Les arguments de l'événement de suppression.
+     * @param PreRemoveEventArgs $preRemoveEventArgs Les arguments de l'événement de suppression.
      *
      * @throws TransportExceptionInterface En cas d'erreur lors de l'envoi de l'e-mail.
      */
-    public function preRemove(PreRemoveEventArgs $args): void
+    public function preRemove(PreRemoveEventArgs $preRemoveEventArgs): void
     {
-        $entity = $args->getObject();
+        $entity = $preRemoveEventArgs->getObject();
 
         if ($entity instanceof MembresCrestic && !$entity->getAncienMembresCrestic()) {
             // Récupérer les listes de diffusion auxquelles l'utilisateur est inscrit
@@ -58,11 +57,11 @@ class EntityListener
             // Désinscrire l'utilisateur de chaque liste de diffusion et envoyer un e-mail de notification
             foreach ($mailingLists as $mailingList) {
                 $message = new MailerService($this->mailer);
-                $message->Mailer_sent("DEL {$mailingList->getNomlist()} {$entity->getEmail()}", "Suppression de l'utilisateur {$entity->getUsername()} de la mailinglist {$mailingList->getNomlist()}.");
+                $message->Mailer_sent(sprintf('DEL %s %s', $mailingList->getNomlist(), $entity->getEmail()), sprintf("Suppression de l'utilisateur %s de la mailinglist %s.", $entity->getUsername(), $mailingList->getNomlist()));
              }
         }
 
-        if ($entity instanceof EquipesHasMembres && !in_array($entity->getMembreCrestic()->getStatus(), ["ING", "ING-R", "TECH", "ADM"]) && !$entity->getMembreCrestic()->getAncienMembresCrestic()) {
+        if ($entity instanceof EquipesHasMembres && !in_array($entity->getMembreCrestic()->getStatus(), ["ING", "ING-R", "TECH", "ADM", "IR"]) && !$entity->getMembreCrestic()->getAncienMembresCrestic()) {
             // Récupérer les informations sur l'équipe et le membre associé
             $equipe = $entity->getEquipe();
             $membre = $entity->getMembreCrestic();
@@ -73,7 +72,7 @@ class EntityListener
 
             if (!$this->option) {
                 $message = new MailerService($this->mailer);
-                $message->Mailer_sent("DEL $mailresult {$membre->getEmail()}", "Suppression de l'utilisateur {$membre->getEmail()} de la mailinglist $mailresult.");
+                $message->Mailer_sent(sprintf('DEL %s %s', $mailresult, $membre->getEmail()), sprintf("Suppression de l'utilisateur %s de la mailinglist %s.", $membre->getEmail(), $mailresult));
             }
         }
     }
@@ -82,9 +81,9 @@ class EntityListener
      * Action exécutée avant la suppression d'une entité.
      * Cette méthode supprime les listes de diffusion vides.
      *
-     * @param PostRemoveEventArgs $args Les arguments de l'événement de pré-suppression.
+     * @param PostRemoveEventArgs $postRemoveEventArgs Les arguments de l'événement de pré-suppression.
      */
-    public function postRemove(PostRemoveEventArgs $args):void
+    public function postRemove(PostRemoveEventArgs $postRemoveEventArgs):void
     {
         $this->delMailinglistEmpty($this->entityManager);
     }
@@ -110,19 +109,19 @@ class EntityListener
             $this->setMailingList($mailresult, $entity, $this->entityManager);
 
             //  Vérifie si le membre est HDR
-            if ($entity->getHdr() || in_array($entity->getStatus(), ["PR", "PU-PH"]))
+            if ($entity->getHdr() || in_array($entity->getStatus(), ["PR", "PU-PH"], true))
             {
                 $this->setMailingList("crestic.hdr@univ-reims.fr", $entity, $this->entityManager);
 
                 $message2 = new MailerService($this->mailer);
-                $message2->Mailer_sent(" ADD crestic.hdr@univ-reims.fr {$entity->getEmail()}", "Ajout de l'utilisateur {$entity->getUsername()} de la mailinglist crestic.hdr@univ-reims.fr.");
+                $message2->Mailer_sent(' ADD crestic.hdr@univ-reims.fr ' . $entity->getEmail(), sprintf("Ajout de l'utilisateur %s de la mailinglist crestic.hdr@univ-reims.fr.", $entity->getUsername()));
             }
 
             $message1 = new MailerService($this->mailer);
-            $message1->Mailer_sent("ADD $mailresult {$entity->getEmail()}", "Ajout de l'utilisateur {$entity->getUsername()} de la mailinglist $mailresult.");
+            $message1->Mailer_sent(sprintf('ADD %s %s', $mailresult, $entity->getEmail()), sprintf("Ajout de l'utilisateur %s de la mailinglist %s.", $entity->getUsername(), $mailresult));
         }
 
-        if ($entity instanceof EquipesHasMembres && !in_array($entity->getMembreCrestic()->getStatus(), ["ING", "ING-R", "TECH", "ADM"])) {
+        if ($entity instanceof EquipesHasMembres && !in_array($entity->getMembreCrestic()->getStatus(), ["ING", "ING-R", "TECH", "ADM", "IR"])) {
             // Récupérer les informations sur l'équipe et le membre associé
              $equipe = $entity->getEquipe();
              $membre = $entity->getMembreCrestic();
@@ -133,7 +132,7 @@ class EntityListener
 
             $this->setMailingList($mailresult, $membre, $this->entityManager);
             $message1 = new MailerService($this->mailer);
-            $message1->Mailer_sent("ADD $mailresult {$membre->getEmail()}", "Ajout de l'utilisateur {$membre->getUsername()} de la mailinglist $mailresult.");
+            $message1->Mailer_sent(sprintf('ADD %s %s', $mailresult, $membre->getEmail()), sprintf("Ajout de l'utilisateur %s de la mailinglist %s.", $membre->getUsername(), $mailresult));
 
             $this->delMailingList($maildelete, $membre, $this->entityManager);
 
@@ -141,7 +140,7 @@ class EntityListener
 
             if (count($firstequipes) == 1) {
                 $message1 = new MailerService($this->mailer);
-                $message1->Mailer_sent("DEL $maildelete {$membre->getEmail()}", "Suppression de l'utilisateur {$membre->getUsername()} de la mailinglist $mailresult.");
+                $message1->Mailer_sent(sprintf('DEL %s %s', $maildelete, $membre->getEmail()), sprintf("Suppression de l'utilisateur %s de la mailinglist %s.", $membre->getUsername(), $mailresult));
             }
         }
     }
@@ -150,13 +149,13 @@ class EntityListener
      * Action exécutée après la mise à jour d'une entité.
      * Cette méthode envoie un e-mail pour notifier les modifications apportées à un utilisateur.
      *
-     * @param PostUpdateEventArgs $args Les arguments de l'événement de mise à jour.
+     * @param PostUpdateEventArgs $postUpdateEventArgs Les arguments de l'événement de mise à jour.
      *
      * @throws TransportExceptionInterface En cas d'erreur lors de l'envoi de l'e-mail.
      */
-    public function postUpdate(PostUpdateEventArgs $args): void
+    public function postUpdate(PostUpdateEventArgs $postUpdateEventArgs): void
     {
-        $entity = $args->getObject();
+        $entity = $postUpdateEventArgs->getObject();
 
         if ($entity instanceof MembresCrestic) {
             // Récupérer les listes de diffusion auxquelles l'utilisateur est inscrit
@@ -169,10 +168,10 @@ class EntityListener
                 // Si l'e-mail de l'utilisateur a été modifié, envoyer des notifications aux listes de diffusion concernées
                 foreach ($mailingLists as $mailingList) {
                     $message = new MailerService($this->mailer);
-                    $message->Mailer_sent("DEL {$mailingList->getNomlist()} {$changeset['email'][0]}", "Modification d'email de l'utilisateur {$entity->getUsername()} suppresion de la mailinglist {$mailingList->getNomlist()}.");
+                    $message->Mailer_sent(sprintf('DEL %s %s', $mailingList->getNomlist(), $changeset['email'][0]), sprintf("Modification d'email de l'utilisateur %s suppresion de la mailinglist %s.", $entity->getUsername(), $mailingList->getNomlist()));
 
                     $message2 = new MailerService($this->mailer);
-                    $message2->Mailer_sent("ADD {$mailingList->getNomlist()} {$changeset['email'][1]}", "Modification d'email de l'utilisateur {$entity->getUsername()} ajout de la mailinglist {$mailingList->getNomlist()}.");
+                    $message2->Mailer_sent(sprintf('ADD %s %s', $mailingList->getNomlist(), $changeset['email'][1]), sprintf("Modification d'email de l'utilisateur %s ajout de la mailinglist %s.", $entity->getUsername(), $mailingList->getNomlist()));
                 }
             }
 
@@ -185,42 +184,42 @@ class EntityListener
                 if (in_array($changeset['status'][1], ["PR", "PU-PH"]) && !in_array($changeset['status'][0], ["PR", "PU-PH"]) && !$entity->getHdr()) {
                     $this->setMailingList("crestic.hdr@univ-reims.fr", $entity, $this->entityManager);
                     $message1 = new MailerService($this->mailer);
-                    $message1->Mailer_sent("ADD crestic.hdr@univ-reims.fr {$entity->getEmail()}", "Ajout de l'utilisateur {$entity->getUsername()} dans la mailinglist crestic.hdr@univ-reims.fr.");
+                    $message1->Mailer_sent('ADD crestic.hdr@univ-reims.fr ' . $entity->getEmail(), sprintf("Ajout de l'utilisateur %s dans la mailinglist crestic.hdr@univ-reims.fr.", $entity->getUsername()));
 
                 }
 
                 if (in_array($changeset['status'][0], ["PR", "PU-PH"]) && !in_array($changeset['status'][1], ["PR", "PU-PH"]) && !$entity->getHdr()) {
                     $this->delMailingList("crestic.hdr@univ-reims.fr", $entity, $this->entityManager);
                     $message1 = new MailerService($this->mailer);
-                    $message1->Mailer_sent("DEL crestic.hdr@univ-reims.fr {$entity->getEmail()}", "Suppresion de l'utilisateur {$entity->getUsername()} dans la mailinglist crestic.hdr@univ-reims.fr.");
+                    $message1->Mailer_sent('DEL crestic.hdr@univ-reims.fr ' . $entity->getEmail(), sprintf("Suppresion de l'utilisateur %s dans la mailinglist crestic.hdr@univ-reims.fr.", $entity->getUsername()));
                 }
 
                 if ($boolequipe == "") {
                     $mailresult = $this->selectMailByMembreCrestic($status, "");
                     $oldmailresult = $this->selectMailByMembreCrestic($oldstatus, "");
 
-                    if ($oldmailresult != $mailresult) {
+                    if ($oldmailresult !== $mailresult) {
                         $this->setMailingList($mailresult, $entity, $this->entityManager);
                         $message = new MailerService($this->mailer);
-                        $message->Mailer_sent("ADD $mailresult {$entity->getEmail()}", "Ajout de l'utilisateur {$entity->getUsername()} de la mailinglist $mailresult.");
+                        $message->Mailer_sent(sprintf('ADD %s %s', $mailresult, $entity->getEmail()), sprintf("Ajout de l'utilisateur %s de la mailinglist %s.", $entity->getUsername(), $mailresult));
 
                         $this->delMailingList($oldmailresult, $entity, $this->entityManager);
                         $message = new MailerService($this->mailer);
-                        $message->Mailer_sent("DEL $oldmailresult {$entity->getEmail()}", "Suppresion de l'utilisateur {$entity->getUsername()} de la mailinglist $oldmailresult.");
+                        $message->Mailer_sent(sprintf('DEL %s %s', $oldmailresult, $entity->getEmail()), sprintf("Suppresion de l'utilisateur %s de la mailinglist %s.", $entity->getUsername(), $oldmailresult));
                     }
                 } else {
                     $count = 0;
 
                     foreach ($boolequipe as $equipe) {
-                        $mailresult = $this->selectMailByMembreCrestic($status, $equipe->getEquipe());
-                        $oldmailresult = $this->selectMailByMembreCrestic($oldstatus, $equipe->getEquipe());
+                        $mailresult = $this->selectMailByMembreCrestic($status, $equipe->getEquipe()?->getNom() ?? "");
+                        $oldmailresult = $this->selectMailByMembreCrestic($oldstatus, $equipe->getEquipe()?->getNom() ?? "");
 
-                        if ($oldmailresult != $mailresult) {
+                        if ($oldmailresult !== $mailresult) {
                             $count += 1;
 
-                            if (!in_array($changeset['status'][1], ["ING", "ING-R", "TECH", "ADM"])) {
+                            if (!in_array($changeset['status'][1], ["ING", "ING-R", "TECH", "ADM", "IR"])) {
                                 $this->getMessage($oldmailresult, $entity, $mailresult);
-                            } elseif (in_array($changeset['status'][1], ["ING", "ING-R", "TECH", "ADM"]) && $count < 2) {
+                            } elseif (in_array($changeset['status'][1], ["ING", "ING-R", "TECH", "ADM", "IR"]) && $count < 2) {
                                 $this->getMessage($oldmailresult, $entity, $mailresult);
                             }
                         }
@@ -229,16 +228,16 @@ class EntityListener
             }
 
             if (array_key_exists('hdr', $changeset) && !$entity->getAncienMembresCrestic()) {
-                if ($changeset['hdr'][1] && !$changeset['hdr'][0] && !in_array($entity->getStatus(), ["PR", "PU-PH"])) {
+                if ($changeset['hdr'][1] && !$changeset['hdr'][0] && !in_array($entity->getStatus(), ["PR", "PU-PH"], true)) {
                     $this->setMailingList("crestic.hdr@univ-reims.fr", $entity, $this->entityManager);
                     $message = new MailerService($this->mailer);
-                    $message->Mailer_sent("ADD crestic.hdr@univ-reims.fr {$entity->getEmail()}", "Ajout de l'utilisateur {$entity->getUsername()} de la mailinglist crestic.hdr@univ-reims.fr.");
+                    $message->Mailer_sent('ADD crestic.hdr@univ-reims.fr ' . $entity->getEmail(), sprintf("Ajout de l'utilisateur %s de la mailinglist crestic.hdr@univ-reims.fr.", $entity->getUsername()));
                 }
 
-                if ($changeset['hdr'][0] && !$changeset['hdr'][1] && !in_array($entity->getStatus(), ["PR", "PU-PH"])) {
+                if ($changeset['hdr'][0] && !$changeset['hdr'][1] && !in_array($entity->getStatus(), ["PR", "PU-PH"], true)) {
                     $this->delMailingList("crestic.hdr@univ-reims.fr", $entity, $this->entityManager);
                     $message = new MailerService($this->mailer);
-                    $message->Mailer_sent("DEL crestic.hdr@univ-reims.fr {$entity->getEmail()}", "Suppression de l'utilisateur {$entity->getUsername()} de la mailinglist crestic.hdr@univ-reims.fr.");
+                    $message->Mailer_sent('DEL crestic.hdr@univ-reims.fr ' . $entity->getEmail(), sprintf("Suppression de l'utilisateur %s de la mailinglist crestic.hdr@univ-reims.fr.", $entity->getUsername()));
                 }
             }
 
@@ -247,13 +246,13 @@ class EntityListener
                 if ($changeset['hdr'][1] && in_array($changeset['status'][1], ["PR", "PU-PH"])) {
                     $this->setMailingList("crestic.hdr@univ-reims.fr", $entity, $this->entityManager);
                     $message = new MailerService($this->mailer);
-                    $message->Mailer_sent("ADD crestic.hdr@univ-reims.fr {$entity->getEmail()}", "Ajout de l'utilisateur {$entity->getUsername()} de la mailinglist crestic.hdr@univ-reims.fr.");
+                    $message->Mailer_sent('ADD crestic.hdr@univ-reims.fr ' . $entity->getEmail(), sprintf("Ajout de l'utilisateur %s de la mailinglist crestic.hdr@univ-reims.fr.", $entity->getUsername()));
                 }
 
                 if (!$changeset['hdr'][1] && !in_array($changeset['status'][1], ["PR", "PU-PH"])) {
                     $this->delMailingList("crestic.hdr@univ-reims.fr", $entity, $this->entityManager);
                     $message = new MailerService($this->mailer);
-                    $message->Mailer_sent("DEL crestic.hdr@univ-reims.fr {$entity->getEmail()}", "Suppression de l'utilisateur {$entity->getUsername()} de la mailinglist crestic.hdr@univ-reims.fr.");
+                    $message->Mailer_sent('DEL crestic.hdr@univ-reims.fr ' . $entity->getEmail(), sprintf("Suppression de l'utilisateur %s de la mailinglist crestic.hdr@univ-reims.fr.", $entity->getUsername()));
                 }
             }
 
@@ -261,14 +260,14 @@ class EntityListener
                 if ($changeset['ancienMembresCrestic'][1]) {
                     foreach ($mailingLists as $mailingList) {
                         $message = new MailerService($this->mailer);
-                        $message->Mailer_sent("DEL {$mailingList->getNomlist()} {$entity->getEmail()}", "Suppression de l'utilisateur {$entity->getUsername()} de la mailinglist {$mailingList->getNomlist()}.");
+                        $message->Mailer_sent(sprintf('DEL %s %s', $mailingList->getNomlist(), $entity->getEmail()), sprintf("Suppression de l'utilisateur %s de la mailinglist %s.", $entity->getUsername(), $mailingList->getNomlist()));
                     }
                 }
 
                 if ($changeset['ancienMembresCrestic'][0]) {
                     foreach ($mailingLists as $mailingList) {
                         $message = new MailerService($this->mailer);
-                        $message->Mailer_sent("ADD {$mailingList->getNomlist()} {$entity->getEmail()}", "Retour de l'utilisateur {$entity->getUsername()} de la mailinglist {$mailingList->getNomlist()}.");
+                        $message->Mailer_sent(sprintf('ADD %s %s', $mailingList->getNomlist(), $entity->getEmail()), sprintf("Retour de l'utilisateur %s de la mailinglist %s.", $entity->getUsername(), $mailingList->getNomlist()));
                     }
                 }
             }
@@ -280,20 +279,20 @@ class EntityListener
      * Puis l'ajoute aux nouvelles listes de diffusion et envoie une autre notification.
      *
      * @param string $oldmailresult L'ancien nom de la liste de diffusion.
-     * @param MembresCrestic $entity L'entité de membre à manipuler.
+     * @param MembresCrestic $membresCrestic L'entité de membre à manipuler.
      * @param string $mailresult Le nouveau nom de la liste de diffusion.
      *
      * @throws TransportExceptionInterface En cas d'erreur lors de l'envoi de l'e-mail.
      */
-    public function getMessage(string $oldmailresult, MembresCrestic $entity, string $mailresult): void
+    public function getMessage(string $oldmailresult, MembresCrestic $membresCrestic, string $mailresult): void
     {
-        $this->delMailingList($oldmailresult, $entity, $this->entityManager);
+        $this->delMailingList($oldmailresult, $membresCrestic, $this->entityManager);
         $message = new MailerService($this->mailer);
-        $message->Mailer_sent("DEL $oldmailresult {$entity->getEmail()}", "Suppression de l'utilisateur {$entity->getUsername()} de la mailinglist  $oldmailresult.");
+        $message->Mailer_sent(sprintf('DEL %s %s', $oldmailresult, $membresCrestic->getEmail()), sprintf("Suppression de l'utilisateur %s de la mailinglist  %s.", $membresCrestic->getUsername(), $oldmailresult));
 
-        $this->setMailingList($mailresult, $entity, $this->entityManager);
+        $this->setMailingList($mailresult, $membresCrestic, $this->entityManager);
         $message = new MailerService($this->mailer);
-        $message->Mailer_sent("ADD $mailresult {$entity->getEmail()}", "Ajout de l'utilisateur {$entity->getUsername()} de la mailinglist $mailresult.");
+        $message->Mailer_sent(sprintf('ADD %s %s', $mailresult, $membresCrestic->getEmail()), sprintf("Ajout de l'utilisateur %s de la mailinglist %s.", $membresCrestic->getUsername(), $mailresult));
     }
 
     /**
@@ -334,15 +333,15 @@ class EntityListener
      * Cette méthode recherche les équipes auxquelles un membre Crestic est associé en fonction de son statut.
      * Elle retourne un tableau d'objets EquipesHasMembres ou une chaîne vide si aucune équipe n'est trouvée.
      *
-     * @param MembresCrestic $membreCrestic L'entité MembresCrestic pour laquelle rechercher les équipes.
+     * @param MembresCrestic $membresCrestic L'entité MembresCrestic pour laquelle rechercher les équipes.
      * @param EntityManagerInterface $entityManager L'interface du gestionnaire d'entités pour interagir avec la base de données.
      *
      * @return array|string Un tableau d'objets EquipesHasMembres ou une chaîne vide.
      */
-    public function searchByEquipebyMembre(MembresCrestic $membreCrestic, EntityManagerInterface $entityManager): array|string
+    public function searchByEquipebyMembre(MembresCrestic $membresCrestic, EntityManagerInterface $entityManager): array|string
     {
         // Rechercher les équipes associées au membre Crestic
-        $equipes = $entityManager->getRepository(EquipesHasMembres::class)->findby(['membreCrestic' => $membreCrestic]);
+        $equipes = $entityManager->getRepository(EquipesHasMembres::class)->findby(['membreCrestic' => $membresCrestic]);
 
         // Vérifier si des équipes ont été trouvées
         if (empty($equipes)) {
@@ -384,13 +383,13 @@ class EntityListener
      *
      * Cette méthode recherche toutes les associations (EquipesHasMembres) d'un membre Crestic spécifié et les supprime de la base de données.
      *
-     * @param MembresCrestic $membreCrestic L'entité MembresCrestic à traiter.
+     * @param MembresCrestic $membresCrestic L'entité MembresCrestic à traiter.
      * @param EntityManagerInterface $entityManager L'interface du gestionnaire d'entités pour interagir avec la base de données.
      */
-    public function delEquipeHasMembre(MembresCrestic $membreCrestic, EntityManagerInterface $entityManager): void
+    public function delEquipeHasMembre(MembresCrestic $membresCrestic, EntityManagerInterface $entityManager): void
     {
         // Rechercher toutes les associations d'équipes pour le membre Crestic spécifié
-        $equipes = $entityManager->getRepository(EquipesHasMembres::class)->findBy(['membreCrestic' => $membreCrestic]);
+        $equipes = $entityManager->getRepository(EquipesHasMembres::class)->findBy(['membreCrestic' => $membresCrestic]);
 
         // Supprimer chaque association trouvée
         $this->option = true;
@@ -442,33 +441,33 @@ class EntityListener
      */
     public function selectMailByMembreCrestic(?string $status, string $equipe): string
     {
-        if (empty($status)) {
+        if (in_array($status, [null, '', '0'], true)) {
             // Adresse générique pour équipe non spécifiée
             return "crestic.divers@univ-reims.fr";
         }
 
-        if ($equipe == "") {
+        if ($equipe === "") {
             return match ($status) {
                 "PR", "PU-PH" => "crestic.prof@univ-reims.fr",
                 "MCF", "MCU-PH", "PAST" => "crestic.mcf@univ-reims.fr",
                 "Assoc" => "crestic.assoc@univ-reims.fr",
-                "ING", "ING-R", "TECH", "ADM" => "crestic.biatss@univ-reims.fr",
+                "ING", "ING-R", "TECH", "ADM", "IR" => "crestic.biatss@univ-reims.fr",
                 "P-DOC", "ATER", "ING-C" => "crestic.contract@univ-reims.fr",
                 "DOC", "DOCH" => "crestic.doc@univ-reims.fr",
-                default => throw new InvalidArgumentException("Statut non reconnu, équipe nulle : $status"),
+                default => throw new InvalidArgumentException('Statut non reconnu, équipe nulle : ' . $status),
             };
         } else {
             // Utilisation de l'équipe pour composer une adresse e-mail spécifique au statut et à l'équipe
             $equipe = strtolower($equipe);
 
             return match ($status) {
-                "PR", "PU-PH" => "crestic.$equipe.prof@univ-reims.fr",
-                "MCF", "MCU-PH", "PAST" => "crestic.$equipe.mcf@univ-reims.fr",
-                "Assoc" => "crestic.$equipe.assoc@univ-reims.fr",
-                "ING", "ING-R", "TECH", "ADM" => "crestic.biatss@univ-reims.fr",
-                "P-DOC", "ATER", "ING-C" => "crestic.$equipe.contract@univ-reims.fr",
-                "DOC", "DOCH" => "crestic.$equipe.doc@univ-reims.fr",
-                default => throw new InvalidArgumentException("Statut non reconnu : $status"),
+                "PR", "PU-PH" => sprintf('crestic.%s.prof@univ-reims.fr', $equipe),
+                "MCF", "MCU-PH", "PAST" => sprintf('crestic.%s.mcf@univ-reims.fr', $equipe),
+                "Assoc" => sprintf('crestic.%s.assoc@univ-reims.fr', $equipe),
+                "ING", "ING-R", "TECH", "ADM", "IR" => "crestic.biatss@univ-reims.fr",
+                "P-DOC", "ATER", "ING-C" => sprintf('crestic.%s.contract@univ-reims.fr', $equipe),
+                "DOC", "DOCH" => sprintf('crestic.%s.doc@univ-reims.fr', $equipe),
+                default => throw new InvalidArgumentException('Statut non reconnu : ' . $status),
             };
         }
     }

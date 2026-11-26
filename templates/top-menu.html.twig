@@ -3,22 +3,26 @@
         <!-- Begin Top Bar -->
         <div class="top-bar">
             <div class="container">
-                <div class="row">
+                <div class="top-bar-content">
 
-                    <div class="col-sm-7">
+                    <div class="top-bar-left">
                         <!-- Address and Phone -->
-                        <span class="ion-android-system-home home-icon"></span>
-                        <a href="{% if app.request.locale == 'fr' %}http://www.univ-reims.fr{% else %}http://www.univ-reims.eu/{% endif %}"
-                           target="_blank" title="">
-                            {{ 'top_bar.address.university'|trans }}
-                        </a> | {{ 'top_bar.address.departement'|trans }}
+                        <span style="display: inline-block; margin-right: 15px;">
+                            <span class="ion-android-system-home home-icon"></span>
+                            <a href="{% if app.request.locale == 'fr' %}http://www.univ-reims.fr{% else %}http://www.univ-reims.eu/{% endif %}"
+                               target="_blank" title="">
+                                {{ 'top_bar.address.university'|trans }}
+                            </a> | {{ 'top_bar.address.departement'|trans }}
+                        </span>
 
-                        <span class="ion-ios7-telephone phone-icon"></span>
-                        {{ settings('telephonePrincipal') }}
+                        <span style="display: inline-block;" class="tel-number">
+                            <span class="ion-ios7-telephone phone-icon"></span>
+                            {{ settings('telephonePrincipal') }}
+                        </span>
                     </div>
 
-                    <div class="col-sm-5">
-                        <ul class="topbar-list list-inline text-right">
+                    <div class="top-bar-right" style="display: flex; align-items: center; gap: 15px;">
+                        <ul class="topbar-list list-inline text-right" style="margin: 0; padding: 0; display: inline-flex; align-items: center;">
 
                             {% set route = app.request.attributes.get('_route') %}
                             {% set params = app.request.attributes.get('_route_params') %}
@@ -54,7 +58,7 @@
                             <!-- login register-->
 
                             {% if is_granted('ROLE_ADMINISTRATEUR') %}
-                                <li class="dropdown dropdown-main" style="list-style: none;">
+                                <li class="dropdown dropdown-main" style="list-style: none; display: inline-block;">
                                     <a href="" class="dropdown-toggle" data-toggle="dropdown">
                                         {{ 'top_bar.login.welcom'|trans }}
                                         {{ app.user.display|raw }}
@@ -73,14 +77,11 @@
                                             </a>
                                         </li>
                                         <li>
-                                            {# <a href="{{ path('l3_logout') }}"> #}
-                                            {# {{ 'top_bar.login.logout'|trans }} #}
-                                            {# </a> #}
                                         </li>
                                     </ul>
                                 </li>
                             {% elseif is_granted('ROLE_UTILISATEUR') %}
-                                <li class="dropdown dropdown-main" style="list-style: none;">
+                                <li class="dropdown dropdown-main" style="list-style: none; display: inline-block;">
                                     <a href="" class="dropdown-toggle" data-toggle="dropdown">
                                         {{ 'top_bar.login.welcom'|trans }}
                                         {{ app.user.display|raw }}
@@ -99,16 +100,12 @@
                                             </a>
                                         </li>
                                         <li>
-                                            {# <a href="{{ path('l3_logout') }}"> #}
-                                            {# {{ 'top_bar.login.logout'|trans }} #}
-                                            {# </a> #}
                                         </li>
                                     </ul>
                                 </li>
 
                             {% else %}
-                                <li>
-                                    {#  si environnement de developpement sinon #}
+                                <li style="display: inline-block;">
                                     {% if app.environment == 'dev' %}
                                         <a href="{{ path('app_login') }}">
                                             {{ 'top_bar.login.login'|trans }}
@@ -122,7 +119,14 @@
                             {% endif %}
 
                         </ul>
+
+                        <!-- Theme Toggle Switcher -->
+                        <button class="theme-toggle-btn" onclick="toggleTheme()" title="Changer de thème">
+                            <span class="fa fa-sun-o sun-icon"></span>
+                            <span class="fa fa-moon-o moon-icon"></span>
+                        </button>
                     </div>
+
                 </div>
             </div>
         </div>

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -13,7 +15,7 @@ class EditeursType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('nom', TextType::class, ['label'    => 'Nom', 'required' => true])
             ->add('lien', TextType::class, ['label'    => 'Site Web', 'required' => false])
@@ -24,7 +26,7 @@ class EditeursType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => 'App\Entity\Editeurs']);
     }

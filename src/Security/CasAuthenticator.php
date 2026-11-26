@@ -1,10 +1,12 @@
 <?php
+
+declare(strict_types=1);
+
 // Copyright (c) 2020. | David Annebicque | IUT de Troyes  - All Rights Reserved
 // @file /Users/davidannebicque/htdocs/intranetV3/src/Security/CasAuthenticator.php
 // @author davidannebicque
 // @project intranetV3
 // @lastUpdate 12/12/2020 14:31
-
 namespace App\Security;
 
 use App\Event\CASAuthenticationFailureEvent;
@@ -64,7 +66,7 @@ class CasAuthenticator extends AbstractAuthenticator implements AuthenticationEn
         return null;
     }
 
-    public function getUser($credentials, UserProviderInterface $userProvider): ?UserInterface
+    public function getUser(string $credentials, UserProviderInterface $userProvider): ?UserInterface
     {
         $this->user = $userProvider->loadUserByIdentifier($credentials);
 
@@ -77,10 +79,10 @@ class CasAuthenticator extends AbstractAuthenticator implements AuthenticationEn
             'message' => strtr($exception->getMessageKey(), $exception->getMessageData())
         ];
 
-        $def_response = new JsonResponse($data, \Symfony\Component\HttpFoundation\Response::HTTP_FORBIDDEN);
-        $event = new CASAuthenticationFailureEvent($request, $exception, $def_response);
+        $jsonResponse = new JsonResponse($data, \Symfony\Component\HttpFoundation\Response::HTTP_FORBIDDEN);
+        $casAuthenticationFailureEvent = new CASAuthenticationFailureEvent($request, $exception, $jsonResponse);
 
-        return $event->getResponse();
+        return $casAuthenticationFailureEvent->getResponse();
 
     }
 

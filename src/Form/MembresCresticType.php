@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use App\Entity\Data;
@@ -17,7 +19,7 @@ class MembresCresticType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('nom', TextType::class, ['required' => true, 'label' => 'Nom'])
@@ -27,7 +29,7 @@ class MembresCresticType extends AbstractType
             ->add('departementMembre', EntityType::class, ['class' => \App\Entity\Departements::class, 'choice_label' => 'nom', 'expanded' => true])
 
             ->add('status', ChoiceType::class, ['choices'  => Data::TAB_STATUS_FORM, 'required' => true, 'label'    => 'Statut', 'attr'         => ['class' => 'select2']])
-            ->add('site', ChoiceType::class, ['choices'  => ['Reims'                => 'Reims', 'Troyes'               => 'Troyes', 'Châlons en Champagne' => 'Châlons en Champagne', 'Charleville-Mézières' => 'Charleville-Mézières'], 'required' => false, 'label'    => 'Site d\'affectation', 'attr'         => ['class' => 'select2']])
+            ->add('site', ChoiceType::class, ['choices'  => ['Reims'                => 'Reims', 'Troyes'               => 'Troyes', 'Châlons en Champagne' => 'Châlons en Champagne', 'Charleville-Mézières' => 'Charleville-Mézières'], 'required' => false, 'label'    => "Site d'affectation", 'attr'         => ['class' => 'select2']])
             ->add('batiment', TextType::class, ['required' => false, 'label' => 'Bâtiment'])
             ->add('etage', TextType::class, ['required' => false, 'label' => 'Etage'])
             ->add('bureau', TextType::class, ['required' => false, 'label' => 'Bureau'])
@@ -41,7 +43,7 @@ class MembresCresticType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => \App\Entity\MembresCrestic::class]);
     }

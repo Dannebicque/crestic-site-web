@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Visiteur;
 
 use App\Repository\EquipesHasMembresRepository;
@@ -11,24 +13,22 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route(path: 'equipe')]
 class PublicEquipesController extends AbstractController
 {
-    #[Route(path: '/{slug}', name: 'public_equipes_profil')]
+    public function __construct(private readonly \App\Repository\EquipesRepository $equipesRepository, private readonly \App\Repository\EquipesHasMembresRepository $equipesHasMembresRepository, private readonly \App\Repository\EquipesHasSlidersRepository $equipesHasSlidersRepository, private readonly \App\Repository\ProjetsHasEquipesRepository $projetsHasEquipesRepository)
+    {
+    }
+    #[Route(path: 'equipe/{slug}', name: 'public_equipes_profil')]
     public function profil(
-        EquipesRepository $equipesRepository,
-        EquipesHasMembresRepository $equipesHasMembresRepository,
-        EquipesHasSlidersRepository $equipesHasSlidersRepository,
-        ProjetsHasEquipesRepository $projetsHasEquipesRepository,
         $slug
     ): Response {
-        $equipe = $equipesRepository->findOneBy(['slug' => $slug]);
+        $equipe = $this->equipesRepository->findOneBy(['slug' => $slug]);
         if ($equipe) {
             return $this->render('publicEquipes/profil.html.twig', [
                 'equipe' => $equipe,
-                'membres' => $equipesHasMembresRepository->findAllMembresFromEquipe($equipe->getId()),
-                'sliders' => $equipesHasSlidersRepository->findAllSlidersFromEquipe($equipe->getId()),
-                'projets' => $projetsHasEquipesRepository->findByEquipe($equipe->getId())
+                'membres' => $this->equipesHasMembresRepository->findAllMembresFromEquipe($equipe->getId()),
+                'sliders' => $this->equipesHasSlidersRepository->findAllSlidersFromEquipe($equipe->getId()),
+                'projets' => $this->projetsHasEquipesRepository->findByEquipe($equipe->getId())
             ]);
         }
 

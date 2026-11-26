@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\ActivitesRepository;
@@ -13,21 +15,21 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'activites')]
 class Activites
 {
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     protected DateTime $created;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     protected DateTime $updated;
 
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    #[ORM\Column(name: 'titre', type: 'string', length: 150)]
+    #[ORM\Column(name: 'titre', type: \Doctrine\DBAL\Types\Types::STRING, length: 150)]
     private string $titre;
 
-    #[ORM\Column(name: 'texte', type: 'text')]
+    #[ORM\Column(name: 'texte', type: \Doctrine\DBAL\Types\Types::TEXT)]
     private string $texte;
 
     public function __construct(#[ORM\ManyToOne(targetEntity: MembresCrestic::class, fetch: 'EAGER', inversedBy: 'activites')]
@@ -73,11 +75,9 @@ class Activites
     /**
      * Set texte
      *
-     * @param string $texte
      *
-     * @return Activites
      */
-    public function setTexte($texte)
+    public function setTexte(string $texte): static
     {
         $this->texte = $texte;
 
@@ -86,10 +86,8 @@ class Activites
 
     /**
      * Get created
-     *
-     * @return \DateTime
      */
-    public function getCreated()
+    public function getCreated(): \DateTime
     {
         return $this->created;
     }
@@ -97,11 +95,9 @@ class Activites
     /**
      * Set created
      *
-     * @param \DateTime $created
      *
-     * @return Activites
      */
-    public function setCreated($created)
+    public function setCreated(\DateTime $created): static
     {
         $this->created = $created;
 
@@ -110,10 +106,8 @@ class Activites
 
     /**
      * Get updated
-     *
-     * @return \DateTime
      */
-    public function getUpdated()
+    public function getUpdated(): \DateTime
     {
         return $this->updated;
     }
@@ -121,11 +115,9 @@ class Activites
     /**
      * Set updated
      *
-     * @param \DateTime $updated
      *
-     * @return Activites
      */
-    public function setUpdated($updated)
+    public function setUpdated(\DateTime $updated): static
     {
         $this->updated = $updated;
 
@@ -134,10 +126,8 @@ class Activites
 
     /**
      * Get membreCrestic
-     *
-     * @return \App\Entity\MembresCrestic
      */
-    public function getMembreCrestic()
+    public function getMembreCrestic(): \App\Entity\MembresCrestic
     {
         return $this->membreCrestic;
     }
@@ -145,12 +135,10 @@ class Activites
     /**
      * Set membreCrestic
      *
-     *
-     * @return Activites
      */
-    public function setMembreCrestic(MembresCrestic $membreCrestic = null)
+    public function setMembreCrestic(MembresCrestic $membresCrestic = null): static
     {
-        $this->membreCrestic = $membreCrestic;
+        $this->membreCrestic = $membresCrestic;
 
         return $this;
     }

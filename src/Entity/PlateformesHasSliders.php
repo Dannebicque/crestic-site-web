@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\PlateformesHasSlidersRepository;
@@ -10,19 +12,15 @@ use Stringable;
  * PlateformesHasSliders
  */
 #[ORM\Entity(repositoryClass: PlateformesHasSlidersRepository::class)]
-#[ORM\Table]
 class PlateformesHasSliders implements Stringable
 {
-    /**
-     * @var integer
-     */
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
     #[ORM\ManyToOne(targetEntity: 'Plateformes', inversedBy: 'sliders')]
-    private ?Plateformes $plateforme = null;
+    private ?Plateformes $plateformes = null;
 
     #[ORM\ManyToOne(targetEntity: 'Slider', inversedBy: 'plateformes')]
     private ?Slider $slider = null;
@@ -34,10 +32,8 @@ class PlateformesHasSliders implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -46,12 +42,10 @@ class PlateformesHasSliders implements Stringable
     /**
      * Set plateforme
      *
-     *
-     * @return PlateformesHasSliders
      */
-    public function setPlateforme(Plateformes $plateforme = null)
+    public function setPlateforme(Plateformes $plateformes = null): static
     {
-        $this->plateforme = $plateforme;
+        $this->plateformes = $plateformes;
 
         return $this;
     }
@@ -63,16 +57,14 @@ class PlateformesHasSliders implements Stringable
      */
     public function getPlateforme()
     {
-        return $this->plateforme;
+        return $this->plateformes;
     }
 
     /**
      * Set slider
      *
-     *
-     * @return PlateformesHasSliders
      */
-    public function setSlider(Slider $slider = null)
+    public function setSlider(Slider $slider = null): static
     {
         $this->slider = $slider;
 
@@ -84,7 +76,7 @@ class PlateformesHasSliders implements Stringable
      *
      * @return Slider
      */
-    public function getSlider()
+    public function getSlider(): ?\App\Entity\Slider
     {
         return $this->slider;
     }

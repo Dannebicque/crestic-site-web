@@ -1,22 +1,44 @@
 <?php
 
-declare(strict_types=1);
-
-use Rector\CodeQuality\Rector\Class_\InlineConstructorDefaultToPropertyRector;
 use Rector\Config\RectorConfig;
+use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromStrictConstructorRector;
 use Rector\Doctrine\Set\DoctrineSetList;
-use Rector\Set\ValueObject\LevelSetList;
-use Rector\Symfony\Set\SensiolabsSetList;
-use Rector\Symfony\Set\SymfonyLevelSetList;
 use Rector\Symfony\Set\SymfonySetList;
 
-return static function(RectorConfig $rectorConfig): void {
-    $rectorConfig->symfonyContainerXml(__DIR__ . '/var/cache/dev/App_KernelDevDebugContainer.xml');
-    $rectorConfig->sets([
+return RectorConfig::configure()
+    // Paths to process
+    ->withPaths([
+        __DIR__ . '/src',
+    ])
+    // Paths to skip
+    ->withSkip([
+        __DIR__ . '/var',
+        __DIR__ . '/vendor',
+    ])
+    // Path to the Symfony container XML file for Symfony integration
+    ->withSymfonyContainerXml(__DIR__ . '/var/cache/dev/App_KernelDevDebugContainer.xml')
+    // Auto-detect and apply rules based on composer.json
+    ->withComposerBased(
+        symfony: true,
+        doctrine: true
+    )
+    // Register single rule
+    ->withRules([
+        TypedPropertyFromStrictConstructorRector::class
+    ])
+    // prepared sets of rules to be applied
+    ->withPreparedSets(
+        deadCode: true,
+        codeQuality: true,
+        codingStyle: true,
+        naming: true,
+        privatization: true,
+        typeDeclarations: true,
+        rectorPreset: true,
+    )
+    ->withPhpSets(php82: true)
+    ->withSets([
+        DoctrineSetList::DOCTRINE_CODE_QUALITY,
         SymfonySetList::SYMFONY_64,
         SymfonySetList::SYMFONY_CODE_QUALITY,
-
-
     ]);
-
-};

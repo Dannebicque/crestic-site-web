@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Twig;
 
 use App\Classes\Configuration;
@@ -23,7 +25,9 @@ class AppExtension extends AbstractExtension
             new TwigFilter('linkMembre', $this->linkMembre(...)),
             new TwigFilter('formatFichier', $this->formatFichier(...)),
             new TwigFilter('tel_format', $this->telFormat(...)),
-            new TwigFilter('moisfr', $this->moisfr(...))];
+            new TwigFilter('moisfr', $this->moisfr(...)),
+            new TwigFilter('statut_long', $this->statutLong(...))
+        ];
     }
 
     public function getFunctions(): array
@@ -38,24 +42,17 @@ class AppExtension extends AbstractExtension
         //récupération de l'extension
 
         $ext = pathinfo($fichier, PATHINFO_EXTENSION);
-        $ext = strtolower($ext);
-        return $ext;
+        return strtolower($ext);
     }
 
     public function telFormat($number)
     {
-        $str = '';
         str_replace(['.', '-', ' '], '', (string)$number);
-        if (\strlen((string)$number) === 10) {
-            $str = chunk_split((string)$number, 2, ' ');
-        } else {
-            $str = $number;
-        }
 
-        return $str;
+        return \strlen((string)$number) === 10 ? chunk_split((string)$number, 2, ' ') : $number;
     }
 
-    public function moisfr($date)
+    public function moisfr(string|int $date): string
     {
         $mois = ['01' => 'Jan',
             '02' => 'Fév',
@@ -72,7 +69,7 @@ class AppExtension extends AbstractExtension
         return $mois[$date];
     }
 
-    public function linkMembre($obj)
+    public function linkMembre($obj): string
     {
         if ($obj !== null) {
             $html = '<a href="' . $this->router->generate('public_membres_profil',
@@ -84,9 +81,42 @@ class AppExtension extends AbstractExtension
         return $html;
     }
 
-    public function setConfig(Configuration $config): void
+    public function statutLong(?string $status): string
     {
-        $this->config = $config;
+        if ($status === null || $status === '') {
+            return '';
+        }
+
+        $status = strtoupper(trim($status));
+
+        $mapping = [
+            'PR' => 'Professeur des Universités',
+            'PR-EM' => 'Professeur Émérite',
+            'MCF' => 'Maître de Conférences',
+            'MCF-HDR' => 'Maître de Conférences (HDR)',
+            'MCU-PH' => 'Maître de Conférences - Praticien Hospitalier',
+            'MCU-PH HDR' => 'Maître de Conférences - Praticien Hospitalier (HDR)',
+            'PUPH' => 'Professeur des Universités - Praticien Hospitalier',
+            'IE' => "Ingénieur d'Études",
+            'IR' => 'Ingénieur de Recherche',
+            'AI' => 'Assistant Ingénieur',
+            'ATER' => "Attaché Temporaire d'Enseignement et de Recherche",
+            'DOC' => 'Doctorant',
+            'DOCTORANT' => 'Doctorant',
+            'POSTDOC' => 'Post-doctorant',
+            'ADM' => 'Administratif',
+            'TEC' => 'Technicien',
+            'T' => 'Technicien',
+            'ADT' => 'Adjoint Technique',
+            'PH' => 'Praticien Hospitalier',
+        ];
+
+        return $mapping[$status] ?? $status;
+    }
+
+    public function setConfig(Configuration $configuration): void
+    {
+        $this->config = $configuration;
     }
 
     public function getSetting($name): string

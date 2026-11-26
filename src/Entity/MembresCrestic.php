@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\MembresCresticRepository;
@@ -24,69 +26,68 @@ use const JSON_THROW_ON_ERROR;
  */
 #[ORM\Entity(repositoryClass: MembresCresticRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table]
 class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticatedUserInterface
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected int $id;
 
-    #[ORM\Column(name: 'disciplineHCERES', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'disciplineHCERES', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $disciplinehceres = null;
 
-    #[ORM\Column(name: 'username', type: 'string', length: 255)]
+    #[ORM\Column(name: 'username', type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
     private ?string $username = null;
 
     #[ORM\Column(nullable: true)]
     private ?string $password = null;
 
-    #[ORM\Column(name: 'email', type: 'string', length: 255)]
+    #[ORM\Column(name: 'email', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $email = null;
 
-    #[ORM\Column(name: 'hdr', type: 'boolean')]
+    #[ORM\Column(name: 'hdr', type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
     private bool $hdr = false;
 
-    #[ORM\Column(name: 'datenomination', type: 'datetime', nullable: true)]
+    #[ORM\Column(name: 'datenomination', type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE, nullable: true)]
     private ?DateTime $datenomination = null;
 
-    #[ORM\Column(name: 'corpsgrade', type: 'string', length: 50, nullable: true)]
+    #[ORM\Column(name: 'corpsgrade', type: \Doctrine\DBAL\Types\Types::STRING, length: 50, nullable: true)]
     private ?string $corpsgrade = null;
 
-    #[ORM\Column(name: 'idhal', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'idhal', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $idhal = null;
 
-    #[ORM\Column(name: 'nom', type: 'string', length: 255)]
+    #[ORM\Column(name: 'nom', type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
     private ?string $nom = null;
 
-    #[ORM\Column(name: 'prenom', type: 'string', length: 255)]
+    #[ORM\Column(name: 'prenom', type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
     private ?string $prenom = null;
 
-    #[ORM\Column(name: 'roles', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'roles', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private string $roles;
 
-    #[ORM\Column(name: 'cnu', type: 'string', length: 5, nullable: true)]
+    #[ORM\Column(name: 'cnu', type: \Doctrine\DBAL\Types\Types::STRING, length: 5, nullable: true)]
     private ?string $cnu = null;
 
-    #[ORM\Column(name: 'status', type: 'string', length: 7, nullable: true)]
+    #[ORM\Column(name: 'status', type: \Doctrine\DBAL\Types\Types::STRING, length: 7, nullable: true)]
     private ?string $status = null; //PR, MCF, IE, ADM, PUPH, MCU-PH...
 
-    #[ORM\Column(name: 'site', type: 'string', length: 100, nullable: true)]
+    #[ORM\Column(name: 'site', type: \Doctrine\DBAL\Types\Types::STRING, length: 100, nullable: true)]
     private ?string $site = null;
 
-    #[ORM\Column(name: 'batiment', type: 'string', length: 50, nullable: true)]
+    #[ORM\Column(name: 'batiment', type: \Doctrine\DBAL\Types\Types::STRING, length: 50, nullable: true)]
     private ?string $batiment = null;
 
-    #[ORM\Column(name: 'etage', type: 'string', length: 50, nullable: true)]
+    #[ORM\Column(name: 'etage', type: \Doctrine\DBAL\Types\Types::STRING, length: 50, nullable: true)]
     private ?string $etage = null;
 
-    #[ORM\Column(name: 'bureau', type: 'string', length: 20, nullable: true)]
+    #[ORM\Column(name: 'bureau', type: \Doctrine\DBAL\Types\Types::STRING, length: 20, nullable: true)]
     private ?string $bureau = null;
 
-    #[ORM\Column(name: 'emailPerso', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'emailPerso', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $emailPerso = null;
 
-    #[ORM\Column(name: 'adresse', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'adresse', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $adresse = null;
 
     #[ORM\ManyToOne(targetEntity: 'Departements', inversedBy: 'membres')]
@@ -113,13 +114,16 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     #[ORM\OneToMany(mappedBy: 'responsable', targetEntity: 'Equipes')]
     private Collection $equipes;
 
+    #[ORM\OneToMany(mappedBy: 'coResponsable', targetEntity: 'Equipes')]
+    private Collection $coEquipes;
+
     #[ORM\OneToMany(mappedBy: 'membreCrestic', targetEntity: 'Departements')]
     private Collection $departements;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $created;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $updated;
 
     /**
@@ -128,7 +132,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     #[ORM\Column(length: 128, unique: true)]
     private ?string $slug = null;
 
-    #[ORM\Column(name: 'image', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'image', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $image = null;
 
     /**
@@ -138,94 +142,94 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      */
     private ?File $imageFile = null;
 
-    #[ORM\Column(name: 'dateNaissance', type: 'date', nullable: true)]
+    #[ORM\Column(name: 'dateNaissance', type: \Doctrine\DBAL\Types\Types::DATE_MUTABLE, nullable: true)]
     private ?DateTime $dateNaissance = null;
 
-    #[ORM\Column(name: 'adressePerso', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'adressePerso', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $adressePerso = null;
 
-    #[ORM\Column(name: 'tel', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'tel', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $tel = null;
 
-    #[ORM\Column(name: 'telPortable', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'telPortable', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $telPortable = null;
 
-    #[ORM\Column(name: 'url', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'url', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $url = null;
 
-    #[ORM\Column(name: 'cv', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'cv', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $cv = null;
 
-    #[ORM\Column(name: 'cv_en', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'cv_en', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $cv_en = null;
 
-    #[ORM\Column(name: 'themes', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'themes', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $themes = null;
 
-    #[ORM\Column(name: 'themes_en', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'themes_en', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $themes_en = null;
 
-    #[ORM\Column(name: 'responsabilitesScientifiques', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'responsabilitesScientifiques', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $responsabilitesScientifiques = null;
 
-    #[ORM\Column(name: 'responsabilitesScientifiques_en', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'responsabilitesScientifiques_en', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $responsabilitesScientifiques_en = null;
 
-    #[ORM\Column(name: 'responsabilitesAdministratives', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'responsabilitesAdministratives', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $responsabilitesAdministratives = null;
 
-    #[ORM\Column(name: 'responsabilitesAdministratives_en', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'responsabilitesAdministratives_en', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $responsabilitesAdministratives_en = null;
 
-    #[ORM\Column(name: 'evaluation', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'evaluation', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $evaluation = null;
 
-    #[ORM\Column(name: 'evaluation_en', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'evaluation_en', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $evaluation_en = null;
 
-    #[ORM\Column(name: 'editorial', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'editorial', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $editorial = null;
 
-    #[ORM\Column(name: 'editorial_en', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'editorial_en', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $editorial_en = null;
 
-    #[ORM\Column(name: 'valorisation', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'valorisation', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $valorisation = null;
 
-    #[ORM\Column(name: 'valorisation_en', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'valorisation_en', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $valorisation_en = null;
 
-    #[ORM\Column(name: 'vulgarisation', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'vulgarisation', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $vulgarisation = null;
 
-    #[ORM\Column(name: 'vulgarisation_en', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'vulgarisation_en', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $vulgarisation_en = null;
 
-    #[ORM\Column(name: 'international', type: 'text', nullable: true)]
-    private string $international;
+    #[ORM\Column(name: 'international', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
+    private ?string $international = null;
 
-    #[ORM\Column(name: 'international_en', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'international_en', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $international_en = null;
 
-    #[ORM\Column(name: 'membreAssocie', type: 'boolean', nullable: true)]
+    #[ORM\Column(name: 'membreAssocie', type: \Doctrine\DBAL\Types\Types::BOOLEAN, nullable: true)]
     private bool $membreAssocie = false;
 
-    #[ORM\Column(name: 'membreConseilLabo', type: 'boolean', nullable: true)]
+    #[ORM\Column(name: 'membreConseilLabo', type: \Doctrine\DBAL\Types\Types::BOOLEAN, nullable: true)]
     private bool $membreConseilLabo = false;
 
-    #[ORM\Column(name: 'enseignements', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'enseignements', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $enseignements = null;
 
-    #[ORM\Column(name: 'enseignements_en', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'enseignements_en', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $enseignements_en = null;
 
-    #[ORM\Column(name: 'responsabiliteFonction', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'responsabiliteFonction', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $responsabiliteFonction = null;
 
-    #[ORM\Column(name: 'responsabiliteFonction_en', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'responsabiliteFonction_en', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $responsabiliteFonction_en = null;
 
-    #[ORM\Column(name: 'ancienMembresCrestic', type: 'boolean')]
+    #[ORM\Column(name: 'ancienMembresCrestic', type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
     private bool $ancienMembresCrestic = false;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
@@ -259,8 +263,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get id
-     *
-     * @return integer
      */
     public function getId(): int
     {
@@ -269,8 +271,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get image
-     *
-     * @return string|null
      */
     public function getImage(): ?string
     {
@@ -280,9 +280,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set image
      *
-     * @param string|null $image
      *
-     * @return MembresCrestic
      */
     public function setImage(?string $image): static
     {
@@ -293,8 +291,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get dateNaissance
-     *
-     * @return DateTime|null
      */
     public function getDateNaissance(): ?DateTime
     {
@@ -305,10 +301,8 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      * Set dateNaissance
      *
      * @param DateTime $dateNaissance
-     *
-     * @return MembresCrestic
      */
-    public function setDateNaissance(DateTime $dateNaissance): static
+    public function setDateNaissance(?DateTime $dateNaissance = null): static
     {
         $this->dateNaissance = $dateNaissance;
 
@@ -317,8 +311,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get adressePerso
-     *
-     * @return string|null
      */
     public function getAdressePerso(): ?string
     {
@@ -328,11 +320,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set adressePerso
      *
-     * @param string $adressePerso
      *
-     * @return MembresCrestic
      */
-    public function setAdressePerso(string $adressePerso): static
+    public function setAdressePerso(?string $adressePerso): static
     {
         $this->adressePerso = $adressePerso;
 
@@ -341,8 +331,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get tel
-     *
-     * @return string|null
      */
     public function getTel(): ?string
     {
@@ -352,11 +340,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set tel
      *
-     * @param string $tel
      *
-     * @return MembresCrestic
      */
-    public function setTel(string $tel): static
+    public function setTel(?string $tel): static
     {
         $this->tel = $tel;
 
@@ -365,8 +351,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get telPortable
-     *
-     * @return string|null
      */
     public function getTelPortable(): ?string
     {
@@ -377,10 +361,8 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      * Set telPortable
      *
      * @param string $telPortable
-     *
-     * @return MembresCrestic
      */
-    public function setTelPortable(string $telPortable): static
+    public function setTelPortable(?string $telPortable): static
     {
         $this->telPortable = $telPortable;
 
@@ -389,8 +371,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get url
-     *
-     * @return string|null
      */
     public function getUrl(): ?string
     {
@@ -400,11 +380,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set url
      *
-     * @param string $url
      *
-     * @return MembresCrestic
      */
-    public function setUrl(string $url): static
+    public function setUrl(?string $url): static
     {
         $this->url = $url;
 
@@ -413,8 +391,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get cv
-     *
-     * @return string|null
      */
     public function getCv(): ?string
     {
@@ -424,11 +400,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set cv
      *
-     * @param string $cv
      *
-     * @return MembresCrestic
      */
-    public function setCv(string $cv): static
+    public function setCv(?string $cv): static
     {
         $this->cv = $cv;
 
@@ -437,8 +411,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get themes
-     *
-     * @return string|null
      */
     public function getThemes(): ?string
     {
@@ -448,11 +420,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set themes
      *
-     * @param string $themes
      *
-     * @return MembresCrestic
      */
-    public function setThemes(string $themes): static
+    public function setThemes(?string $themes): static
     {
         $this->themes = $themes;
 
@@ -461,8 +431,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get responsabilitesScientifiques
-     *
-     * @return string|null
      */
     public function getResponsabilitesScientifiques(): ?string
     {
@@ -472,11 +440,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set responsabilitesScientifiques
      *
-     * @param string $responsabilitesScientifiques
      *
-     * @return MembresCrestic
      */
-    public function setResponsabilitesScientifiques(string $responsabilitesScientifiques): static
+    public function setResponsabilitesScientifiques(?string $responsabilitesScientifiques): static
     {
         $this->responsabilitesScientifiques = $responsabilitesScientifiques;
 
@@ -485,8 +451,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get responsabilitesAdministratives
-     *
-     * @return string|null
      */
     public function getResponsabilitesAdministratives(): ?string
     {
@@ -496,11 +460,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set responsabilitesAdministratives
      *
-     * @param string $responsabilitesAdministratives
      *
-     * @return MembresCrestic
      */
-    public function setResponsabilitesAdministratives(string $responsabilitesAdministratives): static
+    public function setResponsabilitesAdministratives(?string $responsabilitesAdministratives): static
     {
         $this->responsabilitesAdministratives = $responsabilitesAdministratives;
 
@@ -509,8 +471,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get valorisation
-     *
-     * @return string|null
      */
     public function getValorisation(): ?string
     {
@@ -520,11 +480,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set valorisation
      *
-     * @param string $valorisation
      *
-     * @return MembresCrestic
      */
-    public function setValorisation(string $valorisation): static
+    public function setValorisation(?string $valorisation): static
     {
         $this->valorisation = $valorisation;
 
@@ -533,8 +491,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get vulgarisation
-     *
-     * @return string|null
      */
     public function getVulgarisation(): ?string
     {
@@ -544,11 +500,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set vulgarisation
      *
-     * @param string $vulgarisation
      *
-     * @return MembresCrestic
      */
-    public function setVulgarisation(string $vulgarisation): static
+    public function setVulgarisation(?string $vulgarisation): static
     {
         $this->vulgarisation = $vulgarisation;
 
@@ -560,7 +514,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @return string
      */
-    public function getInternational(): string
+    public function getInternational(): ?string
     {
         return $this->international;
     }
@@ -569,10 +523,8 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      * Set international
      *
      * @param string $international
-     *
-     * @return MembresCrestic
      */
-    public function setInternational(string $international): static
+    public function setInternational(?string $international = null): static
     {
         $this->international = $international;
 
@@ -581,8 +533,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get enseignements
-     *
-     * @return string|null
      */
     public function getEnseignements(): ?string
     {
@@ -592,11 +542,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set enseignements
      *
-     * @param string $enseignements
      *
-     * @return MembresCrestic
      */
-    public function setEnseignements(string $enseignements): static
+    public function setEnseignements(?string $enseignements): static
     {
         $this->enseignements = $enseignements;
 
@@ -605,8 +553,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get ancienMembresCrestic
-     *
-     * @return boolean
      */
     public function getAncienMembresCrestic(): bool
     {
@@ -616,9 +562,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set ancienMembresCrestic
      *
-     * @param boolean $ancienMembresCrestic
      *
-     * @return MembresCrestic
      */
     public function setAncienMembresCrestic(bool $ancienMembresCrestic): static
     {
@@ -629,8 +573,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get imageFile
-     *
-     * @return File|null
      */
     public function getImageFile(): ?File
     {
@@ -650,7 +592,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     {
         $this->imageFile = $image;
 
-        if ($image) {
+        if ($image instanceof \Symfony\Component\HttpFoundation\File\File) {
             // It is required that at least one field changes if you are using doctrine
             // otherwise the event listeners won't be called and the file is lost
             $this->setUpdated(new DateTime('now'));
@@ -659,20 +601,16 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get prenom
-     *
-     * @return string
      */
     public function getPrenom(): string
     {
-        return ucwords($this->prenom);
+        return ucwords((string) $this->prenom);
     }
 
     /**
      * Set prenom
      *
-     * @param string $prenom
      *
-     * @return MembresCrestic
      */
     public function setPrenom(string $prenom): static
     {
@@ -698,7 +636,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      */
     public function getDisplay(): string
     {
-        return ucfirst($this->prenom) . " " . ucwords(mb_strtolower($this->nom));
+        return ucfirst((string) $this->prenom) . " " . ucwords(mb_strtolower((string) $this->nom));
     }
 
     /**
@@ -708,15 +646,13 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      */
     public function initiales(): array|false|string|null
     {
-        $ini = substr($this->prenom, 0, 1) . substr($this->nom, 0, 1);
+        $ini = substr((string) $this->prenom, 0, 1) . substr((string) $this->nom, 0, 1);
 
         return mb_strtoupper($ini);
     }
 
     /**
      * Get emailPerso
-     *
-     * @return string|null
      */
     public function getEmailPerso(): ?string
     {
@@ -726,11 +662,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set emailPerso
      *
-     * @param string $emailPerso
      *
-     * @return MembresCrestic
      */
-    public function setEmailPerso(string $emailPerso): static
+    public function setEmailPerso(?string $emailPerso): static
     {
         $this->emailPerso = $emailPerso;
 
@@ -739,8 +673,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get adresse
-     *
-     * @return string|null
      */
     public function getAdresse(): ?string
     {
@@ -750,11 +682,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set adresse
      *
-     * @param string $adresse
      *
-     * @return MembresCrestic
      */
-    public function setAdresse(string $adresse): static
+    public function setAdresse(?string $adresse): static
     {
         $this->adresse = $adresse;
 
@@ -764,31 +694,25 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Add actualite
      *
-     * @param Actualites $actualite
      *
-     * @return MembresCrestic
      */
-    public function addActualite(Actualites $actualite): static
+    public function addActualite(Actualites $actualites): static
     {
-        $this->actualites[] = $actualite;
+        $this->actualites[] = $actualites;
 
         return $this;
     }
 
     /**
      * Remove actualite
-     *
-     * @param Actualites $actualite
      */
-    public function removeActualite(Actualites $actualite): void
+    public function removeActualite(Actualites $actualites): void
     {
-        $this->actualites->removeElement($actualite);
+        $this->actualites->removeElement($actualites);
     }
 
     /**
      * Get actualites
-     *
-     * @return ArrayCollection|Collection
      */
     public function getActualites(): ArrayCollection|Collection
     {
@@ -798,31 +722,25 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Add emploi
      *
-     * @param Emplois $emploi
      *
-     * @return MembresCrestic
      */
-    public function addEmploi(Emplois $emploi): static
+    public function addEmploi(Emplois $emplois): static
     {
-        $this->emplois[] = $emploi;
+        $this->emplois[] = $emplois;
 
         return $this;
     }
 
     /**
      * Remove emploi
-     *
-     * @param Emplois $emploi
      */
-    public function removeEmploi(Emplois $emploi): void
+    public function removeEmploi(Emplois $emplois): void
     {
-        $this->emplois->removeElement($emploi);
+        $this->emplois->removeElement($emplois);
     }
 
     /**
      * Get emploi
-     *
-     * @return ArrayCollection|Collection
      */
     public function getEmplois(): ArrayCollection|Collection
     {
@@ -832,31 +750,25 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Add plateforme
      *
-     * @param Plateformes $plateforme
      *
-     * @return MembresCrestic
      */
-    public function addPlateforme(Plateformes $plateforme): static
+    public function addPlateforme(Plateformes $plateformes): static
     {
-        $this->plateformes[] = $plateforme;
+        $this->plateformes[] = $plateformes;
 
         return $this;
     }
 
     /**
      * Remove plateforme
-     *
-     * @param Plateformes $plateforme
      */
-    public function removePlateforme(Plateformes $plateforme): void
+    public function removePlateforme(Plateformes $plateformes): void
     {
-        $this->plateformes->removeElement($plateforme);
+        $this->plateformes->removeElement($plateformes);
     }
 
     /**
      * Get plateformes
-     *
-     * @return ArrayCollection|Collection
      */
     public function getPlateformes(): ArrayCollection|Collection
     {
@@ -866,31 +778,25 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Add equipesHasMembre
      *
-     * @param EquipesHasMembres $equipesHasMembre
      *
-     * @return MembresCrestic
      */
-    public function addEquipesHasMembre(EquipesHasMembres $equipesHasMembre): static
+    public function addEquipesHasMembre(EquipesHasMembres $equipesHasMembres): static
     {
-        $this->equipesHasMembres[] = $equipesHasMembre;
+        $this->equipesHasMembres[] = $equipesHasMembres;
 
         return $this;
     }
 
     /**
      * Remove equipesHasMembre
-     *
-     * @param EquipesHasMembres $equipesHasMembre
      */
-    public function removeEquipesHasMembre(EquipesHasMembres $equipesHasMembre): void
+    public function removeEquipesHasMembre(EquipesHasMembres $equipesHasMembres): void
     {
-        $this->equipesHasMembres->removeElement($equipesHasMembre);
+        $this->equipesHasMembres->removeElement($equipesHasMembres);
     }
 
     /**
      * Get equipesHasMembres
-     *
-     * @return ArrayCollection|Collection
      */
     public function getEquipesHasMembres(): ArrayCollection|Collection
     {
@@ -900,65 +806,76 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Add equipe
      *
-     * @param Equipes $equipe
      *
-     * @return MembresCrestic
      */
-    public function addEquipe(Equipes $equipe): static
+    public function addEquipe(Equipes $equipes): static
     {
-        $this->equipes[] = $equipe;
+        $this->equipes[] = $equipes;
 
         return $this;
     }
 
     /**
      * Remove equipe
-     *
-     * @param Equipes $equipe
      */
-    public function removeEquipe(Equipes $equipe): void
+    public function removeEquipe(Equipes $equipes): void
     {
-        $this->equipes->removeElement($equipe);
+        $this->equipes->removeElement($equipes);
     }
 
     /**
      * Get equipes
-     *
-     * @return ArrayCollection|Collection
      */
     public function getEquipes(): ArrayCollection|Collection
     {
         return $this->equipes;
     }
 
+    public function addCoEquipe(Equipes $equipes): static
+    {
+        $this->coEquipes[] = $equipes;
+
+        return $this;
+    }
+
+    /**
+     * Remove equipe
+     */
+    public function removeCoEquipe(Equipes $equipes): void
+    {
+        $this->coEquipes->removeElement($equipes);
+    }
+
+    /**
+     * Get equipes
+     */
+    public function getCoEquipes(): ArrayCollection|Collection
+    {
+        return $this->coEquipes;
+    }
+
     /**
      * Add departement
      *
-     * @param Departements $departement
      *
-     * @return MembresCrestic
      */
-    public function addDepartement(Departements $departement): static
+    public function addDepartement(Departements $departements): static
     {
-        $this->departements[] = $departement;
+        $this->departements[] = $departements;
 
         return $this;
     }
 
     /**
      * Remove departement
-     *
-     * @param Departements $departement
      */
-    public function removeDepartement(Departements $departement): void
+    public function removeDepartement(Departements $departements): void
     {
-        $this->departements->removeElement($departement);
+        $this->departements->removeElement($departements);
     }
 
     /**
      * Get departements
-     *
-     * @return ArrayCollection|Collection
      */
     public function getDepartements(): ArrayCollection|Collection
     {
@@ -967,8 +884,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get slug
-     *
-     * @return string|null
      */
     public function getSlug(): ?string
     {
@@ -977,8 +892,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Set slug
-     *
-     * @return MembresCrestic
      */
     public function setSlug(): static
     {
@@ -991,8 +904,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      * Generate slug
      *
      * @param $str
-     *
-     * @return string
      */
     public function generate_slug($str): string
     {
@@ -1083,8 +994,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get created
-     *
-     * @return DateTime|null
      */
     public function getCreated(): ?DateTime
     {
@@ -1094,9 +1003,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set created
      *
-     * @param DateTime $created
      *
-     * @return MembresCrestic
      */
     public function setCreated(DateTime $created): static
     {
@@ -1107,8 +1014,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get updated
-     *
-     * @return DateTime|null
      */
     public function getUpdated(): ?DateTime
     {
@@ -1119,10 +1024,8 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      * Set updated
      *
      * @param $updated
-     *
-     * @return MembresCrestic
      */
-    public function setUpdated($updated): static
+    public function setUpdated(?\DateTime $updated): static
     {
         $this->updated = $updated;
 
@@ -1131,8 +1034,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get etage
-     *
-     * @return string|null
      */
     public function getEtage(): ?string
     {
@@ -1142,11 +1043,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set etage
      *
-     * @param string $etage
      *
-     * @return MembresCrestic
      */
-    public function setEtage(string $etage): static
+    public function setEtage(?string $etage): static
     {
         $this->etage = $etage;
 
@@ -1155,8 +1054,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get responsabiliteFonction
-     *
-     * @return string|null
      */
     public function getResponsabiliteFonction(): ?string
     {
@@ -1166,11 +1063,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set responsabiliteFonction
      *
-     * @param string $responsabiliteFonction
      *
-     * @return MembresCrestic
      */
-    public function setResponsabiliteFonction(string $responsabiliteFonction): static
+    public function setResponsabiliteFonction(?string $responsabiliteFonction): static
     {
         $this->responsabiliteFonction = $responsabiliteFonction;
 
@@ -1207,20 +1102,16 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get nom
-     *
-     * @return string
      */
     public function getNom(): string
     {
-        return ucwords($this->nom);
+        return ucwords((string) $this->nom);
     }
 
     /**
      * Set nom
      *
-     * @param string $nom
      *
-     * @return MembresCrestic
      */
     public function setNom(string $nom): static
     {
@@ -1280,7 +1171,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @return MembresCrestic L'instance actuelle pour permettre l'enchaînement.
      */
-    public function setEmail(string $email): self
+    public function setEmail(?string $email): self
     {
         $this->email = $email;
 
@@ -1299,8 +1190,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get membreAssocie
-     *
-     * @return boolean
      */
     public function getMembreAssocie(): bool
     {
@@ -1310,9 +1199,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set membreAssocie
      *
-     * @param boolean $membreAssocie
      *
-     * @return MembresCrestic
      */
     public function setMembreAssocie(bool $membreAssocie): static
     {
@@ -1323,8 +1210,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get membreConseilLabo
-     *
-     * @return boolean
      */
     public function getMembreConseilLabo(): bool
     {
@@ -1334,9 +1219,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set membreConseilLabo
      *
-     * @param boolean $membreConseilLabo
      *
-     * @return MembresCrestic
      */
     public function setMembreConseilLabo(bool $membreConseilLabo): static
     {
@@ -1365,7 +1248,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
             $loc[] = 'bur. ' . $this->getBureau();
         }
 
-        if (count($loc) > 0) {
+        if ($loc !== []) {
             return implode(', ', $loc);
         } else {
             return '';
@@ -1374,8 +1257,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get site
-     *
-     * @return string|null
      */
     public function getSite(): ?string
     {
@@ -1385,11 +1266,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set site
      *
-     * @param string $site
      *
-     * @return MembresCrestic
      */
-    public function setSite(string $site): static
+    public function setSite(?string $site): static
     {
         $this->site = $site;
 
@@ -1398,8 +1277,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get batiment
-     *
-     * @return string|null
      */
     public function getBatiment(): ?string
     {
@@ -1409,11 +1286,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set batiment
      *
-     * @param string $batiment
      *
-     * @return MembresCrestic
      */
-    public function setBatiment(string $batiment): static
+    public function setBatiment(?string $batiment): static
     {
         $this->batiment = $batiment;
 
@@ -1422,8 +1297,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get bureau
-     *
-     * @return string|null
      */
     public function getBureau(): ?string
     {
@@ -1433,11 +1306,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set bureau
      *
-     * @param string $bureau
      *
-     * @return MembresCrestic
      */
-    public function setBureau(string $bureau): static
+    public function setBureau(?string $bureau): static
     {
         $this->bureau = $bureau;
 
@@ -1446,8 +1317,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get cnu
-     *
-     * @return string|null
      */
     public function getCnu(): ?string
     {
@@ -1457,11 +1326,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set cnu
      *
-     * @param string $cnu
      *
-     * @return MembresCrestic
      */
-    public function setCnu(string $cnu): static
+    public function setCnu(?string $cnu): static
     {
         $this->cnu = $cnu;
 
@@ -1471,9 +1338,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Add emplois
      *
-     * @param Emplois $emplois
      *
-     * @return MembresCrestic
      */
     public function addEmplois(Emplois $emplois): static
     {
@@ -1484,8 +1349,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Remove emplois
-     *
-     * @param Emplois $emplois
      */
     public function removeEmplois(Emplois $emplois): void
     {
@@ -1495,31 +1358,25 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Add projet
      *
-     * @param ProjetsHasMembres $projet
      *
-     * @return MembresCrestic
      */
-    public function addProjet(ProjetsHasMembres $projet): static
+    public function addProjet(ProjetsHasMembres $projetsHasMembres): static
     {
-        $this->projets[] = $projet;
+        $this->projets[] = $projetsHasMembres;
 
         return $this;
     }
 
     /**
      * Remove projet
-     *
-     * @param ProjetsHasMembres $projet
      */
-    public function removeProjet(ProjetsHasMembres $projet): void
+    public function removeProjet(ProjetsHasMembres $projetsHasMembres): void
     {
-        $this->projets->removeElement($projet);
+        $this->projets->removeElement($projetsHasMembres);
     }
 
     /**
      * Get projets
-     *
-     * @return ArrayCollection|Collection
      */
     public function getProjets(): ArrayCollection|Collection
     {
@@ -1528,8 +1385,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get disciplinehceres
-     *
-     * @return string|null
      */
     public function getDisciplinehceres(): ?string
     {
@@ -1539,11 +1394,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set disciplinehceres
      *
-     * @param string $disciplinehceres
      *
-     * @return MembresCrestic
      */
-    public function setDisciplinehceres(string $disciplinehceres): static
+    public function setDisciplinehceres(?string $disciplinehceres): static
     {
         $this->disciplinehceres = $disciplinehceres;
 
@@ -1552,8 +1405,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get datenomination
-     *
-     * @return DateTime|null
      */
     public function getDatenomination(): ?DateTime
     {
@@ -1563,11 +1414,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set datenomination
      *
-     * @param DateTime $datenomination
      *
-     * @return MembresCrestic
      */
-    public function setDatenomination(DateTime $datenomination): static
+    public function setDatenomination(?DateTime $datenomination): static
     {
         $this->datenomination = $datenomination;
 
@@ -1600,8 +1449,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get corpsgrade
-     *
-     * @return string|null
      */
     public function getCorpsgrade(): ?string
     {
@@ -1611,11 +1458,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set corpsgrade
      *
-     * @param string $corpsgrade
      *
-     * @return MembresCrestic
      */
-    public function setCorpsgrade(string $corpsgrade): static
+    public function setCorpsgrade(?string $corpsgrade): static
     {
         $this->corpsgrade = $corpsgrade;
 
@@ -1624,8 +1469,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get departementMembre
-     *
-     * @return Departements|null
      */
     public function getDepartementMembre(): ?Departements
     {
@@ -1635,13 +1478,11 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set departementMembre
      *
-     * @param Departements|null $departementMembre
-     *
-     * @return MembresCrestic
+     * @param Departements|null $departements
      */
-    public function setDepartementMembre(Departements $departementMembre = null): static
+    public function setDepartementMembre(Departements $departements = null): static
     {
-        $this->departementMembre = $departementMembre;
+        $this->departementMembre = $departements;
 
         return $this;
     }
@@ -1659,7 +1500,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
             } else {
                 return $this->getStatus();
             }
-        } else if ($this->getStatus() === 'MCU-PH') {
+        } elseif ($this->getStatus() === 'MCU-PH') {
             if ($this->getHdr()) {
                 return 'MCU-PH HDR';
             } else {
@@ -1672,8 +1513,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get statut
-     *
-     * @return string|null
      */
     public function getStatus(): ?string
     {
@@ -1683,11 +1522,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set status
      *
-     * @param string $status
      *
-     * @return MembresCrestic
      */
-    public function setStatus(string $status): static
+    public function setStatus(?string $status): static
     {
         $this->status = $status;
 
@@ -1696,8 +1533,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get hdr
-     *
-     * @return boolean
      */
     public function getHdr(): bool
     {
@@ -1707,9 +1542,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set hdr
      *
-     * @param boolean $hdr
      *
-     * @return MembresCrestic
      */
     public function setHdr(bool $hdr): static
     {
@@ -1721,31 +1554,27 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Add activite
      *
-     * @param Activites $activite
      *
-     * @return MembresCrestic
      */
-    public function addActivite(Activites $activite): static
+    public function addActivite(Activites $activites): static
     {
-        $this->activites[] = $activite;
+        $this->activites[] = $activites;
 
         return $this;
     }
 
     /**
      * Remove activite
-     *
-     * @param Activites $activite
      */
-    public function removeActivite(Activites $activite): void
+    public function removeActivite(Activites $activites): void
     {
-        $this->activites->removeElement($activite);
+        $this->activites->removeElement($activites);
     }
 
     /**
      * Get activites
      *
-     * @return ArrayCollection|Collection
+     * @return \Doctrine\Common\Collections\Collection<int, \App\Entity\Activites>
      */
     public function getActivites(): ArrayCollection|Collection
     {
@@ -1754,8 +1583,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get evaluation
-     *
-     * @return string|null
      */
     public function getEvaluation(): ?string
     {
@@ -1765,11 +1592,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set evaluation
      *
-     * @param string $evaluation
      *
-     * @return MembresCrestic
      */
-    public function setEvaluation(string $evaluation): static
+    public function setEvaluation(?string $evaluation): static
     {
         $this->evaluation = $evaluation;
 
@@ -1778,8 +1603,6 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Get editorial
-     *
-     * @return string|null
      */
     public function getEditorial(): ?string
     {
@@ -1789,11 +1612,9 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     /**
      * Set editorial
      *
-     * @param string $editorial
      *
-     * @return MembresCrestic
      */
-    public function setEditorial(string $editorial): static
+    public function setEditorial(?string $editorial): static
     {
         $this->editorial = $editorial;
 
@@ -1815,7 +1636,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $idhal L'identifiant HAL.
      */
-    public function setIdhal(string $idhal): void
+    public function setIdhal(?string $idhal): void
     {
         $this->idhal = $idhal;
     }
@@ -1835,7 +1656,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $cv_en Le CV en anglais.
      */
-    public function setCvEn(string $cv_en): void
+    public function setCvEn(?string $cv_en): void
     {
         $this->cv_en = $cv_en;
     }
@@ -1855,7 +1676,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $themes_en Les thèmes de recherche en anglais.
      */
-    public function setThemesEn(string $themes_en): void
+    public function setThemesEn(?string $themes_en): void
     {
         $this->themes_en = $themes_en;
     }
@@ -1875,7 +1696,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $responsabilitesScientifiques_en Les responsabilités scientifiques en anglais.
      */
-    public function setResponsabilitesScientifiquesEn(string $responsabilitesScientifiques_en): void
+    public function setResponsabilitesScientifiquesEn(?string $responsabilitesScientifiques_en): void
     {
         $this->responsabilitesScientifiques_en = $responsabilitesScientifiques_en;
     }
@@ -1895,7 +1716,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $responsabilitesAdministratives_en Les responsabilités administratives en anglais.
      */
-    public function setResponsabilitesAdministrativesEn(string $responsabilitesAdministratives_en): void
+    public function setResponsabilitesAdministrativesEn(?string $responsabilitesAdministratives_en): void
     {
         $this->responsabilitesAdministratives_en = $responsabilitesAdministratives_en;
     }
@@ -1915,7 +1736,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $evaluation_en L'évaluation en anglais.
      */
-    public function setEvaluationEn(string $evaluation_en): void
+    public function setEvaluationEn(?string $evaluation_en): void
     {
         $this->evaluation_en = $evaluation_en;
     }
@@ -1935,7 +1756,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $editorial_en Les responsabilités éditoriales en anglais.
      */
-    public function setEditorialEn(string $editorial_en): void
+    public function setEditorialEn(?string $editorial_en): void
     {
         $this->editorial_en = $editorial_en;
     }
@@ -1955,7 +1776,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $valorisation_en Les activités de valorisation en anglais.
      */
-    public function setValorisationEn(string $valorisation_en): void
+    public function setValorisationEn(?string $valorisation_en): void
     {
         $this->valorisation_en = $valorisation_en;
     }
@@ -1975,7 +1796,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $vulgarisation_en Les activités de vulgarisation en anglais.
      */
-    public function setVulgarisationEn(string $vulgarisation_en): void
+    public function setVulgarisationEn(?string $vulgarisation_en): void
     {
         $this->vulgarisation_en = $vulgarisation_en;
     }
@@ -1995,7 +1816,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $international_en Les activités internationales en anglais.
      */
-    public function setInternationalEn(string $international_en): void
+    public function setInternationalEn(?string $international_en): void
     {
         $this->international_en = $international_en;
     }
@@ -2015,7 +1836,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $enseignements_en Les enseignements en anglais.
      */
-    public function setEnseignementsEn(string $enseignements_en): void
+    public function setEnseignementsEn(?string $enseignements_en): void
     {
         $this->enseignements_en = $enseignements_en;
     }
@@ -2035,7 +1856,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param string $responsabiliteFonction_en Les responsabilités fonctionnelles en anglais.
      */
-    public function setResponsabiliteFonctionEn(string $responsabiliteFonction_en): void
+    public function setResponsabiliteFonctionEn(?string $responsabiliteFonction_en): void
     {
         $this->responsabiliteFonction_en = $responsabiliteFonction_en;
     }
@@ -2072,51 +1893,19 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
     /**
      * Obtient le sel utilisé pour encoder le mot de passe.
-     *
-     * @return void
      */
-    public function getSalt()
+    public function getSalt(): void
     {
         // TODO: Implement getSalt() method.
     }
 
     /**
      * Efface les informations sensibles de l'utilisateur.
-     *
-     * @return void
      */
-    public function eraseCredentials()
+    public function eraseCredentials(): void
     {
         // TODO: Implement eraseCredentials() method.
     }
-
-
-    public function setUsername(string $username): self
-    {
-        $this->username = $username;
-
-        return $this;
-    }
-
-    public function getEmail(): ?string
-    {
-        return $this->email;
-    }
-
-    public function setEmail(string $email): self
-    {
-        $this->email = $email;
-
-        return $this;
-    }
-
-    public function initiales()
-    {
-        $ini = substr($this->prenom, 0, 1) . substr($this->nom, 0, 1);
-
-        return mb_strtoupper($ini);
-    }
-
 
     /**
      * Obtient les listes de diffusion auxquelles l'utilisateur appartient.

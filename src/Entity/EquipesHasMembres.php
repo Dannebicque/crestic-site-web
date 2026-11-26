@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\EquipesHasMembresRepository;
@@ -11,10 +13,9 @@ use Stringable;
  * EquipesHasMembres
  */
 #[ORM\Entity(repositoryClass: EquipesHasMembresRepository::class)]
-#[ORM\Table]
 class EquipesHasMembres implements Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
@@ -34,10 +35,8 @@ class EquipesHasMembres implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -45,10 +44,8 @@ class EquipesHasMembres implements Stringable
     /**
      * Set equipe
      *
-     *
-     * @return EquipesHasMembres
      */
-    public function setEquipe(Equipes $equipe = null)
+    public function setEquipe(Equipes $equipe = null): static
     {
         $this->equipe = $equipe;
 
@@ -69,10 +66,8 @@ class EquipesHasMembres implements Stringable
      * Set membre
      *
      * @param MembresCrestic|null $membreCrestic
-     *
-     * @return EquipesHasMembres
      */
-    public function setMembreCrestic(MembresCrestic $membreCrestic = null)
+    public function setMembreCrestic(MembresCrestic $membreCrestic = null): static
     {
         $this->membreCrestic = $membreCrestic;
 

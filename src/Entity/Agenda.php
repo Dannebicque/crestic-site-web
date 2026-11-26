@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\AgendaRepository;
@@ -7,39 +9,38 @@ use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: AgendaRepository::class)]
-#[ORM\Table]
 class Agenda implements \Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    #[ORM\Column(name: 'titre', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'titre', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $titre = null;
 
 
-    #[ORM\Column(name: 'description', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'description', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $description = null;
 
-    #[ORM\Column(name: 'datedebut', type: 'date')]
+    #[ORM\Column(name: 'datedebut', type: \Doctrine\DBAL\Types\Types::DATE_MUTABLE)]
     private ?DateTime $datedebut;
 
-    #[ORM\Column(name: 'datefin', type: 'date', nullable: true)]
+    #[ORM\Column(name: 'datefin', type: \Doctrine\DBAL\Types\Types::DATE_MUTABLE, nullable: true)]
     private ?DateTime $datefin = null;
 
-    #[ORM\Column(name: 'heuredebut', type: 'time')]
+    #[ORM\Column(name: 'heuredebut', type: \Doctrine\DBAL\Types\Types::TIME_MUTABLE)]
     private ?DateTime $heuredebut = null;
 
 
-    #[ORM\Column(name: 'heurefin', type: 'time', nullable: true)]
+    #[ORM\Column(name: 'heurefin', type: \Doctrine\DBAL\Types\Types::TIME_MUTABLE, nullable: true)]
     private ?DateTime $heurefin = null;
 
 
-    #[ORM\Column(name: 'lieu', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'lieu', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $lieu = null;
 
-    #[ORM\Column(name: 'type', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'type', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $type = null; //Séminaires du laboratoire, Conférences, Soutenances Thèses/HDR, Réunions, Autres évenements
 
     public function __construct()
@@ -57,7 +58,7 @@ class Agenda implements \Stringable
      *
      * @return string
      */
-    public function getTitre()
+    public function getTitre(): ?string
     {
         return $this->titre;
     }
@@ -66,10 +67,8 @@ class Agenda implements \Stringable
      * Set titre
      *
      * @param string $titre
-     *
-     * @return Agenda
      */
-    public function setTitre($titre)
+    public function setTitre(?string $titre): static
     {
         $this->titre = $titre;
 
@@ -78,10 +77,8 @@ class Agenda implements \Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -91,7 +88,7 @@ class Agenda implements \Stringable
      *
      * @return string
      */
-    public function getDescription()
+    public function getDescription(): ?string
     {
         return $this->description;
     }
@@ -100,10 +97,8 @@ class Agenda implements \Stringable
      * Set description
      *
      * @param string $description
-     *
-     * @return Agenda
      */
-    public function setDescription($description)
+    public function setDescription(?string $description): static
     {
         $this->description = $description;
 
@@ -115,7 +110,7 @@ class Agenda implements \Stringable
      *
      * @return \DateTime
      */
-    public function getDatedebut()
+    public function getDatedebut(): ?\DateTime
     {
         return $this->datedebut;
     }
@@ -124,10 +119,8 @@ class Agenda implements \Stringable
      * Set datedebut
      *
      * @param \DateTime $datedebut
-     *
-     * @return Agenda
      */
-    public function setDatedebut($datedebut)
+    public function setDatedebut(?\DateTime $datedebut): static
     {
         $this->datedebut = $datedebut;
 
@@ -139,7 +132,7 @@ class Agenda implements \Stringable
      *
      * @return \DateTime
      */
-    public function getDatefin()
+    public function getDatefin(): ?\DateTime
     {
         return $this->datefin;
     }
@@ -148,10 +141,8 @@ class Agenda implements \Stringable
      * Set datefin
      *
      * @param \DateTime $datefin
-     *
-     * @return Agenda
      */
-    public function setDatefin($datefin)
+    public function setDatefin(?\DateTime $datefin): static
     {
         $this->datefin = $datefin;
 
@@ -163,7 +154,7 @@ class Agenda implements \Stringable
      *
      * @return string
      */
-    public function getLieu()
+    public function getLieu(): ?string
     {
         return $this->lieu;
     }
@@ -172,10 +163,8 @@ class Agenda implements \Stringable
      * Set lieu
      *
      * @param string $lieu
-     *
-     * @return Agenda
      */
-    public function setLieu($lieu)
+    public function setLieu(?string $lieu): static
     {
         $this->lieu = $lieu;
 
@@ -187,7 +176,7 @@ class Agenda implements \Stringable
      *
      * @return string
      */
-    public function getType()
+    public function getType(): ?string
     {
         return $this->type;
     }
@@ -196,10 +185,8 @@ class Agenda implements \Stringable
      * Set type
      *
      * @param string $type
-     *
-     * @return Agenda
      */
-    public function setType($type)
+    public function setType(?string $type): static
     {
         $this->type = $type;
 
@@ -211,7 +198,7 @@ class Agenda implements \Stringable
      *
      * @return \DateTime
      */
-    public function getHeuredebut()
+    public function getHeuredebut(): ?\DateTime
     {
         return $this->heuredebut;
     }
@@ -220,10 +207,8 @@ class Agenda implements \Stringable
      * Set heuredebut
      *
      * @param \DateTime $heuredebut
-     *
-     * @return Agenda
      */
-    public function setHeuredebut($heuredebut)
+    public function setHeuredebut(?\DateTime $heuredebut): static
     {
         $this->heuredebut = $heuredebut;
 
@@ -235,7 +220,7 @@ class Agenda implements \Stringable
      *
      * @return \DateTime
      */
-    public function getHeurefin()
+    public function getHeurefin(): ?\DateTime
     {
         return $this->heurefin;
     }
@@ -244,10 +229,8 @@ class Agenda implements \Stringable
      * Set heurefin
      *
      * @param \DateTime $heurefin
-     *
-     * @return Agenda
      */
-    public function setHeurefin($heurefin)
+    public function setHeurefin(?\DateTime $heurefin): static
     {
         $this->heurefin = $heurefin;
 

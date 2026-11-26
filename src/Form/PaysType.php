@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use Symfony\Component\Form\AbstractType;
@@ -12,7 +14,7 @@ class PaysType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('code', TextType::class, ['label'              => 'titre', 'translation_domain' => 'messages', 'required'           => true])
             ->add('alpha2', TextType::class, ['label'              => 'titre', 'translation_domain' => 'messages', 'required'           => true])
@@ -24,7 +26,7 @@ class PaysType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => \App\Entity\Pays::class]);
     }

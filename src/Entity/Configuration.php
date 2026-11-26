@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\ConfigurationRepository;
@@ -9,18 +11,17 @@ use Doctrine\ORM\Mapping as ORM;
  * Configuration
  */
 #[ORM\Entity(repositoryClass: ConfigurationRepository::class)]
-#[ORM\Table]
 class Configuration implements \Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    #[ORM\Column(name: 'cle', type: 'string', length: 100, nullable: true)]
+    #[ORM\Column(name: 'cle', type: \Doctrine\DBAL\Types\Types::STRING, length: 100, nullable: true)]
     private ?string $cle = null;
 
-    #[ORM\Column(name: 'value', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'value', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $value = null;
 
     public function __toString(): string
@@ -33,7 +34,7 @@ class Configuration implements \Stringable
      *
      * @return string
      */
-    public function getCle()
+    public function getCle(): ?string
     {
         return $this->cle;
     }
@@ -42,10 +43,8 @@ class Configuration implements \Stringable
      * Set cle
      *
      * @param string $cle
-     *
-     * @return Configuration
      */
-    public function setCle($cle)
+    public function setCle(?string $cle): static
     {
         $this->cle = $cle;
 
@@ -54,10 +53,8 @@ class Configuration implements \Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -66,10 +63,8 @@ class Configuration implements \Stringable
      * Set id
      *
      * @param $id
-     *
-     * @return Configuration
      */
-    public function setId($id)
+    public function setId(int $id): static
     {
         $this->id = $id;
 
@@ -81,7 +76,7 @@ class Configuration implements \Stringable
      *
      * @return string
      */
-    public function getValue()
+    public function getValue(): ?string
     {
         return $this->value;
     }
@@ -90,10 +85,8 @@ class Configuration implements \Stringable
      * Set value
      *
      * @param string $value
-     *
-     * @return Configuration
      */
-    public function setValue($value)
+    public function setValue(?string $value): static
     {
         $this->value = $value;
 

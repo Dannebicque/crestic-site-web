@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\ProjetsHasFinanceursRepository;
@@ -9,10 +11,9 @@ use Doctrine\ORM\Mapping as ORM;
  * ProjetsHasFinanceurs
  */
 #[ORM\Entity(repositoryClass: ProjetsHasFinanceursRepository::class)]
-#[ORM\Table]
 class ProjetsHasFinanceurs
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
@@ -22,14 +23,13 @@ class ProjetsHasFinanceurs
     private ?Projets $projet = null;
 
     #[ORM\ManyToOne(targetEntity: Financeurs::class, inversedBy: 'projets')]
+    #[ORM\JoinColumn(name: 'financeurs_id', referencedColumnName: 'id')]
     private ?Financeurs $financeur = null;
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -37,10 +37,8 @@ class ProjetsHasFinanceurs
     /**
      * Set projet
      *
-     *
-     * @return ProjetsHasFinanceurs
      */
-    public function setProjet(Projets $projet = null)
+    public function setProjet(Projets $projet = null): static
     {
         $this->projet = $projet;
 
@@ -60,10 +58,8 @@ class ProjetsHasFinanceurs
     /**
      * Set financeur
      *
-     *
-     * @return ProjetsHasFinanceurs
      */
-    public function setFinanceur(Financeurs $financeur = null)
+    public function setFinanceur(Financeurs $financeur = null): static
     {
         $this->financeur = $financeur;
 

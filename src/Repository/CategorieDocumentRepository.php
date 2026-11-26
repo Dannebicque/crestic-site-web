@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\CategorieDocument;
@@ -25,18 +27,18 @@ class CategorieDocumentRepository extends ServiceEntityRepository
         return $this->findBy([], ['libelle' => 'ASC']);
     }
 
-    public function save(CategorieDocument $entity, bool $flush = false): void
+    public function save(CategorieDocument $categorieDocument, bool $flush = false): void
     {
-        $this->getEntityManager()->persist($entity);
+        $this->getEntityManager()->persist($categorieDocument);
 
         if ($flush) {
             $this->getEntityManager()->flush();
         }
     }
 
-    public function remove(CategorieDocument $entity, bool $flush = false): void
+    public function remove(CategorieDocument $categorieDocument, bool $flush = false): void
     {
-        $this->getEntityManager()->remove($entity);
+        $this->getEntityManager()->remove($categorieDocument);
 
         if ($flush) {
             $this->getEntityManager()->flush();

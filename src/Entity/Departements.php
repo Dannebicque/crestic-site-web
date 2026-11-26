@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\DepartementsRepository;
@@ -13,36 +15,35 @@ use Stringable;
  */
 #[ORM\Entity(repositoryClass: DepartementsRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table]
 class Departements implements Stringable
 {
 
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
 
-    #[ORM\Column(name: 'nom', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'nom', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $nom = null;
 
-    #[ORM\Column(name: 'sigle', type: 'string', length: 20, nullable: true)]
+    #[ORM\Column(name: 'sigle', type: \Doctrine\DBAL\Types\Types::STRING, length: 20, nullable: true)]
     private ?string $sigle = null;
 
-    #[ORM\Column(name: 'theme', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'theme', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $theme = null;
 
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic', inversedBy: 'departements')]
     #[ORM\JoinColumn(name: 'membreCrestic_id', referencedColumnName: 'id')]
     private ?MembresCrestic $membreCrestic = null;
 
-    #[ORM\OneToMany(targetEntity: 'EquipesHasDepartements', mappedBy: 'departement')]
+    #[ORM\OneToMany(mappedBy: 'departement', targetEntity: 'EquipesHasDepartements')]
     private Collection $equipes;
 
-    #[ORM\Column(name: 'slug', type: 'string', length: 100)]
+    #[ORM\Column(name: 'slug', type: \Doctrine\DBAL\Types\Types::STRING, length: 100)]
     private ?string $slug = null;
 
-    #[ORM\OneToMany(targetEntity: 'MembresCrestic', mappedBy: 'departementMembre')]
+    #[ORM\OneToMany(mappedBy: 'departementMembre', targetEntity: 'MembresCrestic')]
     private Collection $membres;
 
     /**
@@ -63,7 +64,7 @@ class Departements implements Stringable
      *
      * @return string
      */
-    public function getNom()
+    public function getNom(): ?string
     {
         return $this->nom;
     }
@@ -72,10 +73,8 @@ class Departements implements Stringable
      * Set nom
      *
      * @param string $nom
-     *
-     * @return Departements
      */
-    public function setNom($nom)
+    public function setNom(?string $nom): static
     {
         $this->nom = $nom;
 
@@ -84,10 +83,8 @@ class Departements implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -96,10 +93,8 @@ class Departements implements Stringable
      * Set id
      *
      * @param $id
-     *
-     * @return Departements
      */
-    public function setId($id)
+    public function setId(int $id): static
     {
         $this->id = $id;
 
@@ -111,7 +106,7 @@ class Departements implements Stringable
      *
      * @return string
      */
-    public function getTheme()
+    public function getTheme(): ?string
     {
         return $this->theme;
     }
@@ -120,10 +115,8 @@ class Departements implements Stringable
      * Set theme
      *
      * @param string $theme
-     *
-     * @return Departements
      */
-    public function setTheme($theme)
+    public function setTheme(?string $theme): static
     {
         $this->theme = $theme;
 
@@ -144,10 +137,8 @@ class Departements implements Stringable
      * Set membreCrestic
      *
      * @param MembresCrestic|null $membreCrestic
-     *
-     * @return Departements
      */
-    public function setMembreCrestic(MembresCrestic $membreCrestic = null)
+    public function setMembreCrestic(MembresCrestic $membreCrestic = null): static
     {
         $this->membreCrestic = $membreCrestic;
 
@@ -157,12 +148,10 @@ class Departements implements Stringable
     /**
      * Add equipe
      *
-     *
-     * @return Departements
      */
-    public function addEquipe(EquipesHasDepartements $equipe)
+    public function addEquipe(EquipesHasDepartements $equipesHasDepartements): static
     {
-        $this->equipes[] = $equipe;
+        $this->equipes[] = $equipesHasDepartements;
 
         return $this;
     }
@@ -170,17 +159,15 @@ class Departements implements Stringable
     /**
      * Remove equipe
      */
-    public function removeEquipe(EquipesHasDepartements $equipe)
+    public function removeEquipe(EquipesHasDepartements $equipesHasDepartements): void
     {
-        $this->equipes->removeElement($equipe);
+        $this->equipes->removeElement($equipesHasDepartements);
     }
 
     /**
      * Get equipes
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getEquipes()
+    public function getEquipes(): \Doctrine\Common\Collections\Collection
     {
         return $this->equipes;
     }
@@ -188,12 +175,10 @@ class Departements implements Stringable
     /**
      * Add membre
      *
-     *
-     * @return Departements
      */
-    public function addMembre(MembresCrestic $membre)
+    public function addMembre(MembresCrestic $membresCrestic): static
     {
-        $this->membres[] = $membre;
+        $this->membres[] = $membresCrestic;
 
         return $this;
     }
@@ -201,17 +186,15 @@ class Departements implements Stringable
     /**
      * Remove membre
      */
-    public function removeMembre(MembresCrestic $membre)
+    public function removeMembre(MembresCrestic $membresCrestic): void
     {
-        $this->membres->removeElement($membre);
+        $this->membres->removeElement($membresCrestic);
     }
 
     /**
      * Get membres
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getMembres()
+    public function getMembres(): \Doctrine\Common\Collections\Collection
     {
         return $this->membres;
     }
@@ -221,7 +204,7 @@ class Departements implements Stringable
      *
      * @return string
      */
-    public function getSigle()
+    public function getSigle(): ?string
     {
         return $this->sigle;
     }
@@ -230,10 +213,8 @@ class Departements implements Stringable
      * Set sigle
      *
      * @param string $sigle
-     *
-     * @return Departements
      */
-    public function setSigle($sigle)
+    public function setSigle(?string $sigle): static
     {
         $this->sigle = $sigle;
 
@@ -245,7 +226,7 @@ class Departements implements Stringable
      *
      * @return string
      */
-    public function getSlug()
+    public function getSlug(): ?string
     {
         return $this->slug;
     }
@@ -254,10 +235,8 @@ class Departements implements Stringable
      * Set slug
      *
      * @param string $slug
-     *
-     * @return Departements
      */
-    public function setSlug($slug)
+    public function setSlug(?string $slug): static
     {
         $this->slug = $slug;
 

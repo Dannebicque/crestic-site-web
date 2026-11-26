@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 namespace App\EventSubscriber;
 
 use App\Entity\Actualites;
@@ -28,9 +31,9 @@ readonly class EasyAdminSubscriber implements EventSubscriberInterface
         ];
     }
 
-    public function setSlug(BeforeEntityPersistedEvent $event): void
+    public function setSlug(BeforeEntityPersistedEvent $beforeEntityPersistedEvent): void
     {
-        $entity = $event->getEntityInstance();
+        $entity = $beforeEntityPersistedEvent->getEntityInstance();
 
         if (!($entity instanceof MembresCrestic) &&
             !($entity instanceof Actualites) && !($entity instanceof Projets)) {
@@ -50,17 +53,17 @@ readonly class EasyAdminSubscriber implements EventSubscriberInterface
         }
     }
 
-    public function setUpdateEquipeForMembre(AfterEntityUpdatedEvent $event): void
+    public function setUpdateEquipeForMembre(AfterEntityUpdatedEvent $afterEntityUpdatedEvent): void
     {
-        $entity = $event->getEntityInstance();
+        $entity = $afterEntityUpdatedEvent->getEntityInstance();
 
         if (!($entity instanceof MembresCrestic)) {
             return;
         }
 
-        if ($entity->getAncienMembresCrestic() === true) {
-            foreach ($entity->getEquipesHasMembres() as $eqme) {
-                $this->entityManager->remove($eqme);
+        if ($entity->getAncienMembresCrestic()) {
+            foreach ($entity->getEquipesHasMembres() as $equipesHasMembre) {
+                $this->entityManager->remove($equipesHasMembre);
             }
 
             $this->entityManager->flush();

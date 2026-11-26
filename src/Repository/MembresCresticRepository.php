@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\MembresCrestic;
@@ -83,7 +85,7 @@ class MembresCresticRepository extends ServiceEntityRepository
             ->where('m.nom LIKE :lettre')
             ->orWhere('m.nom LIKE :lettre2')
             ->andWhere('m.ancienMembresCrestic = true')
-            ->setParameters(['lettre'=> $lettre.'%', 'lettre2' => strtolower((string) $lettre).'%'])
+            ->setParameters(['lettre'=> $lettre.'%', 'lettre2' => strtolower($lettre).'%'])
             ->orderBy('m.nom', 'ASC')
             ->getQuery()
             ->getResult()
@@ -129,7 +131,7 @@ class MembresCresticRepository extends ServiceEntityRepository
      *
      * @return array Les membres Crestic correspondant aux critères spécifiés.
      */
-    public function findAllMembresCrestic($array_options = null): array
+    public function findAllMembresCrestic(?array $array_options = null): array
     {
         return $this->findAllMembresCresticBuilder($array_options)
             ->getQuery()
@@ -339,32 +341,32 @@ class MembresCresticRepository extends ServiceEntityRepository
      */
     public function findMembreCresticBuilder(array $data): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('a','a.id');
-        $qb->orderBy('a.nom', 'ASC');
-        $qb->where('a.ancienMembresCrestic = 0');
+        $queryBuilder = $this->createQueryBuilder('a','a.id');
+        $queryBuilder->orderBy('a.nom', 'ASC');
+        $queryBuilder->where('a.ancienMembresCrestic = 0');
 
         $nom = array_key_exists('nom', $data) ? $data['nom'] : '';
         if ($nom != '')
         {
-            $qb->andWhere('a.nom LIKE :nom');
-            $qb->setParameter('nom',"%".$nom."%");
+            $queryBuilder->andWhere('a.nom LIKE :nom');
+            $queryBuilder->setParameter('nom',"%".$nom."%");
         }
 
         $prenom = array_key_exists('prenom', $data) ? $data['prenom'] : '';
         if ($prenom != '')
         {
-            $qb->andWhere('a.prenom LIKE :prenom');
-            $qb->setParameter('prenom',"%".$prenom."%");
+            $queryBuilder->andWhere('a.prenom LIKE :prenom');
+            $queryBuilder->setParameter('prenom',"%".$prenom."%");
         }
 
         $keywords = array_key_exists('keywords', $data) ? $data['keywords'] : '';
         if ($keywords != '')
         {
-            $qb->andWhere('a.url LIKE :keywords OR a.cv LIKE :keywords OR a.themes LIKE :keywords OR a.pointsForts LIKE :keywords OR a.responsabilitesScientifiques LIKE :keywords OR a.responsabilitesAdministratives LIKE :keywords OR a.valorisation LIKE :keywords  OR a.enseignements LIKE :keywords OR a.responsabiliteFonction LIKE :keywords');
-            $qb->setParameter('keywords',"%".$keywords."%");
+            $queryBuilder->andWhere('a.url LIKE :keywords OR a.cv LIKE :keywords OR a.themes LIKE :keywords OR a.pointsForts LIKE :keywords OR a.responsabilitesScientifiques LIKE :keywords OR a.responsabilitesAdministratives LIKE :keywords OR a.valorisation LIKE :keywords  OR a.enseignements LIKE :keywords OR a.responsabiliteFonction LIKE :keywords');
+            $queryBuilder->setParameter('keywords',"%".$keywords."%");
         }
 
-        return $this->extracted($data, $qb);
+        return $this->extracted($data, $queryBuilder);
     }
 
     /**
@@ -391,11 +393,11 @@ class MembresCresticRepository extends ServiceEntityRepository
      */
     public function findMembreAncienBuilder(array $data): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('a','a.id');
-        $qb->orderBy('a.nom', 'ASC');
-        $qb->where('a.ancienMembresCrestic = 1');
+        $queryBuilder = $this->createQueryBuilder('a','a.id');
+        $queryBuilder->orderBy('a.nom', 'ASC');
+        $queryBuilder->where('a.ancienMembresCrestic = 1');
 
-        return $this->extracted($data, $qb);
+        return $this->extracted($data, $queryBuilder);
     }
 
     /**
@@ -417,36 +419,36 @@ class MembresCresticRepository extends ServiceEntityRepository
      * Retourne un QueryBuilder pour rechercher des membres en fonction des données fournies.
      *
      * @param array $data Les données de recherche.
-     * @param QueryBuilder $qb Le QueryBuilder initial.
+     * @param QueryBuilder $queryBuilder Le QueryBuilder initial.
      *
      * @return QueryBuilder Le QueryBuilder modifié en fonction des données de recherche.
      */
-    public function extracted(array $data, QueryBuilder $qb): QueryBuilder
+    public function extracted(array $data, QueryBuilder $queryBuilder): QueryBuilder
     {
         $nom = $data['nom'];
         if ($nom != '') {
-            $qb->andWhere('a.nom LIKE :nom');
-            $qb->setParameter('nom', "%" . $nom . "%");
+            $queryBuilder->andWhere('a.nom LIKE :nom');
+            $queryBuilder->setParameter('nom', "%" . $nom . "%");
         }
 
         $prenom = $data['prenom'];
         if ($prenom != '') {
-            $qb->andWhere('a.prenom LIKE :prenom');
-            $qb->setParameter('prenom', "%" . $prenom . "%");
+            $queryBuilder->andWhere('a.prenom LIKE :prenom');
+            $queryBuilder->setParameter('prenom', "%" . $prenom . "%");
         }
 
         $keywords = $data['keywords'];
         if ($keywords != '') {
-            $qb->andWhere('a.url LIKE :keywords OR a.cv LIKE :keywords OR a.themes LIKE :keywords OR a.pointsForts LIKE :keywords OR a.responsabilitesScientifiques LIKE :keywords OR a.responsabilitesAdministratives LIKE :keywords OR a.valorisation LIKE :keywords  OR a.enseignements LIKE :keywords OR a.responsabiliteFonction LIKE :keywords');
-            $qb->setParameter('keywords', "%" . $keywords . "%");
+            $queryBuilder->andWhere('a.url LIKE :keywords OR a.cv LIKE :keywords OR a.themes LIKE :keywords OR a.pointsForts LIKE :keywords OR a.responsabilitesScientifiques LIKE :keywords OR a.responsabilitesAdministratives LIKE :keywords OR a.valorisation LIKE :keywords  OR a.enseignements LIKE :keywords OR a.responsabiliteFonction LIKE :keywords');
+            $queryBuilder->setParameter('keywords', "%" . $keywords . "%");
         }
 
-        return $qb;
+        return $queryBuilder;
     }
 
-    public function findMembreAncien ($data)
-    {
-        return $this->findMembreAncienBuilder($data)->getQuery()->getResult();
-    }
+//    public function findMembreAncien ($data)
+//    {
+//        return $this->findMembreAncienBuilder($data)->getQuery()->getResult();
+//    }
 
 }

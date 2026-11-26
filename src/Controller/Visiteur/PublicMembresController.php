@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Visiteur;
 
 use App\Entity\Data;
@@ -14,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class PublicMembresController extends AbstractController
 {
-    public function __construct(private readonly ManagerRegistry $managerRegistry)
+    public function __construct(private readonly ManagerRegistry $managerRegistry, private readonly \App\Repository\MembresCresticRepository $membresCresticRepository)
     {
     }
 
@@ -76,11 +78,10 @@ class PublicMembresController extends AbstractController
      */
     #[Route(path: '/ajax/membre/biblio', name: 'ajax_membre_biblio', options: ['expose' => true])]
     public function getBiblioAuteur(
-        MembresCresticRepository $membresCresticRepository,
         Request $request
     ) {
         $tab = [];
-        $membresCrestic = $membresCresticRepository->find($request->request->get('membreCrestic'));
+        $membresCrestic = $this->membresCresticRepository->find($request->request->get('membreCrestic'));
         if ($membresCrestic !== null) {
             $tab['idHal'] = $membresCrestic->getIdhal();
             $tab['nom'] = $membresCrestic->getNom();

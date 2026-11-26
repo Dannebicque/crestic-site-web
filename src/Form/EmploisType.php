@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -16,12 +18,12 @@ class EmploisType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('titre', TextType::class, ['label' => 'Titre de l\'offre'])
+        $builder->add('titre', TextType::class, ['label' => "Titre de l'offre"])
             ->add('resume', TextType::class, ['label' => 'Résumé de l\'offre'])
             ->add('description', TextareaType::class,
-                ['label' => 'Description de l\'offre', 'attr' => ['class' => 'tinyMCE']])
+                ['label' => "Description de l'offre", 'attr' => ['class' => 'tinyMCE']])
             ->add('debut', DateType::class, ['label' => 'Début souhaité'])
             ->add('duree', TextType::class, ['label' => 'Durée du contrat'])
             ->add('pdfFile', FileType::class, ['label' => 'Fichier PDF', 'required' => false])
@@ -32,7 +34,7 @@ class EmploisType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => \App\Entity\Emplois::class]);
     }

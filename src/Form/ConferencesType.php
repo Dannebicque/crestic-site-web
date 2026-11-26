@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use Genemu\Bundle\FormBundle\Form\JQuery\Type\DateType;
@@ -15,7 +17,7 @@ class ConferencesType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('nomConference', TextType::class, ['label'              => 'nomConference', 'translation_domain' => 'messages', 'required'           => true])
             ->add('sigleConference', TextType::class, ['label'              => 'sigleConference', 'translation_domain' => 'messages', 'required'           => true])
@@ -25,7 +27,7 @@ class ConferencesType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => 'App\Entity\Conferences']);
     }

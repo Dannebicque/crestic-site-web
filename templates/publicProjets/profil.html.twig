@@ -2,169 +2,168 @@
 
 {% block title %}{{ 'visiteur.projet.title'|trans }} | {{ projet.titre }}{% endblock %}
 
+
+
+
 {% block content %}
-    <div class="container">
-        <p class="lead text-center fadeInLeft-animated mb40">
-            {{ 'visiteur.projet.title'|trans }}
-            <b>
-                {{ projet.titre }}
-            </b>
-        </p>
-        {{ include('includes/inc.slider.html.twig', {image: projet.image, titre:projet.titre, sliders: sliders,
-            type:'projets'}) }}
-
-        <!-- Begin Content 1 -->
-        <div class="row mt40">
-
-            <!-- Begin Tabs -->
-            <div class="col-sm-6">
-                <div class="heading mt15-xs">
-                    <h4>
-                        {{ 'visiteur.projet.description'|trans }}
-                    </h4>
-                </div>
-                {{ projet.description|raw }}
-            </div>
-
-            <!-- Quick Info -->
-            <div class="col-sm-6">
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="heading text-center mt30-xs">
-                            <h4>
-                                {{ 'visiteur.projet.informations'|trans }}
-                            </h4>
-                        </div>
-
-                        <dl class="dl-horizontal">
-                            <dt>
-                                {{ 'visiteur.projet.porteur'|trans }}
-                            </dt>
-                            <dd>
-                                {% if projet.porteurprojet != '' %}
-                                    {{ projet.porteurprojet }}
-                                {% else %}
-                                    -
-                                {% endif %}
-                            </dd>
-                            <dt>
-                                {{ 'visiteur.projet.contact'|trans }}
-                            </dt>
-                            <dd>
-                                {% if projet.responsable != null %}
-                                    <a href="{{ path('public_membres_profil', {slug: projet.responsable.slug}) }}"
-                                       title="Profil de {{ projet.responsable.display }}"
-                                       target="_blank">{{ projet.responsable.display }}</a>
-                                {% else %}
-                                    -
-                                {% endif %}
-                            </dd>
-                            <dt>
-                                {{ 'visiteur.projet.periode'|trans }}
-                            </dt>
-                            <dd>
-                                {{ projet.dateDebut|date('Y') }} - {{ projet.dateFin|date('Y') }}
-                            </dd>
-                            <dt>
-                                {{ 'visiteur.projet.identification'|trans }}
-                            </dt>
-                            <dd>
-                                {{ projet.identification }}
-                            </dd>
-                            {# <dt> #}
-                            {# {{ 'visiteur.projet.contact'|trans }} #}
-                            {# </dt> #}
-                            {# <dd> #}
-                            {# {% if projet.responsable != null %} #}
-                            {# <a href="mailto:{{ projet.responsable.email }}" #}
-                            {# target="_blank">{{ projet.responsable #}
-                            {# .email }}</a> #}
-                            {# {% endif %} #}
-                            {# </dd> #}
-                            <dt>
-                                {{ 'visiteur.projet.url'|trans }}
-                            </dt>
-                            <dd>
-                                <a href="{{ projet.url }}" target="_blank">{{ projet.url }}
-                                </a>
-                            </dd>
-                        </dl>
-                    </div>
-                    <div class="col-sm-12">
-                        <div class="heading text-center mt30-xs">
-                            <h4>
-                                {{ 'visiteur.projet.financeurs'|trans }}
-                            </h4>
-                        </div>
-                        <div class="row">
-                            {{ include('includes/inc.financeurs.html.twig') }}
-                        </div>
-                    </div>
-                </div>
+    <div class="container" style="margin-top: 30px;">
+        <!-- 1. Header Card -->
+        <div class="project-header-card">
+            <div class="project-header-content">
+                <div class="project-category">{{ 'visiteur.projet.title'|trans }}</div>
+                <h1 class="project-title-name">{{ projet.titre }}</h1>
             </div>
         </div>
 
-        <br/>
+        <!-- 2. Slider / Images -->
+        <div class="slider-section">
+            {{ include('includes/inc.slider.html.twig', {
+                image: projet.image, 
+                titre: projet.titre, 
+                sliders: sliders,
+                type: 'projets'
+            }) }}
+        </div>
 
-        <div class="row mt30">
-            <div class="col-sm-12">
-                <div class="heading mt15-xs">
-                    <h4>
-                        {{ 'visiteur.projet.membresprojet'|trans }}
-                    </h4>
+        <!-- 3. Two Column Grid Layout -->
+        <div class="project-grid-layout">
+            
+            <!-- Left Side: Main content -->
+            <div class="project-main-col">
+                <!-- Project Description -->
+                <div class="project-card">
+                    <h3 class="card-title">
+                        <span class="fa fa-align-left"></span> {{ 'visiteur.projet.description'|trans }}
+                    </h3>
+                    <div class="description-content">
+                        {{ projet.description|raw }}
+                    </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-sm-12" id="divMembresMosaique">
+                <!-- Members Section -->
+                <div class="project-card">
+                    <h3 class="card-title">
+                        <span class="fa fa-users"></span> {{ 'visiteur.projet.membresprojet'|trans }}
+                    </h3>
+                    <div class="members-grid">
                         {% for membre in membres %}
-                            <div id="membreCresticMosaique" class="row col-sm-3 text-center" style="margin-bottom:15px">
-                                <div class="row text-center">
-                                    <div class="membreCresticMosaiqueImage col-sm-12">
-                                        {% if membre.membreCrestic.image == 'noimage.png' or
-                                            membre.membreCrestic.image == '' or
-                                            membre.membreCrestic.image == null %}
-                                            <div class="avatar">
-                                                <p>{{ membre.membreCrestic.initiales }}</p>
-                                            </div>
-                                        {% else %}
-                                            <img src="{{ asset('uploads/membresCrestic/'~membre.membreCrestic.image) }}" style="width:auto;height:100px">
-                                        {% endif %}
-                                    </div>
-                                    <div class="membreCresticMosaiqueMosaiqueStatus col-sm-12">{{ membre
-                                        .membreCrestic.statutLong|trans }}
-                                    </div>
-                                    <div class="membreCresticMosaiqueMosaiqueNom col-sm-12">
-                                        <a href="{{ path('public_membres_profil', {slug: membre.membreCrestic.slug}) }}"
-                                           title="{{ 'visiteur.MembresCrestic.voirprofil'|trans }} {{ membre.membreCrestic.display }}"
-                                           target="_blank">{{ membre.membreCrestic.display }}</a>
-                                    </div>
-                                    <div class="col-sm-12">
-                                        <a class="membreCresticMosaiqueMosaiqueMail"
-                                           href="mailto:{{ membre.membreCrestic.email }}"
-                                           target="_blank">
-                                            <span class="ion-android-mail team-ico mr5 ml5"></span>
-                                        </a>
-                                    </div>
+                            <div class="member-card">
+                                <div class="member-avatar-container">
+                                    {% if membre.membreCrestic.image == 'noimage.png' or
+                                        membre.membreCrestic.image == '' or
+                                        membre.membreCrestic.image == null %}
+                                        <div class="member-avatar-initials">
+                                            {{ membre.membreCrestic.initiales }}
+                                        </div>
+                                    {% else %}
+                                        <img src="{{ asset('uploads/membresCrestic/'~membre.membreCrestic.image) }}" 
+                                             class="member-avatar"
+                                             alt="Avatar de {{ membre.membreCrestic.display }}">
+                                    {% endif %}
+                                </div>
+                                <h4 class="member-name">
+                                    <a href="{{ path('public_membres_profil', {slug: membre.membreCrestic.slug}) }}"
+                                       title="{{ 'visiteur.MembresCrestic.voirprofil'|trans }} {{ membre.membreCrestic.display }}">
+                                        {{ membre.membreCrestic.display }}
+                                    </a>
+                                </h4>
+                                <div class="member-status">
+                                    {{ membre.membreCrestic.statutLong|trans }}
+                                </div>
+                                <div class="member-actions">
+                                    <a class="member-action-btn" href="mailto:{{ membre.membreCrestic.email }}" title="Contacter par email">
+                                        <span class="fa fa-envelope-o"></span>
+                                    </a>
                                 </div>
                             </div>
                         {% endfor %}
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="row mt30">
-            <!-- Help -->
-            <div class="col-sm-12">
-                <div class="heading mt15-xs">
-                    <h4>
-                        {{ 'visiteur.projet.partenaires'|trans }}
-                    </h4>
-                </div>
-                <div class="row">
-                    {{ include('includes/inc.partenaires.html.twig') }}
+                <!-- Partners Section -->
+                <div class="project-card">
+                    <h3 class="card-title">
+                        <span class="fa fa-handshake-o"></span> {{ 'visiteur.projet.partenaires'|trans }}
+                    </h3>
+                    <div class="row" style="padding: 10px 20px;">
+                        {{ include('includes/inc.partenaires.html.twig') }}
+                    </div>
                 </div>
             </div>
+
+            <!-- Right Side: Sidebar Info -->
+            <div class="project-sidebar-col">
+                <!-- Quick Info Card -->
+                <div class="project-card">
+                    <h3 class="card-title">
+                        <span class="fa fa-info-circle"></span> {{ 'visiteur.projet.informations'|trans }}
+                    </h3>
+                    <ul class="info-list">
+                        <li class="info-item">
+                            <span class="info-label">{{ 'visiteur.projet.porteur'|trans }}</span>
+                            <span class="info-value">
+                                {% if projet.porteurprojet != '' and projet.porteurprojet != null %}
+                                    {{ projet.porteurprojet }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </span>
+                        </li>
+
+                        <li class="info-item">
+                            <span class="info-label">{{ 'visiteur.projet.contact'|trans }}</span>
+                            <span class="info-value">
+                                {% if projet.responsable != null %}
+                                    <a href="{{ path('public_membres_profil', {slug: projet.responsable.slug}) }}"
+                                       title="Profil de {{ projet.responsable.display }}">
+                                        <span class="fa fa-user"></span> {{ projet.responsable.display }}
+                                    </a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </span>
+                        </li>
+
+                        <li class="info-item">
+                            <span class="info-label">{{ 'visiteur.projet.periode'|trans }}</span>
+                            <span class="info-value">
+                                <span class="fa fa-calendar"></span> {{ projet.dateDebut|date('Y') }} - {{ projet.dateFin|date('Y') }}
+                            </span>
+                        </li>
+
+                        {% if projet.identification != '' and projet.identification != null %}
+                            <li class="info-item">
+                                <span class="info-label">{{ 'visiteur.projet.identification'|trans }}</span>
+                                <span class="info-value">
+                                    <span class="fa fa-tag"></span> {{ projet.identification }}
+                                </span>
+                            </li>
+                        {% endif %}
+
+                        {% if projet.url != '' and projet.url != null %}
+                            <li class="info-item">
+                                <span class="info-label">{{ 'visiteur.projet.url'|trans }}</span>
+                                <span class="info-value">
+                                    <a href="{{ projet.url }}" target="_blank">
+                                        <span class="fa fa-external-link"></span> {{ 'visiteur.projet.url'|trans }}
+                                    </a>
+                                </span>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Funders Section -->
+                <div class="project-card">
+                    <h3 class="card-title">
+                        <span class="fa fa-money"></span> {{ 'visiteur.projet.financeurs'|trans }}
+                    </h3>
+                    <div class="row" style="padding: 10px 20px;">
+                        {{ include('includes/inc.financeurs.html.twig') }}
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 {% endblock %}

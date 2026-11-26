@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\ProjetsHasPartenairesRepository;
@@ -10,10 +12,10 @@ use Stringable;
  * ProjetsHasPartenaires
  */
 #[ORM\Entity(repositoryClass: ProjetsHasPartenairesRepository::class)]
-#[ORM\Table]
 class ProjetsHasPartenaires implements Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    public $financeur;
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
@@ -32,10 +34,8 @@ class ProjetsHasPartenaires implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -43,10 +43,8 @@ class ProjetsHasPartenaires implements Stringable
     /**
      * Set projet
      *
-     *
-     * @return ProjetsHasPartenaires
      */
-    public function setProjet(Projets $projet = null)
+    public function setProjet(Projets $projet = null): static
     {
         $this->projet = $projet;
 
@@ -66,10 +64,8 @@ class ProjetsHasPartenaires implements Stringable
     /**
      * Set partenaire
      *
-     *
-     * @return ProjetsHasPartenaires
      */
-    public function setPartenaire(Partenaires $partenaire = null)
+    public function setPartenaire(Partenaires $partenaire = null): static
     {
         $this->partenaire = $partenaire;
 
@@ -100,10 +96,8 @@ class ProjetsHasPartenaires implements Stringable
      * Set financeur
      *
      * @param boolean $financeur
-     *
-     * @return ProjetsHasPartenaires
      */
-    public function setFinanceur($financeur)
+    public function setFinanceur($financeur): static
     {
         $this->financeur = $financeur;
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\CmsRepository;
@@ -11,24 +13,23 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity(repositoryClass: CmsRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table]
 class Cms implements \Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    #[ORM\Column(name: 'titre', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'titre', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?String $titre = null;
 
-    #[ORM\Column(name: 'texte', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'texte', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $texte = null;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $created;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $updated;
 
     #[ORM\Column(length: 250, unique: true)]
@@ -42,10 +43,10 @@ class Cms implements \Stringable
 
     public function __toString(): string
     {
-        return $this->getTitre();
+        return (string) $this->getTitre();
     }
 
-    public function getTitre()
+    public function getTitre(): ?string
     {
         return $this->titre;
     }
@@ -54,10 +55,8 @@ class Cms implements \Stringable
      * Set titre
      *
      * @param string $titre
-     *
-     * @return Cms
      */
-    public function setTitre($titre)
+    public function setTitre(?string $titre): static
     {
         $this->titre = $titre;
 
@@ -66,10 +65,8 @@ class Cms implements \Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -78,10 +75,8 @@ class Cms implements \Stringable
      * Set id
      *
      * @param $id
-     *
-     * @return Cms
      */
-    public function setId($id)
+    public function setId(int $id): static
     {
         $this->id = $id;
 
@@ -93,7 +88,7 @@ class Cms implements \Stringable
      *
      * @return string
      */
-    public function getTexte()
+    public function getTexte(): ?string
     {
         return $this->texte;
     }
@@ -102,10 +97,8 @@ class Cms implements \Stringable
      * Set texte
      *
      * @param string $texte
-     *
-     * @return Cms
      */
-    public function setTexte($texte)
+    public function setTexte(?string $texte): static
     {
         $this->texte = $texte;
 
@@ -117,7 +110,7 @@ class Cms implements \Stringable
      *
      * @return \DateTime
      */
-    public function getCreated()
+    public function getCreated(): ?\DateTime
     {
         return $this->created;
     }
@@ -126,10 +119,8 @@ class Cms implements \Stringable
      * Set created
      *
      * @param \DateTime $created
-     *
-     * @return Cms
      */
-    public function setCreated($created)
+    public function setCreated(?\DateTime $created): static
     {
         $this->created = $created;
 
@@ -141,7 +132,7 @@ class Cms implements \Stringable
      *
      * @return \DateTime
      */
-    public function getUpdated()
+    public function getUpdated(): ?\DateTime
     {
         return $this->updated;
     }
@@ -150,10 +141,8 @@ class Cms implements \Stringable
      * Set updated
      *
      * @param \DateTime $updated
-     *
-     * @return Cms
      */
-    public function setUpdated($updated)
+    public function setUpdated(?\DateTime $updated): static
     {
         $this->updated = $updated;
 
@@ -165,7 +154,7 @@ class Cms implements \Stringable
      *
      * @return string
      */
-    public function getSlug()
+    public function getSlug(): ?string
     {
         return $this->slug;
     }
@@ -174,10 +163,8 @@ class Cms implements \Stringable
      * Set slug
      *
      * @param string $slug
-     *
-     * @return Cms
      */
-    public function setSlug($slug)
+    public function setSlug(?string $slug): static
     {
         $this->slug = $slug;
 

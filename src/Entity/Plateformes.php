@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\PlateformesRepository;
@@ -12,55 +14,42 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Vich\UploaderBundle\Mapping\Annotation as Vich;
 use Doctrine\Common\Collections\ArrayCollection;
 
-/**
- * Plateformes
- *
- * @Vich\Uploadable
- */
 #[ORM\Entity(repositoryClass: PlateformesRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table]
 class Plateformes implements Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    #[ORM\Column(name: 'nom', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'nom', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $nom = null;
 
-    #[ORM\Column(name: 'description', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'description', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $description = null;
 
-    #[ORM\Column(name: 'localisation', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'localisation', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $localisation = null;
 
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic', inversedBy: 'plateformes')]
     #[ORM\JoinColumn(name: 'responsable_id', referencedColumnName: 'id')]
     #[ORM\OrderBy(['nom' => 'ASC'])]
-    private ?MembresCrestic $responsable = null;
+    private ?MembresCrestic $membresCrestic = null;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $created = null;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $updated = null;
 
     #[ORM\Column(length: 128, unique: true)]
     private ?string $slug = null;
 
-    #[ORM\Column(name: 'image', type: 'string', length: 255)]
+    #[ORM\Column(name: 'image', type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
     private string $image = 'noimage.png';
 
-    /**
-     * NOTE: This is not a mapped field of entity metadata, just a simple property.
-     *
-     * @Vich\UploadableField(mapping="plateformes_images", fileNameProperty="image")
-     */
-    private ?File $imageFile = null;
-
-    #[ORM\Column(name: 'url', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'url', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private string $url = '';
 
     #[ORM\OneToMany(mappedBy: 'plateforme', targetEntity: 'ProjetsHasPlateformes', cascade: ['persist'])]
@@ -89,7 +78,7 @@ class Plateformes implements Stringable
      *
      * @return string
      */
-    public function getNom()
+    public function getNom(): ?string
     {
         return $this->nom;
     }
@@ -98,10 +87,8 @@ class Plateformes implements Stringable
      * Set nom
      *
      * @param string $nom
-     *
-     * @return Plateformes
      */
-    public function setNom($nom)
+    public function setNom(?string $nom): static
     {
         $this->nom = $nom;
 
@@ -110,10 +97,8 @@ class Plateformes implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -122,10 +107,8 @@ class Plateformes implements Stringable
      * Set id
      *
      * @param $id
-     *
-     * @return Plateformes
      */
-    public function setId($id)
+    public function setId(int $id): static
     {
         $this->id = $id;
 
@@ -137,7 +120,7 @@ class Plateformes implements Stringable
      *
      * @return string
      */
-    public function getLocalisation()
+    public function getLocalisation(): ?string
     {
         return $this->localisation;
     }
@@ -146,10 +129,8 @@ class Plateformes implements Stringable
      * Set localisation
      *
      * @param string $localisation
-     *
-     * @return Plateformes
      */
-    public function setLocalisation($localisation)
+    public function setLocalisation(?string $localisation): static
     {
         $this->localisation = $localisation;
 
@@ -163,18 +144,16 @@ class Plateformes implements Stringable
      */
     public function getResponsable()
     {
-        return $this->responsable;
+        return $this->membresCrestic;
     }
 
     /**
      * Set responsable
      *
-     *
-     * @return Plateformes
      */
-    public function setResponsable(MembresCrestic $responsable = null)
+    public function setResponsable(MembresCrestic $membresCrestic = null): static
     {
-        $this->responsable = $responsable;
+        $this->membresCrestic = $membresCrestic;
 
         return $this;
     }
@@ -184,7 +163,7 @@ class Plateformes implements Stringable
      *
      * @return \DateTime
      */
-    public function getCreated()
+    public function getCreated(): ?\DateTime
     {
         return $this->created;
     }
@@ -193,10 +172,8 @@ class Plateformes implements Stringable
      * Set created
      *
      * @param \DateTime $created
-     *
-     * @return Plateformes
      */
-    public function setCreated($created)
+    public function setCreated(?\DateTime $created): static
     {
         $this->created = $created;
 
@@ -208,7 +185,7 @@ class Plateformes implements Stringable
      *
      * @return \DateTime
      */
-    public function getUpdated()
+    public function getUpdated(): ?\DateTime
     {
         return $this->updated;
     }
@@ -217,10 +194,8 @@ class Plateformes implements Stringable
      * Set updated
      *
      * @param \DateTime $updated
-     *
-     * @return Plateformes
      */
-    public function setUpdated($updated)
+    public function setUpdated(?\DateTime $updated): static
     {
         $this->updated = $updated;
 
@@ -232,7 +207,7 @@ class Plateformes implements Stringable
      *
      * @return string
      */
-    public function getSlug()
+    public function getSlug(): ?string
     {
         return $this->slug;
     }
@@ -241,10 +216,8 @@ class Plateformes implements Stringable
      * Set slug
      *
      * @param string $slug
-     *
-     * @return Plateformes
      */
-    public function setSlug($slug)
+    public function setSlug(?string $slug): static
     {
         $this->slug = $slug;
 
@@ -256,7 +229,7 @@ class Plateformes implements Stringable
      *
      * @return string
      */
-    public function getDescription()
+    public function getDescription(): ?string
     {
         return $this->description;
     }
@@ -265,10 +238,8 @@ class Plateformes implements Stringable
      * Set description
      *
      * @param string $description
-     *
-     * @return Plateformes
      */
-    public function setDescription($description)
+    public function setDescription(?string $description): static
     {
         $this->description = $description;
 
@@ -277,10 +248,8 @@ class Plateformes implements Stringable
 
     /**
      * Get image
-     *
-     * @return string
      */
-    public function getImage()
+    public function getImage(): string
     {
         return $this->image;
     }
@@ -288,51 +257,20 @@ class Plateformes implements Stringable
     /**
      * Set image
      *
-     * @param string $image
      *
-     * @return Plateformes
      */
-    public function setImage($image)
+    public function setImage(string $image): static
     {
         $this->image = $image;
 
         return $this;
     }
 
-    /**
-     * @return File
-     */
-    public function getImageFile()
-    {
-        return $this->imageFile;
-    }
-
-    /**
-     * If manually uploading a file (i.e. not using Symfony Form) ensure an instance
-     * of 'UploadedFile' is injected into this setter to trigger the  update. If this
-     * bundle's configuration parameter 'inject_on_load' is set to 'true' this setter
-     * must be able to accept an instance of 'File' as the bundle will inject one here
-     * during Doctrine hydration.
-     *
-     * @param File|\Symfony\Component\HttpFoundation\File\UploadedFile $image
-     */
-    public function setImageFile(File|UploadedFile $image = null)
-    {
-        $this->imageFile = $image;
-
-        if ($image) {
-            // It is required that at least one field changes if you are using doctrine
-            // otherwise the event listeners won't be called and the file is lost
-            $this->setUpdated(new DateTime('now'));
-        }
-    }
 
     /**
      * Get url
-     *
-     * @return string
      */
-    public function getUrl()
+    public function getUrl(): string
     {
         return $this->url;
     }
@@ -340,11 +278,9 @@ class Plateformes implements Stringable
     /**
      * Set url
      *
-     * @param string $url
      *
-     * @return Plateformes
      */
-    public function setUrl($url)
+    public function setUrl(string $url): static
     {
         $this->url = $url;
 
@@ -354,12 +290,10 @@ class Plateformes implements Stringable
     /**
      * Add projet
      *
-     *
-     * @return Plateformes
      */
-    public function addProjet(ProjetsHasPlateformes $projet)
+    public function addProjet(ProjetsHasPlateformes $projetsHasPlateformes): static
     {
-        $this->projets[] = $projet;
+        $this->projets[] = $projetsHasPlateformes;
 
         return $this;
     }
@@ -367,17 +301,15 @@ class Plateformes implements Stringable
     /**
      * Remove projet
      */
-    public function removeProjet(ProjetsHasPlateformes $projet)
+    public function removeProjet(ProjetsHasPlateformes $projetsHasPlateformes): void
     {
-        $this->projets->removeElement($projet);
+        $this->projets->removeElement($projetsHasPlateformes);
     }
 
     /**
      * Get projets
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getProjets()
+    public function getProjets(): \Doctrine\Common\Collections\Collection
     {
         return $this->projets;
     }
@@ -385,10 +317,8 @@ class Plateformes implements Stringable
     /**
      * Add slider
      *
-     *
-     * @return Plateformes
      */
-    public function addSlider(Slider $slider)
+    public function addSlider(Slider $slider): static
     {
         $this->sliders[] = $slider;
 
@@ -398,17 +328,15 @@ class Plateformes implements Stringable
     /**
      * Remove slider
      */
-    public function removeSlider(Slider $slider)
+    public function removeSlider(Slider $slider): void
     {
         $this->sliders->removeElement($slider);
     }
 
     /**
      * Get sliders
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getSliders()
+    public function getSliders(): \Doctrine\Common\Collections\Collection
     {
         return $this->sliders;
     }

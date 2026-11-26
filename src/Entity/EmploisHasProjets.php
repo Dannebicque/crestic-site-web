@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\EmploisHasProjetsRepository;
@@ -9,26 +11,23 @@ use Doctrine\ORM\Mapping as ORM;
  * EmploisHasProjets
  */
 #[ORM\Entity(repositoryClass: EmploisHasProjetsRepository::class)]
-#[ORM\Table]
 class EmploisHasProjets
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
     #[ORM\ManyToOne(targetEntity: 'Emplois')]
-    private ?Emplois $emploi = null;
+    private ?Emplois $emplois = null;
 
     #[ORM\ManyToOne(targetEntity: 'Projets')]
-    private ?Projets $projet = null;
+    private ?Projets $projets = null;
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -36,12 +35,10 @@ class EmploisHasProjets
     /**
      * Set emploi
      *
-     *
-     * @return EmploisHasProjets
      */
-    public function setEmploi(Emplois $emploi = null)
+    public function setEmploi(Emplois $emplois = null): static
     {
-        $this->emploi = $emploi;
+        $this->emplois = $emplois;
 
         return $this;
     }
@@ -53,18 +50,16 @@ class EmploisHasProjets
      */
     public function getEmploi()
     {
-        return $this->emploi;
+        return $this->emplois;
     }
 
     /**
      * Set projet
      *
-     *
-     * @return EmploisHasProjets
      */
-    public function setProjet(Projets $projet = null)
+    public function setProjet(Projets $projets = null): static
     {
-        $this->projet = $projet;
+        $this->projets = $projets;
 
         return $this;
     }
@@ -76,6 +71,6 @@ class EmploisHasProjets
      */
     public function getProjet()
     {
-        return $this->projet;
+        return $this->projets;
     }
 }

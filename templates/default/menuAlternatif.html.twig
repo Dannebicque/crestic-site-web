@@ -40,6 +40,12 @@
         <li>
             <a href="{{ path('public_actualites_interne') }}">{{ 'navigation.actualites.interne.title'|trans }}</a>
         </li>
+        <li>
+            <a href="{{ path('public_emploi', {type:'emploi'}) }}">{{ 'navigation.actualites.emploi.title'|trans }}</a>
+        </li>
+        <li>
+            <a href="{{ path('public_emploi', {type:'stage'}) }}">{{ 'navigation.actualites.emploi.stage.title'|trans }}</a>
+        </li>
 
         <li>
             <a href="{{ path('public_agenda') }}">{{ 'navigation.agenda.title'|trans }}</a>

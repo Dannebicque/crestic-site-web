@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Classes\Hal;
@@ -11,27 +13,23 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class StatistiquesPublicationsController extends AbstractController
 {
-    #[\Symfony\Component\Routing\Attribute\Route(path: '/administration/publications/statistiques', name: 'admin_statistiques_publications')]
-    public function index(
-        DepartementsRepository $departementsRepository,
-        EquipesRepository $equipesRepository,
-        Hal $hal): Response
+    public function __construct(private readonly \App\Repository\DepartementsRepository $departementsRepository, private readonly \App\Repository\EquipesRepository $equipesRepository, private readonly \App\Classes\Hal $hal)
     {
-        $departements = $departementsRepository->findAll();
-
+    }
+    #[\Symfony\Component\Routing\Attribute\Route(path: '/administration/publications/statistiques', name: 'admin_statistiques_publications')]
+    public function index(): Response
+    {
+        $departements = $this->departementsRepository->findAll();
         foreach ($departements as $departement) {
-            $hal->calculStatistiques($departement);
+            $this->hal->calculStatistiques($departement);
         }
-
-        $equipes = $equipesRepository->findAllEquipesActives();
-
+        $equipes = $this->equipesRepository->findAllEquipesActives();
         return $this->render('admin/statistiques_publications/index.html.twig', [
             'departements' => $departements,
             'equipes' => $equipes,
-            'statistiquesDepartement' => $hal->getStatsDepartement(),
-            'statistiquesEquipes' => $hal->getStatsEquipe(),
-            'statistiquesMembre' => $hal->getStatsMembre(),
+            'statistiquesDepartement' => $this->hal->getStatsDepartement(),
+            'statistiquesEquipes' => $this->hal->getStatsEquipe(),
+            'statistiquesMembre' => $this->hal->getStatsMembre(),
         ]);
     }
 }
-

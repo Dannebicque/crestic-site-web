@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Twig\Components;
 
 use App\Entity\MembresCrestic;
@@ -27,6 +29,7 @@ class UploadFiles
 
     #[LiveProp]
     public ?string $singleUploadFilename = null;
+
     #[LiveProp]
     public ?string $singleFileUploadError = null;
 
@@ -47,28 +50,28 @@ class UploadFiles
         }
     }
 
-    private function processFileUpload(UploadedFile $file): string
+    private function processFileUpload(UploadedFile $uploadedFile): string
     {
-        $file->move('uploads/membresCrestic', $file->getClientOriginalName());
-        $this->membreCrestic->setImage($file->getClientOriginalName());
+        $uploadedFile->move('uploads/membresCrestic', $uploadedFile->getClientOriginalName());
+        $this->membreCrestic->setImage($uploadedFile->getClientOriginalName());
 
         $this->entityManager->flush();
-        return $file->getClientOriginalName();
+        return $uploadedFile->getClientOriginalName();
     }
 
-    private function validateSingleFile(UploadedFile $singleFileUpload): void
+    private function validateSingleFile(UploadedFile $uploadedFile): void
     {
-        $errors = $this->validator->validate($singleFileUpload, [
+        $constraintViolationList = $this->validator->validate($uploadedFile, [
             new Assert\File([
                 'maxSize' => '1M',
             ]),
         ]);
 
-        if (0 === \count($errors)) {
+        if (0 === \count($constraintViolationList)) {
             return;
         }
 
-        $this->singleFileUploadError = $errors->get(0)->getMessage();
+        $this->singleFileUploadError = $constraintViolationList->get(0)->getMessage();
 
         // causes the component to re-render
         throw new UnprocessableEntityHttpException('Validation failed');

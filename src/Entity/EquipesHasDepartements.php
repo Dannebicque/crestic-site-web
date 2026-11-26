@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\EquipesHasDepartementsRepository;
@@ -7,10 +9,9 @@ use Doctrine\ORM\Mapping as ORM;
 use Stringable;
 
 #[ORM\Entity(repositoryClass: EquipesHasDepartementsRepository::class)]
-#[ORM\Table]
 class EquipesHasDepartements implements Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
@@ -18,11 +19,11 @@ class EquipesHasDepartements implements Stringable
 
     #[ORM\ManyToOne(targetEntity: 'Equipes', fetch: 'EAGER', inversedBy: 'departements')]
     #[ORM\JoinColumn(name: 'equipe_id', referencedColumnName: 'id')]
-    private ?Equipes $equipe = null;
+    private ?Equipes $equipes = null;
 
     #[ORM\ManyToOne(targetEntity: 'Departements', inversedBy: 'equipes')]
     #[ORM\JoinColumn(name: 'departement_id', referencedColumnName: 'id')]
-    private ?Departements $departement = null;
+    private ?Departements $departements = null;
 
     public function __toString(): string
     {
@@ -31,10 +32,8 @@ class EquipesHasDepartements implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -42,12 +41,10 @@ class EquipesHasDepartements implements Stringable
     /**
      * Set equipe
      *
-     *
-     * @return EquipesHasDepartements
      */
-    public function setEquipe(Equipes $equipe = null)
+    public function setEquipe(Equipes $equipes = null): static
     {
-        $this->equipe = $equipe;
+        $this->equipes = $equipes;
 
         return $this;
     }
@@ -59,18 +56,16 @@ class EquipesHasDepartements implements Stringable
      */
     public function getEquipe()
     {
-        return $this->equipe;
+        return $this->equipes;
     }
 
     /**
      * Set departement
      *
-     *
-     * @return EquipesHasDepartements
      */
-    public function setDepartement(Departements $departement = null)
+    public function setDepartement(Departements $departements = null): static
     {
-        $this->departement = $departement;
+        $this->departements = $departements;
 
         return $this;
     }
@@ -82,6 +77,6 @@ class EquipesHasDepartements implements Stringable
      */
     public function getDepartement()
     {
-        return $this->departement;
+        return $this->departements;
     }
 }

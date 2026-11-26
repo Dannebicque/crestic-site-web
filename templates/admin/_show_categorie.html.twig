@@ -9,32 +9,31 @@
     </div>
 
     <div>
-        {{ form_start(form) }}
+        {{ form_start(form, {
+            attr: {
+                'data-liste_documents-target': 'uploadForm',
+                'data-action': 'submit->liste_documents#addDocument'
+            }
+        }) }}
         {{ form_row(form) }}
         <button type="submit"
                 value="Ajouter"
                 class="btn btn-success mt-1"
-                {{ stimulus_action('liste_documents', 'addDocument', 'click') }}
         >
             Ajouter le fichier
         </button>
         {{ form_end(form) }}
     </div>
+    <div class="alert mt-2" role="status" aria-live="polite"
+            {{ stimulus_target('liste_documents', 'uploadStatus') }} hidden>
+    </div>
 
-    <div class="alert alert-danger mt-2">
+    <div class="alert alert-warning mt-2">
         <h3>Zone de danger...</h3>
-        {% if categorie.categorieParent != null %}
-        <p>Supprimer la catégorie et les documents qu'elle contient</p>
+        <p>Seules les rubriques sans document ni sous-rubrique peuvent être supprimées.</p>
         <a href="{{ path('admin_categorie_document_delete', {id:categorie.id}) }}" class="btn btn-danger"
-                {{ stimulus_action('liste_documents', 'deleteCategorie', 'click') }} >
+                {{ stimulus_action('document', 'deleteCategorie', 'click') }} >
             <i class="fas fa-trash"></i> Supprimer la catégorie
         </a>
-        {% else %}
-            <p>Supprimer la catégorie et les documents et sous-catégories qu'elle contient</p>
-            <a href="{{ path('admin_categorie_document_delete', {id:categorie.id}) }}" class="btn btn-danger"
-                    {{ stimulus_action('liste_documents', 'deleteCategorie', 'click') }} >
-                <i class="fas fa-trash"></i> Supprimer la catégorie
-            </a>
-        {% endif %}
     </div>
 </div>

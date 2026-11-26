@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\CategorieProjetRepository;
@@ -15,39 +17,30 @@ use Stringable;
 #[ORM\Table(name: 'categorie_projet')]
 class CategorieProjet implements Stringable
 {
-    /**
-     * @var int
-     */
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    /**
-     * @var string
-     */
-    #[ORM\Column(name: 'libelle', type: 'string', length: 100)]
+    #[ORM\Column(name: 'libelle', type: \Doctrine\DBAL\Types\Types::STRING, length: 100)]
     private ?string $libelle = null;
 
-    /**
-     * @var string
-     */
-    #[ORM\Column(name: 'libelle_en', type: 'string', length: 100)]
+    #[ORM\Column(name: 'libelle_en', type: \Doctrine\DBAL\Types\Types::STRING, length: 100)]
     private ?string $libelle_en = null;
 
 
-    #[ORM\OneToMany(targetEntity: Projets::class, mappedBy: 'categorie')]
+    #[ORM\OneToMany(mappedBy: 'categorieProjet', targetEntity: Projets::class)]
     #[ORM\OrderBy(['titre' => 'ASC'])]
     private Collection $projets;
 
-    #[ORM\OneToMany(targetEntity: CategorieProjet::class, mappedBy: 'parent')]
+    #[ORM\OneToMany(mappedBy: 'categorieProjet', targetEntity: CategorieProjet::class)]
     #[ORM\OrderBy(['ordre' => 'ASC'])]
     private Collection $enfants;
 
     #[ORM\ManyToOne(targetEntity: CategorieProjet::class, inversedBy: 'enfants')]
-    private ?CategorieProjet $parent = null;
+    private ?CategorieProjet $categorieProjet = null;
 
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::INTEGER)]
     private ?int $ordre = null;
 
     public function __toString(): string
@@ -57,10 +50,8 @@ class CategorieProjet implements Stringable
 
     /**
      * Get id
-     *
-     * @return int
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -69,10 +60,8 @@ class CategorieProjet implements Stringable
      * Set libelle
      *
      * @param string $libelle
-     *
-     * @return CategorieProjet
      */
-    public function setLibelle($libelle)
+    public function setLibelle(?string $libelle): static
     {
         $this->libelle = $libelle;
 
@@ -84,7 +73,7 @@ class CategorieProjet implements Stringable
      *
      * @return string
      */
-    public function getLibelle()
+    public function getLibelle(): ?string
     {
         return $this->libelle;
     }
@@ -92,12 +81,10 @@ class CategorieProjet implements Stringable
     /**
      * Set parent
      *
-     *
-     * @return CategorieProjet
      */
-    public function setParent(CategorieProjet $parent = null)
+    public function setParent(CategorieProjet $categorieProjet = null): static
     {
-        $this->parent = $parent;
+        $this->categorieProjet = $categorieProjet;
 
         return $this;
     }
@@ -109,17 +96,15 @@ class CategorieProjet implements Stringable
      */
     public function getParent()
     {
-        return $this->parent;
+        return $this->categorieProjet;
     }
 
     /**
      * Set libelleEn
      *
      * @param string $libelleEn
-     *
-     * @return CategorieProjet
      */
-    public function setLibelleEn($libelleEn)
+    public function setLibelleEn(?string $libelleEn): static
     {
         $this->libelle_en = $libelleEn;
 
@@ -131,10 +116,11 @@ class CategorieProjet implements Stringable
      *
      * @return string
      */
-    public function getLibelleEn()
+    public function getLibelleEn(): ?string
     {
         return $this->libelle_en;
     }
+
     /**
      * Constructor
      */
@@ -146,12 +132,10 @@ class CategorieProjet implements Stringable
     /**
      * Add enfant
      *
-     *
-     * @return CategorieProjet
      */
-    public function addEnfant(CategorieProjet $enfant)
+    public function addEnfant(CategorieProjet $categorieProjet): static
     {
-        $this->enfants[] = $enfant;
+        $this->enfants[] = $categorieProjet;
 
         return $this;
     }
@@ -159,17 +143,17 @@ class CategorieProjet implements Stringable
     /**
      * Remove enfant
      */
-    public function removeEnfant(CategorieProjet $enfant)
+    public function removeEnfant(CategorieProjet $categorieProjet): void
     {
-        $this->enfants->removeElement($enfant);
+        $this->enfants->removeElement($categorieProjet);
     }
 
     /**
      * Get enfants
      *
-     * @return \Doctrine\Common\Collections\Collection
+     * @return \Doctrine\Common\Collections\Collection<int, \App\Entity\CategorieProjet>
      */
-    public function getEnfants()
+    public function getEnfants(): \Doctrine\Common\Collections\Collection
     {
         return $this->enfants;
     }
@@ -177,12 +161,10 @@ class CategorieProjet implements Stringable
     /**
      * Add projet
      *
-     *
-     * @return CategorieProjet
      */
-    public function addProjet(Projets $projet)
+    public function addProjet(Projets $projets): static
     {
-        $this->projets[] = $projet;
+        $this->projets[] = $projets;
 
         return $this;
     }
@@ -190,17 +172,17 @@ class CategorieProjet implements Stringable
     /**
      * Remove projet
      */
-    public function removeProjet(Projets $projet)
+    public function removeProjet(Projets $projets): void
     {
-        $this->projets->removeElement($projet);
+        $this->projets->removeElement($projets);
     }
 
     /**
      * Get projets
      *
-     * @return \Doctrine\Common\Collections\Collection
+     * @return \Doctrine\Common\Collections\Collection<int, \App\Entity\Projets>
      */
-    public function getProjets()
+    public function getProjets(): \Doctrine\Common\Collections\Collection
     {
         return $this->projets;
     }

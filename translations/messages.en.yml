@@ -33,7 +33,8 @@ navigation:
     documentation.title: CReSTIC documents
     publications.title: CReSTIC releases
     contact.title: Contacts
-
+    actualites.emploi.title: Job offers
+    actualites.emploi.stage.title: Internship offers
 titre: Title
 keywords: Keywords
 message : Message
@@ -83,8 +84,10 @@ visiteur:
     annuaire.title: Member Directory
     trombinoscope.title: Trombinoscope
     emploisIndex:
-        title: 'Job offers, thesis, post-doc'
-        emploi: Employment
+        emploi.title: 'Job offers, thesis, post-doc'
+        stage.title: Internship offers
+        emplois: Employment
+        typeEmploi: Type of job
         datepublication: Release date
         duree: Duration
         details: Details

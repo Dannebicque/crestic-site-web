@@ -23,17 +23,19 @@ top_bar:
         changepassword: 'Modifier mot de passe'
 
 navigation:
-    mentions-legales.title: Mentions Légales
-    actualites.title: Faits marquants
-    actualites.interne.title: Actualité du laboratoire
-    agenda.title: Agenda
-    emplois.title: 'Offres d''emploi, thèses, post-doc'
-    presentation.title: Présentation
-    organigramme.title: Organigramme
-    membres.title: Membres du CReSTIC
-    documentation.title: Documentation du CReSTIC
-    publications.title: Publications du CReSTIC
-    contact.title: Contacts
+  mentions-legales.title: Mentions Légales
+  actualites.title: Faits marquants
+  actualites.interne.title: Actualité du laboratoire
+  agenda.title: Agenda
+  emplois.title: 'Offres d''emploi, thèses, post-doc'
+  presentation.title: Présentation
+  organigramme.title: Organigramme
+  membres.title: Membres du CReSTIC
+  documentation.title: Documentation du CReSTIC
+  publications.title: Publications du CReSTIC
+  contact.title: Contacts
+  actualites.emploi.title: Offres d'emploi
+  actualites.emploi.stage.title: Offres de stage
 
 titre: Titre
 keywords: Mots Clés
@@ -98,8 +100,12 @@ visiteur:
     annuaire.title: Annuaire des membres
     trombinoscope.title: Trombinoscope
     emploisIndex:
-        title: 'Offres d''emploi, thèses, post-doc'
-        emploi: Emploi
+        emploi:
+          title: 'Offres d''emploi, thèses, post-doc'
+        stage:
+          title: 'Offres de stage'
+        emplois: Emploi
+        typeEmploi: Type d'emploi
         datepublication: Date de publication
         duree: Durée
         details: Détails

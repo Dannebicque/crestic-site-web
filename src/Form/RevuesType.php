@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -14,7 +16,7 @@ class RevuesType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('titreRevue', TextType::class, ['label'              => 'Titre de la revue', 'translation_domain' => 'messages', 'required'           => true])
             ->add('sigleRevue', TextType::class, ['label'              => 'Sigle de la revue', 'translation_domain' => 'messages', 'required'           => true])
@@ -28,7 +30,7 @@ class RevuesType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => 'App\Entity\Revues']);
     }

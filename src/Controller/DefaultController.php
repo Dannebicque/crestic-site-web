@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
 use App\Entity\CategorieProjet;
@@ -23,15 +25,14 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class DefaultController extends AbstractController
 {
-    public function __construct(private readonly Kernel $kernel, private readonly ManagerRegistry $managerRegistry)
+    public function __construct(private readonly Kernel $kernel, private readonly ManagerRegistry $managerRegistry, private readonly \App\Repository\CmsRepository $cmsRepository)
     {
     }
 
     #[Route(path: '/accueil', name: 'default_homepage')]
-    public function index(CmsRepository $cmsRepository): Response
+    public function index(): Response
     {
-        $page = $cmsRepository->findOneBy(['slug' => 'presentation']);
-
+        $page = $this->cmsRepository->findOneBy(['slug' => 'presentation']);
         return $this->render('default/index.html.twig', [
             'page' => $page
         ]);
@@ -114,9 +115,6 @@ class DefaultController extends AbstractController
         ]);
     }
 
-    /**
-     * @return JsonResponse|Response
-     */
     #[Route(path: '/tinyMce/upload', name: 'tinymce_upload')]
     public function uploadImageTinyMce(Request $request): \Symfony\Component\HttpFoundation\JsonResponse|Response
     {
@@ -131,6 +129,7 @@ class DefaultController extends AbstractController
                     // l'extension n'a pas été trouvée
                     $extension = 'bin';
                 }
+
                 $nomfile = random_int(1, 99999) . '_' . date('YmdHis') . '.' . $extension;
                 $dir = $this->kernel->getProjectDir() . '/public/uploads/images/';
                 $filetowrite = $request->getSchemeAndHttpHost() . '/uploads/images/' . $nomfile;
@@ -138,6 +137,7 @@ class DefaultController extends AbstractController
 
                 return new JsonResponse(['location' => $filetowrite]);
             }
+
             // Accept upload if there was no origin, or if it is an accepted origin
 
             // Respond to the successful upload with JSON.

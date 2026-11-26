@@ -2,151 +2,176 @@
 
 {% block title %}{{ 'visiteur.equipe.title'|trans }} | {{ equipe.nom }} {% endblock %}
 
+
+
+
 {% block content %}
-    <!-- Begin Content Section -->
-    <section>
-        <div class="container">
-            <p class="lead text-center fadeInLeft-animated mb40">
-                {{ 'visiteur.equipe.title'|trans }}
-                <b>
-                    {{ equipe.nom }}
-                </b><br/>
-                {{ equipe.nomlong }}
-            </p>
-            {{ include('includes/inc.slider.html.twig', {image: equipe.image, titre:equipe.nomlong, sliders: sliders,
-                type: 'equipes'}) }}
+    <div class="container" style="margin-top: 30px;">
+        <!-- 1. Header Card -->
+        <div class="team-header-card">
+            <div class="team-header-content">
+                <div class="team-category">{{ 'visiteur.equipe.title'|trans }}</div>
+                <h1 class="team-name">{{ equipe.nom }}</h1>
+                <div class="team-fullname">{{ equipe.nomlong }}</div>
+            </div>
+        </div>
 
+        <!-- 2. Slider / Images -->
+        <div class="slider-section">
+            {{ include('includes/inc.slider.html.twig', {
+                image: equipe.image, 
+                titre: equipe.nomlong, 
+                sliders: sliders,
+                type: 'equipes'
+            }) }}
+        </div>
 
-            <!-- Begin Content 1 -->
-            <div class="row mt40">
-                <!-- Begin Tabs -->
-                <div class="col-sm-6">
-                    <div class="heading mt15-xs">
-                        <h4>
-                            {{ 'visiteur.equipe.themerecherche'|trans }}
-                        </h4>
+        <!-- 3. Two Column Grid Layout -->
+        <div class="team-grid-layout">
+            
+            <!-- Left Side: Main content -->
+            <div class="team-main-col">
+                <!-- Research Themes -->
+                <div class="team-card">
+                    <h3 class="card-title">
+                        <span class="fa fa-search"></span> {{ 'visiteur.equipe.themerecherche'|trans }}
+                    </h3>
+                    <div class="themes-content">
+                        {{ equipe.themeRecherche|raw }}
                     </div>
-                    {{ equipe.themeRecherche|raw }}
                 </div>
 
-                <!-- Quick Info -->
-                <div class="col-sm-6">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="heading text-center mt30-xs">
-                                <h4>
-                                    {{ 'visiteur.equipe.informations'|trans }}
-                                </h4>
-                            </div>
-                            <dl class="dl-horizontal">
-                                <dt>
-                                    {{ 'visiteur.equipe.responsable'|trans }}
-                                </dt>
-                                <dd>
-                                    {% if equipe.responsable != null %}
-                                        <a href="{{ path('public_membres_profil', {slug: equipe.responsable.slug}) }}"
-                                           title="Profil de {{ equipe.responsable.display }}"
-                                           target="_blank">{{ equipe.responsable.display }}</a>
+                <!-- Members Section -->
+                <div class="team-card">
+                    <h3 class="card-title">
+                        <span class="fa fa-users"></span> {{ 'visiteur.equipe.membresequipe'|trans }}
+                    </h3>
+                    <div class="members-grid">
+                        {% for membre in membres %}
+                            <div class="member-card">
+                                <div class="member-avatar-container">
+                                    {% if membre.membreCrestic.image == 'noimage.png' or
+                                        membre.membreCrestic.image == '' or
+                                        membre.membreCrestic.image == null %}
+                                        <div class="member-avatar-initials">
+                                            {{ membre.membreCrestic.initiales }}
+                                        </div>
                                     {% else %}
-                                        -
+                                        <img src="{{ asset('uploads/membresCrestic/'~membre.membreCrestic.image) }}" 
+                                             class="member-avatar"
+                                             alt="Avatar de {{ membre.membreCrestic.display }}">
                                     {% endif %}
-                                </dd>
-                                <dt>
-                                    {{ 'visiteur.equipe.contact'|trans }}
-                                </dt>
-                                <dd>
-                                    {% if equipe.responsable != null %}
-                                        <a href="mailto:{{ equipe.responsable.email }}"
-                                           target="_blank">{{ equipe.responsable
-                                            .email }}</a>
-                                    {% endif %}
-                                </dd>
-                            </dl>
-                            <br/>
-                            {% if equipe.video != '' %}
-                                <div class="heading text-center mt30-xs">
-                                    <h4>
-                                        {{ 'visiteur.equipe.informations'|trans }}
-                                    </h4>
                                 </div>
-                                Include vidéo
-                            {% endif %}
-                        </div>
-                        <div class="col-sm-12">
-                            <div class="heading">
-                                <h4>
-                                    {{ 'visiteur.equipe.projetsrecherches'|trans }}
+                                <h4 class="member-name">
+                                    <a href="{{ path('public_membres_profil', {slug: membre.membreCrestic.slug}) }}"
+                                       title="{{ 'visiteur.MembresCrestic.voirprofil'|trans }} {{ membre.membreCrestic.display }}">
+                                        {{ membre.membreCrestic.display }}
+                                    </a>
                                 </h4>
+                                <div class="member-status">
+                                    {{ membre.membreCrestic.statutLong|trans }}
+                                </div>
                             </div>
-                            <div class="row">
-                                <ul>
-                                    {% for projet in projets|filter(projet => projet.projet.datefin|date
-                                        ('Y-m-d') >= 'now'|date('Y-m-d')) %}
-                                        <li><a href="{{ path('public_projet_profil', {slug:projet.projet.slug}) }}"
-                                               target="_blank">{{ projet.projet.titre }}</a></li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
-                            <div class="heading">
-                                <h4>
-                                    {{ 'visiteur.equipe.projetsrecherches.termines'|trans }}
-                                </h4>
-                            </div>
-                            <div class="row">
-                                <ul>
-                                    {% for projet in projets|filter(projet => projet.projet.datefin|date
-                                        ('Y-m-d') < 'now'|date('Y-m-d')) %}
-                                        <li><a href="{{ path('public_projet_profil', {slug:projet.projet.slug}) }}" target="_blank">{{ projet.projet.titre }}</a></li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
 
-            <br/>
+            <!-- Right Side: Sidebar Info -->
+            <div class="team-sidebar-col">
+                <!-- Quick Info Card -->
+                <div class="team-card">
+                    <h3 class="card-title">
+                        <span class="fa fa-info-circle"></span> {{ 'visiteur.equipe.informations'|trans }}
+                    </h3>
+                    <ul class="info-list">
+                        <li class="info-item">
+                            <span class="info-label">{{ 'visiteur.equipe.responsable'|trans }}</span>
+                            <span class="info-value">
+                                {% if equipe.responsable != null %}
+                                    <a href="{{ path('public_membres_profil', {slug: equipe.responsable.slug}) }}"
+                                       title="Profil de {{ equipe.responsable.display }}">
+                                        <span class="fa fa-user"></span> {{ equipe.responsable.display }}
+                                    </a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </span>
+                        </li>
+                        
+                        {% if equipe.responsable != null and equipe.responsable.email != null %}
+                            <li class="info-item">
+                                <span class="info-label">{{ 'visiteur.equipe.contact'|trans }}</span>
+                                <span class="info-value">
+                                    <a href="mailto:{{ equipe.responsable.email }}">
+                                        <span class="fa fa-envelope"></span> {{ equipe.responsable.email }}
+                                    </a>
+                                </span>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
 
-            <div class="row mt30">
-                <div class="col-sm-12">
-                    <div class="heading text-center mt15-xs">
-                        <h4>
-                            {{ 'visiteur.equipe.membresequipe'|trans }}
-                        </h4>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-12" id="divMembresMosaique">
-                            {% for membre in membres %}
-                                <div id="membreCresticMosaique" class="row col-sm-3 text-center"
-                                     style="margin-bottom:15px">
-                                    <div class="row text-center">
-                                        <div class="membreCresticMosaiqueImage col-sm-12">
-                                            {% if membre.membreCrestic.image == 'noimage.png' or
-                                                membre.membreCrestic.image == '' or
-                                                membre.membreCrestic.image == null %}
-                                                <div class="avatar">
-                                                   <p>{{ membre.membreCrestic.initiales }}</p>
-                                                </div>
-                                            {% else %}
-                                            <img src="{{ asset('uploads/membresCrestic/'~membre.membreCrestic.image) }}" style="width:auto;height:100px">
-                                            {% endif %}
-                                        </div>
-                                        <div class="membreCresticMosaiqueMosaiqueStatus col-sm-12">{{ membre
-                                            .membreCrestic.statutLong|trans }}</div>
-                                        <div class="membreCresticMosaiqueMosaiqueNom col-sm-12">
-                                            <a href="{{ path('public_membres_profil', {slug:membre.membreCrestic.slug}) }}"
-                                               target="_blank"
-                                               title="{{ 'visiteur.MembresCrestic.voirprofil'|trans }} {{ membre.membreCrestic.display }}">{{ membre.membreCrestic.display }}</a>
-                                        </div>
-                                    </div>
-                                </div>
-                            {% endfor %}
+                <!-- Video Card (if any) -->
+                {% if equipe.video != '' and equipe.video != null %}
+                    <div class="team-card">
+                        <h3 class="card-title">
+                            <span class="fa fa-video-camera"></span> Présentation Vidéo
+                        </h3>
+                        <div class="embed-responsive embed-responsive-16by9">
+                            {% if 'youtube.com' in equipe.video or 'youtu.be' in equipe.video %}
+                                {% set video_id = equipe.video|split('v=')|last|split('&')|first %}
+                                <iframe class="embed-responsive-item" src="https://www.youtube.com/embed/{{ video_id }}" allowfullscreen></iframe>
+                            {% else %}
+                                <video class="embed-responsive-item" src="{{ equipe.video }}" controls></video>
+                            {% endif %}
                         </div>
                     </div>
+                {% endif %}
+
+                <!-- Active Projects Card -->
+                <div class="team-card">
+                    <h3 class="card-title">
+                        <span class="fa fa-tasks"></span> {{ 'visiteur.equipe.projetsrecherches'|trans }}
+                    </h3>
+                    {% set active_projects = projets|filter(p => p.projet.datefin|date('Y-m-d') >= 'now'|date('Y-m-d')) %}
+                    {% if active_projects|length > 0 %}
+                        <ul class="projects-list">
+                            {% for projet in active_projects %}
+                                <li>
+                                    <a href="{{ path('public_projet_profil', {slug: projet.projet.slug}) }}">
+                                        {{ projet.projet.titre }}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <span class="info-value" style="font-style: italic; color: var(--text-muted);">Aucun projet en cours.</span>
+                    {% endif %}
                 </div>
-            </div><!-- /row -->
-            <!-- End Content 3 -->
-        </div><!-- /container -->
-    </section><!-- /section -->
-    <!-- End Content Section -->
+
+                <!-- Archived Projects Card -->
+                <div class="team-card">
+                    <h3 class="card-title">
+                        <span class="fa fa-archive"></span> {{ 'visiteur.equipe.projetsrecherches.termines'|trans }}
+                    </h3>
+                    {% set finished_projects = projets|filter(p => p.projet.datefin|date('Y-m-d') < 'now'|date('Y-m-d')) %}
+                    {% if finished_projects|length > 0 %}
+                        <ul class="projects-list">
+                            {% for projet in finished_projects %}
+                                <li>
+                                    <a href="{{ path('public_projet_profil', {slug: projet.projet.slug}) }}">
+                                        {{ projet.projet.titre }}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <span class="info-value" style="font-style: italic; color: var(--text-muted);">Aucun projet archivé.</span>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
 {% endblock %}

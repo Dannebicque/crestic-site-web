@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\DocumentsRepository;
@@ -14,33 +16,32 @@ use Vich\UploaderBundle\Mapping\Annotation as Vich;
  */
 #[ORM\Entity(repositoryClass: DocumentsRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table]
 class Documents implements \Stringable
 {
 
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    #[ORM\Column(name: 'titre', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'titre', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $titre = null;
 
-    #[ORM\Column(name: 'description', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'description', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $description = null;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $created;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $updated;
 
     private $pdfFile = '';
 
-    #[ORM\Column(name: 'pdf', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'pdf', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $pdf = null;
 
-    #[ORM\Column(name: 'size', type: 'float', nullable: true)]
+    #[ORM\Column(name: 'size', type: \Doctrine\DBAL\Types\Types::FLOAT, nullable: true)]
     private int $size = 0;
 
     public function __construct()
@@ -59,7 +60,7 @@ class Documents implements \Stringable
      *
      * @return string
      */
-    public function getTitre()
+    public function getTitre(): ?string
     {
         return $this->titre;
     }
@@ -68,10 +69,8 @@ class Documents implements \Stringable
      * Set titre
      *
      * @param string $titre
-     *
-     * @return Documents
      */
-    public function setTitre($titre)
+    public function setTitre(?string $titre): static
     {
         $this->titre = $titre;
 
@@ -80,16 +79,14 @@ class Documents implements \Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
 
     #[ORM\PreUpdate]
-    public function preUpdate()
+    public function preUpdate(): void
     {
         $this->updated = new DateTime();
     }
@@ -99,7 +96,7 @@ class Documents implements \Stringable
      *
      * @return string
      */
-    public function getDescription()
+    public function getDescription(): ?string
     {
         return $this->description;
     }
@@ -108,10 +105,8 @@ class Documents implements \Stringable
      * Set description
      *
      * @param string $description
-     *
-     * @return Documents
      */
-    public function setDescription($description)
+    public function setDescription(?string $description): static
     {
         $this->description = $description;
 
@@ -123,7 +118,7 @@ class Documents implements \Stringable
      *
      * @return \DateTime
      */
-    public function getCreated()
+    public function getCreated(): ?\DateTime
     {
         return $this->created;
     }
@@ -132,10 +127,8 @@ class Documents implements \Stringable
      * Set created
      *
      * @param \DateTime $created
-     *
-     * @return Documents
      */
-    public function setCreated($created)
+    public function setCreated(?\DateTime $created): static
     {
         $this->created = $created;
 
@@ -147,7 +140,7 @@ class Documents implements \Stringable
      *
      * @return \DateTime
      */
-    public function getUpdated()
+    public function getUpdated(): ?\DateTime
     {
         return $this->updated;
     }
@@ -156,10 +149,8 @@ class Documents implements \Stringable
      * Set updated
      *
      * @param \DateTime $updated
-     *
-     * @return Documents
      */
-    public function setUpdated($updated)
+    public function setUpdated(?\DateTime $updated): static
     {
         $this->updated = $updated;
 
@@ -180,14 +171,12 @@ class Documents implements \Stringable
      * bundle's configuration parameter 'inject_on_load' is set to 'true' this setter
      * must be able to accept an instance of 'File' as the bundle will inject one here
      * during Doctrine hydration.
-     *
-     * @param File|\Symfony\Component\HttpFoundation\File\UploadedFile $image
      */
-    public function setPdfFile(\Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile $image = null)
+    public function setPdfFile(\Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile $image = null): void
     {
         $this->pdfFile = $image;
 
-        if ($image) {
+        if ($image instanceof \Symfony\Component\HttpFoundation\File\File) {
             // It is required that at least one field changes if you are using doctrine
             // otherwise the event listeners won't be called and the file is lost
             $this->updated = new DateTime('now');
@@ -199,7 +188,7 @@ class Documents implements \Stringable
      *
      * @return string
      */
-    public function getPdf()
+    public function getPdf(): ?string
     {
         return $this->pdf;
     }
@@ -208,10 +197,8 @@ class Documents implements \Stringable
      * Set pdf
      *
      * @param string $pdf
-     *
-     * @return Documents
      */
-    public function setPdf($pdf)
+    public function setPdf(?string $pdf): static
     {
         $this->pdf = $pdf;
 
@@ -223,10 +210,7 @@ class Documents implements \Stringable
         return $this->size;
     }
 
-    /**
-     * @param string $size
-     */
-    public function setSize($size): void
+    public function setSize(int $size): void
     {
         $this->size = $size;
     }

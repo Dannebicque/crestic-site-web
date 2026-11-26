@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use Symfony\Component\Form\AbstractType;
@@ -11,11 +13,13 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 class CmsType extends AbstractType
 {
     private $titreen;
+
     private $texteen;
+
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('titre', TextType::class, ['label'    => 'Titre', 'required' => true])
             ->add('texte', TextareaType::class, ['label'    => 'Texte', 'required' => false, 'attr'     => ['class' => 'tinyMCE']])
@@ -30,7 +34,7 @@ class CmsType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => \App\Entity\Cms::class, 'titreen' => null, 'texteen' => null]);
     }

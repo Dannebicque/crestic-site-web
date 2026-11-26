@@ -1,17 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Entity\Documents;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use FOS\CKEditorBundle\Form\Type\CKEditorType;
+use Symfony\Component\Validator\Constraints as Assert;
 
 class DocumentsCrudController extends AbstractCrudController
 {
@@ -34,7 +33,12 @@ class DocumentsCrudController extends AbstractCrudController
             TextField::new('titre', 'Titre'),
             ImageField::new('pdf', 'Fichier')
                 ->setUploadDir('/public/uploads/documents/')
-                ->setBasePath('/uploads/documents/')->hideOnIndex(),
+                ->setFileConstraints(new Assert\File([
+                    'mimeTypes' => ['application/pdf'],
+                    'mimeTypesMessage' => 'Please upload a valid PDF document',
+                ]))
+                ->setBasePath('/uploads/documents/')
+                ->hideOnIndex(),
             TextareaField::new('description', 'Description')
         ];
     }

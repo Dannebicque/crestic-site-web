@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Entity\Actualites;
@@ -45,6 +47,7 @@ class DashboardController extends AbstractDashboardController
         protected ChartBuilderInterface $chartBuilder)
     {
     }
+
     #[Route(path: '/administration', name: 'admin')]
     public function index(
 
@@ -57,13 +60,13 @@ class DashboardController extends AbstractDashboardController
 
         $data = [];
         $total = 0;
-        foreach ($keys as $status) {
-            $data[$status] = 0;
+        foreach ($keys as $key) {
+            $data[$key] = 0;
         }
 
         foreach ($membres as $membre) {
-            $data[$membre->getStatus()]++;
-            $total ++;
+            ++$data[$membre->getStatus()];
+            ++$total;
         }
 
         $chart = $this->chartBuilder->createChart(Chart::TYPE_PIE);
@@ -123,8 +126,8 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToCrud('Projets / Sliders', 'fa fa-file-powerpoint', ProjetsHasSliders::class);
         yield MenuItem::linkToCrud('Projets / Membres', 'fa fa-user', ProjetsHasMembres::class);
         yield MenuItem::linkToCrud('Projets / Equipes', 'fa fa-user-group', ProjetsHasEquipes::class);
-        yield MenuItem::linkToCrud('Financeurs', 'fa fa-hand-holding-dollar', Financeurs::class);
-        yield MenuItem::linkToCrud('Partenaires', 'fa fa-handshake-simple', Partenaires::class);
+        yield MenuItem::linkToCrud('Financeurs', 'fa fa-hand-holding-dollar', Financeurs::class)->setPermission('ROLE_ADMINISTRATEUR');
+        yield MenuItem::linkToCrud('Partenaires', 'fa fa-handshake-simple', Partenaires::class)->setPermission('ROLE_ADMINISTRATEUR');
 
         yield MenuItem::section('Equipes');
         yield MenuItem::linkToCrud('Equipes', 'fa fa-user-group', Equipes::class);

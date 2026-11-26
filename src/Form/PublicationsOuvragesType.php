@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use App\Entity\PublicationsOuvrages;
@@ -17,10 +19,10 @@ class PublicationsOuvragesType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('typeOuvrage', TextareaType::class, ['label' => 'Type d\'ouvrage', 'required' => false])
+            ->add('typeOuvrage', TextareaType::class, ['label' => "Type d'ouvrage", 'required' => false])
             ->add('serie', TextType::class, ['label' => 'Série', 'required' => false])
             ->add('vulgarisation', ChoiceType::class, ['choices'  => ['Oui' => true, 'Non' => false], 'expanded' => true, 'label'    => 'Ouvrage de vulgarisation', 'required' => false])
             ->add('monographie', ChoiceType::class, ['choices'  => ['Oui' => true, 'Non' => false], 'expanded' => true, 'label'    => 'Monographie', 'required' => false])
@@ -34,7 +36,7 @@ class PublicationsOuvragesType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => 'App\Entity\PublicationsOuvrages']);
     }
@@ -49,4 +51,3 @@ class PublicationsOuvragesType extends AbstractType
 
 
 }
-

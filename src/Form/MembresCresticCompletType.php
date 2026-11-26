@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use App\Entity\Data;
@@ -18,14 +20,14 @@ class MembresCresticCompletType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('nom', TextType::class, ['required' => true, 'label' => 'Nom'])
             ->add('prenom', TextType::class, ['required' => true, 'label' => 'Prénom'])
             ->add('email', TextType::class, ['required' => true, 'label' => 'Email URCA'])
             ->add('username', TextType::class, ['required' => true, 'label' => 'Login URCA'])
-            ->add('slug', TextType::class, ['required' => false, 'label' => 'Slug (pour l\'URL du profil)'])
+            ->add('slug', TextType::class, ['required' => false, 'label' => "Slug (pour l'URL du profil)"])
             ->add('idhal', TextType::class, ['required' => false, 'label' => 'Id-Hal'])
             ->add('imageFile', FileType::class, ['required' => false, 'label' => 'Photo'])
             ->add('dateNaissance', DateType::class, ['required' => false, 'widget'   => 'single_text', 'format'   => 'dd/MM/yyyy', 'attr'     => ['placeholder' => 'dd/mm/aaaa'], 'label'    => 'Date de naissance'])
@@ -40,7 +42,7 @@ class MembresCresticCompletType extends AbstractType
             ->add('cnu', ChoiceType::class,
                 ['choices' => ['61' => '61', '27' => '27'], 'required' => false, 'label' => 'CNU'])
             ->add('departementMembre', EntityType::class, ['class' => \App\Entity\Departements::class, 'choice_label' => 'nom', 'expanded' => true, 'required' => false])
-            ->add('hdr', ChoiceType::class, ['label'    => 'Titulaire de l\'hdr', 'choices'  => ['Oui' => true, 'Non' => false], 'required' => false])
+            ->add('hdr', ChoiceType::class, ['label'    => "Titulaire de l'hdr", 'choices'  => ['Oui' => true, 'Non' => false], 'required' => false])
             ->add('datenomination', DateType::class, ['required' => false, 'label' => 'Date de nomination'])
             ->add('corpsgrade', TextType::class, ['label' => 'Corps/Grade', 'required' => false])
             ->add('adressePerso', TextType::class, ['label' => 'Adresse personnelle', 'required' => false])
@@ -73,7 +75,7 @@ class MembresCresticCompletType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => \App\Entity\MembresCrestic::class]);
     }

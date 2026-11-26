@@ -1,16 +1,7 @@
 import { Controller } from '@hotwired/stimulus'
 
-/*
- * This is an example Stimulus controller!
- *
- * Any element with a data-controller="hello" attribute will cause
- * this controller to be executed. The name "hello" comes from the filename:
- * hello_controller.js -> "hello"
- *
- * Delete this file or adapt it for your use!
- */
 export default class extends Controller {
-  static targets = ['listeDocuments']
+  static targets = ['listeDocuments', 'uploadForm', 'uploadStatus']
   static values = {
     urlListeDocuments: String,
     urlAddDocument: String
@@ -21,8 +12,15 @@ export default class extends Controller {
   }
 
   async _loadDocuments () {
-    const response = await fetch(this.urlListeDocumentsValue)
-    this.listeDocumentsTarget.innerHTML = await response.text()
+    try {
+      const response = await fetch(this.urlListeDocumentsValue)
+      if (!response.ok) {
+        throw new Error('La liste des documents ne peut pas être chargée.')
+      }
+      this.listeDocumentsTarget.innerHTML = await response.text()
+    } catch (error) {
+      this._showStatus(error.message || 'La liste des documents ne peut pas être chargée.', 'danger')
+    }
   }
 
   async deleteDocument (event) {
@@ -32,25 +30,68 @@ export default class extends Controller {
       return
     }
 
-    const response = await fetch(event.currentTarget.href, {
-      method: 'DELETE'
-    })
-    this._loadDocuments()
+    try {
+      const response = await fetch(event.currentTarget.href, { method: 'DELETE' })
+      const result = await this._readResponse(response)
+      if (!response.ok) {
+        throw new Error(result.error || 'Le document n’a pas pu être supprimé.')
+      }
+      this._showStatus('Le document a été supprimé.', 'success')
+      await this._loadDocuments()
+    } catch (error) {
+      this._showStatus(error.message || 'Le document n’a pas pu être supprimé.', 'danger')
+    }
   }
 
   async addDocument (event) {
     event.preventDefault()
-    const form = new FormData()
-    // form.append('document', document.getElementById('form_photo'))
+    const fileInput = this.uploadFormTarget.querySelector('input[type="file"]')
+    const file = fileInput?.files?.[0]
+    if (!file) {
+      this._showStatus('Sélectionnez un fichier avant de lancer le transfert.', 'danger')
+      return
+    }
 
-    //ajouter le fichier de la dropzone avec un id form_photo dans l'objet form
-    form.append('document', document.getElementById('form_photo').files[0])
+    const button = this.uploadFormTarget.querySelector('[type="submit"]')
+    const originalLabel = button?.textContent
+    if (button) {
+      button.disabled = true
+      button.textContent = 'Envoi en cours…'
+    }
 
-    const response = await fetch(this.urlAddDocumentValue, {
-      method: 'POST',
-      body: form
-    })
-    this._loadDocuments()
+    try {
+      const form = new FormData()
+      form.append('document', file, file.name)
+      const response = await fetch(this.urlAddDocumentValue, { method: 'POST', body: form })
+      const result = await this._readResponse(response)
+      if (!response.ok) {
+        throw new Error(result.error || 'Le document n’a pas pu être envoyé.')
+      }
+
+      this.uploadFormTarget.reset()
+      this._showStatus(result.message || 'Le document a été ajouté.', 'success')
+      await this._loadDocuments()
+    } catch (error) {
+      this._showStatus(error.message || 'Le document n’a pas pu être envoyé.', 'danger')
+    } finally {
+      if (button) {
+        button.disabled = false
+        button.textContent = originalLabel
+      }
+    }
   }
 
+  async _readResponse (response) {
+    try {
+      return await response.json()
+    } catch {
+      return {}
+    }
+  }
+
+  _showStatus (message, type) {
+    this.uploadStatusTarget.textContent = message
+    this.uploadStatusTarget.className = `alert alert-${type} mt-2`
+    this.uploadStatusTarget.hidden = false
+  }
 }

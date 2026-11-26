@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\DocumentsInternes;
@@ -21,18 +23,18 @@ class DocumentsInternesRepository extends ServiceEntityRepository
         parent::__construct($registry, DocumentsInternes::class);
     }
 
-    public function save(DocumentsInternes $entity, bool $flush = false): void
+    public function save(DocumentsInternes $documentsInternes, bool $flush = false): void
     {
-        $this->getEntityManager()->persist($entity);
+        $this->getEntityManager()->persist($documentsInternes);
 
         if ($flush) {
             $this->getEntityManager()->flush();
         }
     }
 
-    public function remove(DocumentsInternes $entity, bool $flush = false): void
+    public function remove(DocumentsInternes $documentsInternes, bool $flush = false): void
     {
-        $this->getEntityManager()->remove($entity);
+        $this->getEntityManager()->remove($documentsInternes);
 
         if ($flush) {
             $this->getEntityManager()->flush();

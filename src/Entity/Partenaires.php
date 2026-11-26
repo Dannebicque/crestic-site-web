@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\PartenairesRepository;
@@ -19,33 +21,29 @@ use Vich\UploaderBundle\Mapping\Annotation as Vich;
  */
 #[ORM\Entity(repositoryClass: PartenairesRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table]
 class Partenaires implements Stringable
 {
-    /**
-     * @var integer
-     */
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
 
-    #[ORM\Column(name: 'nom', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'nom', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $nom = null;
 
 
-    #[ORM\Column(name: 'url', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'url', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $url = null;
 
-    #[ORM\Column(name: 'internationale', type: 'boolean', nullable: true)]
+    #[ORM\Column(name: 'internationale', type: \Doctrine\DBAL\Types\Types::BOOLEAN, nullable: true)]
     private bool $internationale = false;
 
-    #[ORM\Column(name: 'typePartenaire', type: 'string', length: 1)]
+    #[ORM\Column(name: 'typePartenaire', type: \Doctrine\DBAL\Types\Types::STRING, length: 1)]
     private ?string $typePartenaire = 'A';
 
 
-    #[ORM\Column(name: 'image', type: 'string', length: 255)]
+    #[ORM\Column(name: 'image', type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
     private ?string $image = null;
 
     /**
@@ -55,11 +53,11 @@ class Partenaires implements Stringable
      */
     private ?File $imageFile = null;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $created = null;
 
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $updated = null;
 
     #[ORM\OneToMany(mappedBy: 'partenaire', targetEntity: 'ProjetsHasPartenaires', cascade: ['persist'])]
@@ -80,7 +78,7 @@ class Partenaires implements Stringable
      *
      * @return string
      */
-    public function getNom()
+    public function getNom(): ?string
     {
         return $this->nom;
     }
@@ -89,10 +87,8 @@ class Partenaires implements Stringable
      * Set nom
      *
      * @param string $nom
-     *
-     * @return Partenaires
      */
-    public function setNom($nom)
+    public function setNom(?string $nom): static
     {
         $this->nom = $nom;
 
@@ -101,10 +97,8 @@ class Partenaires implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -114,7 +108,7 @@ class Partenaires implements Stringable
      *
      * @return string
      */
-    public function getImage()
+    public function getImage(): ?string
     {
         return $this->image;
     }
@@ -123,10 +117,8 @@ class Partenaires implements Stringable
      * Set image
      *
      * @param string $image
-     *
-     * @return Partenaires
      */
-    public function setImage($image)
+    public function setImage(?string $image): static
     {
         $this->image = $image;
 
@@ -138,7 +130,7 @@ class Partenaires implements Stringable
      *
      * @return string
      */
-    public function getUrl()
+    public function getUrl(): ?string
     {
         return $this->url;
     }
@@ -147,10 +139,8 @@ class Partenaires implements Stringable
      * Set url
      *
      * @param string $url
-     *
-     * @return Partenaires
      */
-    public function setUrl($url)
+    public function setUrl(?string $url): static
     {
         $this->url = $url;
 
@@ -160,7 +150,7 @@ class Partenaires implements Stringable
     /**
      * @return File
      */
-    public function getImageFile()
+    public function getImageFile(): ?\Symfony\Component\HttpFoundation\File\File
     {
         return $this->imageFile;
     }
@@ -171,14 +161,12 @@ class Partenaires implements Stringable
      * bundle's configuration parameter 'inject_on_load' is set to 'true' this setter
      * must be able to accept an instance of 'File' as the bundle will inject one here
      * during Doctrine hydration.
-     *
-     * @param File|\Symfony\Component\HttpFoundation\File\UploadedFile $image
      */
-    public function setImageFile(File|UploadedFile $image = null)
+    public function setImageFile(File|UploadedFile $image = null): void
     {
         $this->imageFile = $image;
 
-        if ($image) {
+        if ($image instanceof \Symfony\Component\HttpFoundation\File\File) {
             // It is required that at least one field changes if you are using doctrine
             // otherwise the event listeners won't be called and the file is lost
             $this->setUpdated(new DateTime('now'));
@@ -190,7 +178,7 @@ class Partenaires implements Stringable
      *
      * @return \DateTime
      */
-    public function getCreated()
+    public function getCreated(): ?\DateTime
     {
         return $this->created;
     }
@@ -199,10 +187,8 @@ class Partenaires implements Stringable
      * Set created
      *
      * @param \DateTime $created
-     *
-     * @return Partenaires
      */
-    public function setCreated($created)
+    public function setCreated(?\DateTime $created): static
     {
         $this->created = $created;
 
@@ -214,7 +200,7 @@ class Partenaires implements Stringable
      *
      * @return \DateTime
      */
-    public function getUpdated()
+    public function getUpdated(): ?\DateTime
     {
         return $this->updated;
     }
@@ -223,10 +209,8 @@ class Partenaires implements Stringable
      * Set updated
      *
      * @param \DateTime $updated
-     *
-     * @return Partenaires
      */
-    public function setUpdated($updated)
+    public function setUpdated(?\DateTime $updated): static
     {
         $this->updated = $updated;
 
@@ -235,10 +219,8 @@ class Partenaires implements Stringable
 
     /**
      * Get internationale
-     *
-     * @return boolean
      */
-    public function getInternationale()
+    public function getInternationale(): bool
     {
         return $this->internationale;
     }
@@ -246,11 +228,9 @@ class Partenaires implements Stringable
     /**
      * Set internationale
      *
-     * @param boolean $internationale
      *
-     * @return Partenaires
      */
-    public function setInternationale($internationale)
+    public function setInternationale(bool $internationale): static
     {
         $this->internationale = $internationale;
 
@@ -260,12 +240,10 @@ class Partenaires implements Stringable
     /**
      * Add projet
      *
-     *
-     * @return Partenaires
      */
-    public function addProjet(ProjetsHasPartenaires $projet)
+    public function addProjet(ProjetsHasPartenaires $projetsHasPartenaires): static
     {
-        $this->projets[] = $projet;
+        $this->projets[] = $projetsHasPartenaires;
 
         return $this;
     }
@@ -273,17 +251,15 @@ class Partenaires implements Stringable
     /**
      * Remove projet
      */
-    public function removeProjet(ProjetsHasPartenaires $projet)
+    public function removeProjet(ProjetsHasPartenaires $projetsHasPartenaires): void
     {
-        $this->projets->removeElement($projet);
+        $this->projets->removeElement($projetsHasPartenaires);
     }
 
     /**
      * Get projets
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getProjets()
+    public function getProjets(): \Doctrine\Common\Collections\Collection
     {
         return $this->projets;
     }
@@ -293,7 +269,7 @@ class Partenaires implements Stringable
      *
      * @return string
      */
-    public function getTypePartenaire()
+    public function getTypePartenaire(): ?string
     {
         return $this->typePartenaire;
     }
@@ -302,10 +278,8 @@ class Partenaires implements Stringable
      * Set typePartenaire
      *
      * @param string $typePartenaire
-     *
-     * @return Partenaires
      */
-    public function setTypePartenaire($typePartenaire)
+    public function setTypePartenaire(?string $typePartenaire): static
     {
         $this->typePartenaire = $typePartenaire;
 
@@ -314,10 +288,8 @@ class Partenaires implements Stringable
 
     /**
      * Get typePartenaireLong
-     *
-     * @return string
      */
-    public function getTypePartenaireLong()
+    public function getTypePartenaireLong(): string
     {
         if ($this->typePartenaire === 'A') {
             return 'Académique';

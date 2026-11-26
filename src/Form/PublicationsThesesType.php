@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
 use App\Entity\PublicationsTheses;
@@ -17,7 +19,7 @@ class PublicationsThesesType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('dateSoutenance', DateType::class,
             ['label' => 'Date de soutenance', 'years' => range(1990, date('Y') + 1)])
@@ -38,7 +40,7 @@ class PublicationsThesesType extends AbstractType
     /**
      * {@inheritdoc}
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults(['data_class' => 'App\Entity\PublicationsTheses']);
     }

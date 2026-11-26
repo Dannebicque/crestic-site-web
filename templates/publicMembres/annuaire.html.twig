@@ -1,54 +1,62 @@
-<div class="row">
+<div class="row letters-nav-container">
 	<div class="col-sm-12">
-		<div class="btn-toolbar" role="toolbar">
-			<div class="btn-group">
-				<a href="#" data-lettre="tous"
-				   class="btn btn-rw {% if 'tous' == affichage %} btn-primary {% else %}btn-info{% endif %}
-				chgtlettreannuaire">{{ 'tous'|trans }}</a>
-				{% for lettre in 'A'..'Z' %}
-					<a href="#" data-lettre="{{ lettre }}"
-					   class="btn btn-rw {% if lettre == affichage %} btn-primary {% else %}btn-info{% endif %}
-				chgtlettreannuaire">{{ lettre }}</a>
-				{% endfor %}
-			</div>
+		<div class="letters-nav">
+			<a href="#" data-lettre="tous" class="letter-btn chgtlettreannuaire {% if 'tous' == affichage %}active{% endif %}">{{ 'tous'|trans }}</a>
+			{% for lettre in 'A'..'Z' %}
+				<a href="#" data-lettre="{{ lettre }}" class="letter-btn chgtlettreannuaire {% if lettre == affichage %}active{% endif %}">{{ lettre }}</a>
+			{% endfor %}
 		</div>
 	</div>
 </div>
 
 <div class="row annuaire-both">
 	<div class="col-sm-12">
-		<table class="table table-striped">
-			<thead>
-			<tr>
-				<th>{{ 'nom'|trans }}</th>
-				<th>{{ 'prenom'|trans }}</th>
-				<th>{{ 'grade'|trans }}</th>
-				<th>{{ 'site'|trans }}</th>
-				<th>{{ 'visiteur.contact.email'|trans }}</th>
-			</tr>
-			</thead>
-			{% for membre in membres|filter(membre => membre.status != 'DOCH') %}
-				<tr>
-					<td><a href="{{ path('public_membres_profil', {slug: membre.slug}) }}" target="_blank"
-						   title="Profil de {{ membre.display }}">{{ membre.nom|title }}</a></td>
-					<td><a href="{{ path('public_membres_profil', {slug: membre.slug}) }}" target="_blank"
-						   title="Profil de {{ membre.display }}">{{ membre.prenom|title }}</a></td>
-					<td>{{ membre.statutLong|trans }}</td>
-					<td>{{ membre.site }}</td>
-					<td>
-						<a href="mailto:{{ membre.email }}" target="_blank">{{ membre.email }}</a>
-					</td>
-				</tr>
-			{% endfor %}
-		</table>
+		<div class="directory-card" style="padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid #edf2f7; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);">
+			<div class="table-responsive">
+				<table class="directory-table">
+					<thead>
+						<tr>
+							<th>{{ 'nom'|trans }}</th>
+							<th>{{ 'prenom'|trans }}</th>
+							<th>{{ 'grade'|trans }}</th>
+							<th>{{ 'site'|trans }}</th>
+							<th>{{ 'visiteur.contact.email'|trans }}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for membre in membres|filter(membre => membre.status != 'DOCH') %}
+							<tr>
+								<td>
+									<a href="{{ path('public_membres_profil', {slug: membre.slug}) }}" target="_blank" title="Profil de {{ membre.display }}">
+										{{ membre.nom|upper }}
+									</a>
+								</td>
+								<td>
+									<a href="{{ path('public_membres_profil', {slug: membre.slug}) }}" target="_blank" title="Profil de {{ membre.display }}">
+										{{ membre.prenom|title }}
+									</a>
+								</td>
+								<td>
+									<span class="badge-grade">{{ membre.statutLong|trans }}</span>
+								</td>
+								<td>
+									{% if membre.site != '' and membre.site != null %}
+										<span class="text-muted"><i class="fa fa-map-marker" style="color: #3182ce; margin-right: 4px;"></i>{{ membre.site }}</span>
+									{% else %}
+										<span class="text-muted">-</span>
+									{% endif %}
+								</td>
+								<td>
+									<a href="mailto:{{ membre.email }}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px;">
+										<i class="fa fa-envelope-o" style="font-size: 13px;"></i> {{ membre.email }}
+									</a>
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
 	</div>
 </div>
-<script>
-	$(document).ready(function () {
-		$('.chgtlettreannuaire').click(function () {
-			$("#zone_data_annuaire").empty().load("{{ path('public_membres_annuaire_lettre') }}", {lettre: $(this).data
-			('lettre')});
-		});
-	});
 
-</script>

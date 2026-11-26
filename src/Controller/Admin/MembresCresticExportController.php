@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Classes\MyExcelWriter;
@@ -13,65 +15,59 @@ use Symfony\Component\Routing\Attribute\Route;
 class MembresCresticExportController extends AbstractController
 {
 
-    #[Route('/admin/membres/crestic/export', name: 'admin_membres_crestic_export')]
-    public function exportMembresCrestic(
-        MembresCresticRepository $membresCresticRepository,
-        MyExcelWriter            $myExcelWriter
-    ): StreamedResponse
+    public function __construct(private readonly \App\Repository\MembresCresticRepository $membresCresticRepository, private readonly \App\Classes\MyExcelWriter $myExcelWriter)
     {
-        $myExcelWriter->createSheet('Membres Crestic');
-
+    }
+    #[Route('/admin/membres/crestic/export', name: 'admin_membres_crestic_export')]
+    public function exportMembresCrestic(): StreamedResponse
+    {
+        $this->myExcelWriter->createSheet('Membres Crestic');
         /*Nom ; Prénom ; Status ; HDR ; Equipe ; idHal ; dateDépart ; ancienMembreCrestic ; email */
-        $myExcelWriter->writeCellName('A1', 'Nom');
-        $myExcelWriter->writeCellName('B1', 'Prénom');
-        $myExcelWriter->writeCellName('C1', 'Status');
-        $myExcelWriter->writeCellName('D1', 'HDR');
-        $myExcelWriter->writeCellName('E1', 'Equipe');
-        $myExcelWriter->writeCellName('F1', 'idHal');
-        $myExcelWriter->writeCellName('G1', 'dateDépart');
-        $myExcelWriter->writeCellName('H1', 'ancienMembreCrestic');
-        $myExcelWriter->writeCellName('I1', 'email');
-
-        $membres = $membresCresticRepository->findAllMembres();
+        $this->myExcelWriter->writeCellName('A1', 'Nom');
+        $this->myExcelWriter->writeCellName('B1', 'Prénom');
+        $this->myExcelWriter->writeCellName('C1', 'Status');
+        $this->myExcelWriter->writeCellName('D1', 'HDR');
+        $this->myExcelWriter->writeCellName('E1', 'Equipe');
+        $this->myExcelWriter->writeCellName('F1', 'idHal');
+        $this->myExcelWriter->writeCellName('G1', 'dateDépart');
+        $this->myExcelWriter->writeCellName('H1', 'ancienMembreCrestic');
+        $this->myExcelWriter->writeCellName('I1', 'email');
+        $membres = $this->membresCresticRepository->findAllMembres();
         $row = 2;
-
         foreach ($membres as $membre) {
             if ($membre->getEquipesHasMembres()->count() > 0) {
                 $equipes = $membre->getEquipesHasMembres();
-                foreach ($equipes as $equipeHasMembre) {
-                    $myExcelWriter->writeCellName('A' . $row, $membre->getNom());
-                    $myExcelWriter->writeCellName('B' . $row, $membre->getPrenom());
-                    $myExcelWriter->writeCellName('C' . $row, $membre->getStatus());
-                    $myExcelWriter->writeCellName('D' . $row, ($membre->getHdr() === true || $membre->getHdr() === 1) ? 'Oui' : 'Non');
-                    $myExcelWriter->writeCellName('E' . $row, $equipeHasMembre->getEquipe()->getNom());
-                    $myExcelWriter->writeCellName('F' . $row, $membre->getIdHal());
-                    $myExcelWriter->writeCellName('G' . $row, $membre->getDateDepart()?->format('d/m/Y'));
-                    $myExcelWriter->writeCellName('H' . $row, ($membre->getAncienMembresCrestic() === true || $membre->getAncienMembresCrestic() === 1) ? 'Oui' : 'Non');
-                    $myExcelWriter->writeCellName('I' . $row, $membre->getEmail());
-                    $row++;
+                foreach ($equipes as $equipe) {
+                    $this->myExcelWriter->writeCellName('A' . $row, $membre->getNom());
+                    $this->myExcelWriter->writeCellName('B' . $row, $membre->getPrenom());
+                    $this->myExcelWriter->writeCellName('C' . $row, $membre->getStatus());
+                    $this->myExcelWriter->writeCellName('D' . $row, ($membre->getHdr() === true || $membre->getHdr() === 1) ? 'Oui' : 'Non');
+                    $this->myExcelWriter->writeCellName('E' . $row, $equipe->getEquipe()->getNom());
+                    $this->myExcelWriter->writeCellName('F' . $row, $membre->getIdHal());
+                    $this->myExcelWriter->writeCellName('G' . $row, $membre->getDateDepart()?->format('d/m/Y'));
+                    $this->myExcelWriter->writeCellName('H' . $row, ($membre->getAncienMembresCrestic() === true || $membre->getAncienMembresCrestic() === 1) ? 'Oui' : 'Non');
+                    $this->myExcelWriter->writeCellName('I' . $row, $membre->getEmail());
+                    ++$row;
                 }
             } else {
-                $myExcelWriter->writeCellName('A' . $row, $membre->getNom());
-                $myExcelWriter->writeCellName('B' . $row, $membre->getPrenom());
-                $myExcelWriter->writeCellName('C' . $row, $membre->getStatus());
-                $myExcelWriter->writeCellName('D' . $row, ($membre->getHdr() === true || $membre->getHdr() === 1) ? 'Oui' : 'Non');
-                $myExcelWriter->writeCellName('E' . $row, '-');
-                $myExcelWriter->writeCellName('F' . $row, $membre->getIdHal());
-                $myExcelWriter->writeCellName('G' . $row, $membre->getDateDepart()?->format('d/m/Y'));
-                $myExcelWriter->writeCellName('H' . $row, ($membre->getAncienMembresCrestic() === true || $membre->getAncienMembresCrestic() === 1) ? 'Oui' : 'Non');
-                $myExcelWriter->writeCellName('I' . $row, $membre->getEmail());
-                $row++;
+                $this->myExcelWriter->writeCellName('A' . $row, $membre->getNom());
+                $this->myExcelWriter->writeCellName('B' . $row, $membre->getPrenom());
+                $this->myExcelWriter->writeCellName('C' . $row, $membre->getStatus());
+                $this->myExcelWriter->writeCellName('D' . $row, ($membre->getHdr() === true || $membre->getHdr() === 1) ? 'Oui' : 'Non');
+                $this->myExcelWriter->writeCellName('E' . $row, '-');
+                $this->myExcelWriter->writeCellName('F' . $row, $membre->getIdHal());
+                $this->myExcelWriter->writeCellName('G' . $row, $membre->getDateDepart()?->format('d/m/Y'));
+                $this->myExcelWriter->writeCellName('H' . $row, ($membre->getAncienMembresCrestic() === true || $membre->getAncienMembresCrestic() === 1) ? 'Oui' : 'Non');
+                $this->myExcelWriter->writeCellName('I' . $row, $membre->getEmail());
+                ++$row;
             }
 
         }
-
-
-        $writer = new Xlsx($myExcelWriter->getSpreadsheet());
+        $xlsx = new Xlsx($this->myExcelWriter->getSpreadsheet());
         $name = 'membres_crestic_' . date('Y-m-d_H-i-s');
-
         return new StreamedResponse(
-            static function () use ($writer) {
-                $writer->save('php://output');
+            static function () use ($xlsx): void {
+                $xlsx->save('php://output');
             },
             Response::HTTP_OK,
             [

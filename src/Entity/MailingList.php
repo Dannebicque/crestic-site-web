@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\MailingListRepository;
@@ -34,8 +36,6 @@ class MailingList
 
     /**
      * Obtient l'identifiant de la liste de diffusion.
-     *
-     * @return int|null
      */
     public function getId(): ?int
     {
@@ -44,8 +44,6 @@ class MailingList
 
     /**
      * Obtient le nom de la liste de diffusion.
-     *
-     * @return string|null
      */
     public function getNomlist(): ?string
     {
@@ -55,7 +53,6 @@ class MailingList
     /**
      * Définit le nom de la liste de diffusion.
      *
-     * @param string|null $nomlist
      *
      * @return $this
      */
@@ -79,14 +76,13 @@ class MailingList
     /**
      * Ajoute un membre à la liste de diffusion.
      *
-     * @param MembresCrestic $membreCresticId
      *
      * @return $this
      */
-    public function addMembreCresticId(MembresCrestic $membreCresticId): static
+    public function addMembreCresticId(MembresCrestic $membresCrestic): static
     {
-        if (!$this->MembreCrestic_id->contains($membreCresticId)) {
-            $this->MembreCrestic_id->add($membreCresticId);
+        if (!$this->MembreCrestic_id->contains($membresCrestic)) {
+            $this->MembreCrestic_id->add($membresCrestic);
         }
 
         return $this;
@@ -95,13 +91,12 @@ class MailingList
     /**
      * Supprime un membre de la liste de diffusion.
      *
-     * @param MembresCrestic $membreCresticId
      *
      * @return $this
      */
-    public function removeMembreCresticId(MembresCrestic $membreCresticId): static
+    public function removeMembreCresticId(MembresCrestic $membresCrestic): static
     {
-        $this->MembreCrestic_id->removeElement($membreCresticId);
+        $this->MembreCrestic_id->removeElement($membresCrestic);
 
         return $this;
     }

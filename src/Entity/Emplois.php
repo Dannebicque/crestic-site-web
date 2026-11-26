@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\EmploisRepository;
@@ -16,37 +18,36 @@ use Vich\UploaderBundle\Mapping\Annotation as Vich;
  */
 #[ORM\Entity(repositoryClass: EmploisRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table]
 class Emplois implements Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    #[ORM\Column(name: 'titre', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'titre', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $titre = null;
 
-    #[ORM\Column(name: 'resume', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'resume', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $resume = null;
 
-    #[ORM\Column(name: 'description', type: 'text', nullable: true)]
+    #[ORM\Column(name: 'description', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $description = null;
 
-    #[ORM\Column(name: 'debut', type: 'date', nullable: true)]
+    #[ORM\Column(name: 'debut', type: \Doctrine\DBAL\Types\Types::DATE_MUTABLE, nullable: true)]
     private ?DateTime $debut;
 
 
-    #[ORM\Column(name: 'duree', type: 'string', length: 100, nullable: true)]
+    #[ORM\Column(name: 'duree', type: \Doctrine\DBAL\Types\Types::STRING, length: 100, nullable: true)]
     private ?string $duree = null;
 
-    #[ORM\Column(name: 'pourvue', type: 'boolean', nullable: true)]
+    #[ORM\Column(name: 'pourvue', type: \Doctrine\DBAL\Types\Types::BOOLEAN, nullable: true)]
     private bool $pourvue = false;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $created;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $updated;
 
     /**
@@ -59,15 +60,18 @@ class Emplois implements Stringable
     private $pdfFile = '';
 
 
-    #[ORM\Column(name: 'pdf', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'pdf', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $pdf = null;
 
 
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic', fetch: 'EAGER', inversedBy: 'emplois')]
-    private ?MembresCrestic $contact = null;
+    private ?MembresCrestic $membresCrestic = null;
 
     #[ORM\ManyToOne(targetEntity: 'Projets', fetch: 'EAGER', inversedBy: 'emplois')]
-    private ?Projets $projet = null;
+    private ?Projets $projets = null;
+
+    #[ORM\Column(length: 20)]
+    private ?string $typeEmploi = 'emploi';
 
     public function __construct()
     {
@@ -86,7 +90,7 @@ class Emplois implements Stringable
      *
      * @return string
      */
-    public function getTitre()
+    public function getTitre(): ?string
     {
         return $this->titre;
     }
@@ -95,10 +99,8 @@ class Emplois implements Stringable
      * Set titre
      *
      * @param string $titre
-     *
-     * @return Emplois
      */
-    public function setTitre($titre)
+    public function setTitre(?string $titre): static
     {
         $this->titre = $titre;
 
@@ -107,16 +109,14 @@ class Emplois implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
 
     #[ORM\PreUpdate]
-    public function preUpdate()
+    public function preUpdate(): void
     {
         $this->updated = new DateTime();
     }
@@ -126,7 +126,7 @@ class Emplois implements Stringable
      *
      * @return string
      */
-    public function getResume()
+    public function getResume(): ?string
     {
         return $this->resume;
     }
@@ -135,10 +135,8 @@ class Emplois implements Stringable
      * Set resume
      *
      * @param string $resume
-     *
-     * @return Emplois
      */
-    public function setResume($resume)
+    public function setResume(?string $resume): static
     {
         $this->resume = $resume;
 
@@ -150,7 +148,7 @@ class Emplois implements Stringable
      *
      * @return string
      */
-    public function getDescription()
+    public function getDescription(): ?string
     {
         return $this->description;
     }
@@ -159,10 +157,8 @@ class Emplois implements Stringable
      * Set description
      *
      * @param string $description
-     *
-     * @return Emplois
      */
-    public function setDescription($description)
+    public function setDescription(?string $description): static
     {
         $this->description = $description;
 
@@ -174,7 +170,7 @@ class Emplois implements Stringable
      *
      * @return \DateTime
      */
-    public function getDebut()
+    public function getDebut(): ?\DateTime
     {
         return $this->debut;
     }
@@ -183,10 +179,8 @@ class Emplois implements Stringable
      * Set debut
      *
      * @param \DateTime $debut
-     *
-     * @return Emplois
      */
-    public function setDebut($debut)
+    public function setDebut(?\DateTime $debut): static
     {
         $this->debut = $debut;
 
@@ -198,7 +192,7 @@ class Emplois implements Stringable
      *
      * @return string
      */
-    public function getDuree()
+    public function getDuree(): ?string
     {
         return $this->duree;
     }
@@ -207,10 +201,8 @@ class Emplois implements Stringable
      * Set duree
      *
      * @param string $duree
-     *
-     * @return Emplois
      */
-    public function setDuree($duree)
+    public function setDuree(?string $duree): static
     {
         $this->duree = $duree;
 
@@ -222,7 +214,7 @@ class Emplois implements Stringable
      *
      * @return \DateTime
      */
-    public function getCreated()
+    public function getCreated(): ?\DateTime
     {
         return $this->created;
     }
@@ -231,10 +223,8 @@ class Emplois implements Stringable
      * Set created
      *
      * @param \DateTime $created
-     *
-     * @return Emplois
      */
-    public function setCreated($created)
+    public function setCreated(?\DateTime $created): static
     {
         $this->created = $created;
 
@@ -246,7 +236,7 @@ class Emplois implements Stringable
      *
      * @return \DateTime
      */
-    public function getUpdated()
+    public function getUpdated(): ?\DateTime
     {
         return $this->updated;
     }
@@ -255,10 +245,8 @@ class Emplois implements Stringable
      * Set updated
      *
      * @param \DateTime $updated
-     *
-     * @return Emplois
      */
-    public function setUpdated($updated)
+    public function setUpdated(?\DateTime $updated): static
     {
         $this->updated = $updated;
 
@@ -279,14 +267,12 @@ class Emplois implements Stringable
      * bundle's configuration parameter 'inject_on_load' is set to 'true' this setter
      * must be able to accept an instance of 'File' as the bundle will inject one here
      * during Doctrine hydration.
-     *
-     * @param File|\Symfony\Component\HttpFoundation\File\UploadedFile $image
      */
-    public function setPdfFile(File|UploadedFile $image = null)
+    public function setPdfFile(File|UploadedFile $image = null): void
     {
         $this->pdfFile = $image;
 
-        if ($image) {
+        if ($image instanceof \Symfony\Component\HttpFoundation\File\File) {
             // It is required that at least one field changes if you are using doctrine
             // otherwise the event listeners won't be called and the file is lost
             $this->updated = new DateTime('now');
@@ -298,7 +284,7 @@ class Emplois implements Stringable
      *
      * @return string
      */
-    public function getPdf()
+    public function getPdf(): ?string
     {
         return $this->pdf;
     }
@@ -307,10 +293,8 @@ class Emplois implements Stringable
      * Set pdf
      *
      * @param string $pdf
-     *
-     * @return Emplois
      */
-    public function setPdf($pdf)
+    public function setPdf(?string $pdf): static
     {
         $this->pdf = $pdf;
 
@@ -324,18 +308,16 @@ class Emplois implements Stringable
      */
     public function getProjet()
     {
-        return $this->projet;
+        return $this->projets;
     }
 
     /**
      * Set contact
      *
-     *
-     * @return Emplois
      */
-    public function setProjet(Projets $projet = null)
+    public function setProjet(Projets $projets = null): static
     {
-        $this->projet = $projet;
+        $this->projets = $projets;
 
         return $this;
     }
@@ -347,28 +329,24 @@ class Emplois implements Stringable
      */
     public function getContact()
     {
-        return $this->contact;
+        return $this->membresCrestic;
     }
 
     /**
      * Set contact
      *
-     *
-     * @return Emplois
      */
-    public function setContact(MembresCrestic $contact = null)
+    public function setContact(MembresCrestic $membresCrestic = null): static
     {
-        $this->contact = $contact;
+        $this->membresCrestic = $membresCrestic;
 
         return $this;
     }
 
     /**
      * Get pourvue
-     *
-     * @return boolean
      */
-    public function getPourvue()
+    public function getPourvue(): bool
     {
         return $this->pourvue;
     }
@@ -376,13 +354,23 @@ class Emplois implements Stringable
     /**
      * Set pourvue
      *
-     * @param boolean $pourvue
      *
-     * @return Emplois
      */
-    public function setPourvue($pourvue)
+    public function setPourvue(bool $pourvue): static
     {
         $this->pourvue = $pourvue;
+
+        return $this;
+    }
+
+    public function getTypeEmploi(): ?string
+    {
+        return $this->typeEmploi;
+    }
+
+    public function setTypeEmploi(string $typeEmploi): static
+    {
+        $this->typeEmploi = $typeEmploi;
 
         return $this;
     }

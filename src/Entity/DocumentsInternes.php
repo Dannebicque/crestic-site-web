@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\DocumentsInternesRepository;
@@ -24,7 +26,8 @@ class DocumentsInternes
     private ?\DateTimeInterface $created = null;
 
     #[ORM\ManyToOne(inversedBy: 'documentsInternes')]
-    private ?CategorieDocument $categorie = null;
+    #[ORM\JoinColumn(name: 'categorie_id', referencedColumnName: 'id')]
+    private ?CategorieDocument $categorieDocument = null;
 
     public function getId(): ?int
     {
@@ -74,12 +77,12 @@ class DocumentsInternes
 
     public function getCategorie(): ?CategorieDocument
     {
-        return $this->categorie;
+        return $this->categorieDocument;
     }
 
-    public function setCategorie(?CategorieDocument $categorie): self
+    public function setCategorie(?CategorieDocument $categorieDocument): self
     {
-        $this->categorie = $categorie;
+        $this->categorieDocument = $categorieDocument;
 
         return $this;
     }

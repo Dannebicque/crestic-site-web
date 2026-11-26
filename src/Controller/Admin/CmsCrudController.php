@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Admin;
 
 use App\Entity\Cms;
@@ -38,7 +40,10 @@ class CmsCrudController extends AbstractCrudController
         return [
             TextField::new('titre', 'Titre de la page'),
             TextField::new('slug', 'Slug'),
-            TextEditorField::new('texte', 'Texte')->setFormType(CKEditorType::class)->hideOnIndex()->setNumOfRows(30)
+            TextEditorField::new('texte', 'Texte')
+                ->hideOnIndex()
+                ->setNumOfRows(30)
+                ->setTrixEditorConfig([])
         ];
     }
 

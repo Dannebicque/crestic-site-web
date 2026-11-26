@@ -1,10 +1,12 @@
 <?php
+
+declare(strict_types=1);
+
 // Copyright (c) 2020. | David Annebicque | IUT de Troyes  - All Rights Reserved
 // @file /Users/davidannebicque/htdocs/intranetV3/src/Event/CASAuthenticationFailureEvent.php
 // @author davidannebicque
 // @project intranetV3
 // @lastUpdate 05/07/2020 08:09
-
 namespace App\Event;
 
 use Symfony\Component\HttpFoundation\Request;
@@ -14,7 +16,7 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class CASAuthenticationFailureEvent extends Event
 {
-    public function __construct(private readonly Request $request, private readonly AuthenticationException $exception, private Response $response)
+    public function __construct(private readonly Request $request, private readonly AuthenticationException $authenticationException, private Response $response)
     {
     }
 
@@ -35,11 +37,11 @@ class CASAuthenticationFailureEvent extends Event
 
     public function getException(): AuthenticationException
     {
-        return $this->exception;
+        return $this->authenticationException;
     }
 
     public function getExceptionType(): string
     {
-        return $this->exception::class;
+        return $this->authenticationException::class;
     }
 }

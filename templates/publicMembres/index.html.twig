@@ -1,79 +1,209 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}CReSTIC | {{ 'membres.crestic'|trans }}{% endblock %}
+
+
+
+
 {% block content %}
-	<div class="row">
-		<div class="col-sm-12">
-			<div class="heading mb20">
-				<h2>
-					{{ 'membres.crestic'|trans }}
-				</h2>
-				<br /><br />
+    <div class="directory-container">
+        <!-- Modern Header -->
+        <div class="directory-header-card">
+            <h1 class="directory-title">{{ 'membres.crestic'|trans }}</h1>
+        </div>
 
-				<ul class="nav nav-tabs nav-justified " role="tablist">
-					<li class="active"><a href="#liste" role="tab" data-toggle="tab">{{ 'visiteur.liste.title'|trans }}</a></li>
-					<li><a href="#annuaire" role="tab" data-toggle="tab">{{ 'visiteur.annuaire.title'|trans }}</a></li>
-					<li ><a href="#trombi" role="tab" data-toggle="tab">{{ 'visiteur.trombinoscope.title'|trans }}</a></li>
-				</ul>
-				<div class="tab-content tab-default">
-					<div class="tab-pane " id="trombi">
-						<div class="row" id="zone_data">
+        <!-- Sleek Pill Tabs -->
+        <ul class="nav nav-tabs directory-tabs" role="tablist">
+            <li class="active"><a href="#liste" role="tab" data-toggle="tab">{{ 'visiteur.liste.title'|trans }}</a></li>
+            <li><a href="#annuaire" role="tab" data-toggle="tab">{{ 'visiteur.annuaire.title'|trans }}</a></li>
+            <li><a href="#trombi" role="tab" data-toggle="tab">{{ 'visiteur.trombinoscope.title'|trans }}</a></li>
+        </ul>
 
-						</div>
-					</div>
+        <!-- Tab Panes -->
+        <div class="tab-content tab-default">
+            <div class="tab-pane in active" id="liste">
+                <!-- Search box inside tab -->
+                <div class="search-container">
+                    <div class="search-input-wrapper">
+                        <input type="text" class="search-input member-search-input" placeholder="Rechercher par nom, prénom ou statut..." autocomplete="off">
+                        <span class="fa fa-search search-icon"></span>
+                        <button class="search-clear" type="button"><span class="fa fa-times-circle"></span></button>
+                    </div>
+                </div>
+                <div class="row" id="zone_data_liste"></div>
+            </div>
 
-					<div class="tab-pane" id="annuaire">
-						<div class="row" id="zone_data_annuaire">
+            <div class="tab-pane" id="annuaire">
+                <!-- Search box inside tab -->
+                <div class="search-container">
+                    <div class="search-input-wrapper">
+                        <input type="text" class="search-input member-search-input" placeholder="Rechercher par nom, prénom ou statut..." autocomplete="off">
+                        <span class="fa fa-search search-icon"></span>
+                        <button class="search-clear" type="button"><span class="fa fa-times-circle"></span></button>
+                    </div>
+                </div>
+                <div class="row" id="zone_data_annuaire"></div>
+            </div>
 
-						</div>
-					</div>
-
-					<div class="tab-pane in active" id="liste">
-						<div class="row" id="zone_data_liste">
-
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-
+            <div class="tab-pane" id="trombi">
+                <!-- Search box inside tab -->
+                <div class="search-container">
+                    <div class="search-input-wrapper">
+                        <input type="text" class="search-input member-search-input" placeholder="Rechercher par nom, prénom ou statut..." autocomplete="off">
+                        <span class="fa fa-search search-icon"></span>
+                        <button class="search-clear" type="button"><span class="fa fa-times-circle"></span></button>
+                    </div>
+                </div>
+                <div class="row" id="zone_data"></div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
-
 
 {% block javascripts %}
-	<script>
-		$(document).ready(function () {
-			$("#zone_data").empty().load("{{ path('public_membres_trombi_lettre') }}", {lettre: 'tous'});
-			$("#zone_data_annuaire").empty().load("{{ path('public_membres_annuaire_lettre') }}", {lettre:
-				'tous'});
-			$("#zone_data_liste").empty().load("{{ path('public_membres_liste') }}");
+    <script>
+        $(document).ready(function () {
+            // Initial load of all three tabs
+            loadTabContent("#zone_data_liste", "{{ path('public_membres_liste') }}");
+            loadTabContent("#zone_data_annuaire", "{{ path('public_membres_annuaire_lettre') }}", {lettre: 'tous'});
+            loadTabContent("#zone_data", "{{ path('public_membres_trombi_lettre') }}", {lettre: 'tous'});
 
-			$('.chgtlettre').click(function(){
-				/*$("#zone_data").empty().load("{{ path('public_membres_trombi_lettre') }}", {lettre: $(this).data('lettre')});*/
+            // Unified AJAX load helper with loading fade-out and post-load search filtering
+            function loadTabContent(containerId, url, data) {
+                var $pane = $(containerId).closest('.tab-pane');
+                $pane.addClass('loading');
+                
+                // Show global page loader if defined
+                if ($('#load-page').length) {
+                    $('#load-page').show();
+                }
 
-                $.ajax({
-                    url: "{{ path('public_membres_trombi_lettre') }}",
-                    type: "POST",
-                    data: {lettre: $(this).data('lettre')},
-                    dataType: "Html",
-					beforeSend: function(){
-                        $('#load-page').show();
-                    },
-                    success: function (data) {
-                        // hide loading
-                        $("#zone_data").empty().html(data);
-                    },
-                    complete: function(){
+                $(containerId).load(url, data, function() {
+                    $pane.removeClass('loading');
+                    if ($('#load-page').length) {
                         $('#load-page').hide();
                     }
+                    // Apply current search query filter for this specific tab
+                    var tabId = $pane.attr('id');
+                    applySearchFilter(tabId);
                 });
+            }
 
-			});
+            // Event Delegation for letter selection in Trombi tab
+            $(document).on('click', '.chgtlettre', function(e) {
+                e.preventDefault();
+                var lettre = $(this).data('lettre');
+                loadTabContent("#zone_data", "{{ path('public_membres_trombi_lettre') }}", {lettre: lettre});
+            });
 
-			$('.chgtlettreannuaire').click(function(){
-				$("#zone_data_annuaire").empty().load("{{ path('public_membres_annuaire_lettre') }}", {lettre: $(this).data
-				('lettre')});
-			});
-		});
-	</script>
+            // Event Delegation for letter selection in Alphabetical List tab
+            $(document).on('click', '.chgtlettreannuaire', function(e) {
+                e.preventDefault();
+                var lettre = $(this).data('lettre');
+                loadTabContent("#zone_data_annuaire", "{{ path('public_membres_annuaire_lettre') }}", {lettre: lettre});
+            });
+
+            // Handle Clear Search button per tab
+            $(document).on('click', '.search-clear', function() {
+                var $wrapper = $(this).closest('.search-input-wrapper');
+                var $input = $wrapper.find('.member-search-input');
+                $input.val('').trigger('input').focus();
+            });
+
+            // Handle typing search per tab
+            $(document).on('input', '.member-search-input', function() {
+                var $input = $(this);
+                var query = $input.val().toLowerCase().trim();
+                var $clearBtn = $input.siblings('.search-clear');
+                var tabId = $input.closest('.tab-pane').attr('id');
+                
+                // Toggle clear button visibility
+                if (query.length > 0) {
+                    $clearBtn.show();
+                } else {
+                    $clearBtn.hide();
+                }
+
+                applySearchFilter(tabId);
+            });
+
+            // Client-Side Search Filter logic per tab
+            function applySearchFilter(tabId) {
+                var $pane = $('#' + tabId);
+                var $input = $pane.find('.member-search-input');
+                var query = $input.val() ? $input.val().toLowerCase().trim() : '';
+
+                if (tabId === 'trombi') {
+                    var $items = $('#zone_data .trombi-col');
+                    if (query === '') {
+                        $items.show();
+                    } else {
+                        $items.each(function() {
+                            var name = $(this).find('.trombi-member-name').text().toLowerCase();
+                            var grade = $(this).find('.trombi-member-grade').text().toLowerCase();
+                            if (name.indexOf(query) !== -1 || grade.indexOf(query) !== -1) {
+                                $(this).show();
+                            } else {
+                                $(this).hide();
+                            }
+                        });
+                    }
+                } else if (tabId === 'annuaire') {
+                    var $rows = $('#zone_data_annuaire table tbody tr');
+                    if (query === '') {
+                        $rows.show();
+                    } else {
+                        $rows.each(function() {
+                            if ($(this).find('td').length === 0) return; // skip header tr if present
+                            var text = $(this).text().toLowerCase();
+                            if (text.indexOf(query) !== -1) {
+                                $(this).show();
+                            } else {
+                                $(this).hide();
+                            }
+                        });
+                    }
+                } else if (tabId === 'liste') {
+                    var $rows = $('#zone_data_liste table tbody tr');
+                    var $cards = $('#zone_data_liste .directory-card');
+                    
+                    if (query === '') {
+                        $rows.show();
+                        $cards.show();
+                    } else {
+                        // First, filter table rows
+                        $rows.each(function() {
+                            if ($(this).find('td').length === 0) return;
+                            var text = $(this).text().toLowerCase();
+                            if (text.indexOf(query) !== -1) {
+                                $(this).show();
+                            } else {
+                                $(this).hide();
+                            }
+                        });
+
+                        // Second, hide entire cards if they have zero visible matching rows
+                        $cards.each(function() {
+                            var visibleRows = $(this).find('table tbody tr:visible').filter(function() {
+                                return $(this).find('td').length > 0;
+							}).length;
+
+                            if (visibleRows === 0) {
+                                $(this).hide();
+                            } else {
+                                $(this).show();
+                            }
+                        });
+                    }
+                }
+            }
+
+            // Re-apply search filter when tabs are switched
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                var tabId = $(this).attr('href').substring(1);
+                applySearchFilter(tabId);
+            });
+        });
+    </script>
 {% endblock %}
+

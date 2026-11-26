@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Visiteur;
 
 use App\Entity\Plateformes;
@@ -12,23 +14,22 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route(path: '/plateformes', priority: 2)]
+#[Route(priority: 2)]
 class PublicPlateformesController extends AbstractController
 {
-    public function __construct(private readonly ManagerRegistry $managerRegistry)
+    public function __construct(private readonly ManagerRegistry $managerRegistry, private readonly \App\Repository\CmsRepository $cmsRepository)
     {
     }
 
-    #[Route(path: '/', name: 'public_plateformes_index')]
-    public function index(CmsRepository $cmsRepository): Response
+    #[Route(path: '/plateformes/', name: 'public_plateformes_index')]
+    public function index(): Response
     {
-
         return $this->render('publicPlateformes/index.html.twig', [
-            'page' => $cmsRepository->findOneBy(['slug' => 'plateforme'])
+            'page' => $this->cmsRepository->findOneBy(['slug' => 'plateforme'])
         ]);
     }
 
-    #[Route(path: '/{slug}', name: 'public_plateformes_profil')]
+    #[Route(path: '/plateformes/{slug}', name: 'public_plateformes_profil')]
     public function profil($slug): Response
     {
         $plateforme = $this->managerRegistry->getRepository(Plateformes::class)->findOneBy(['slug' => $slug]);

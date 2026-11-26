@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\SliderRepository;
@@ -20,15 +22,14 @@ use Vich\UploaderBundle\Mapping\Annotation as Vich;
  */
 #[ORM\Entity(repositoryClass: SliderRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table]
 class Slider implements Stringable
 {
-    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private int $id;
 
-    #[ORM\Column(name: 'image', type: 'string', length: 100)]
+    #[ORM\Column(name: 'image', type: \Doctrine\DBAL\Types\Types::STRING, length: 100)]
     private string $image = 'noimage.png';
 
     /**
@@ -38,33 +39,33 @@ class Slider implements Stringable
      */
     private ?File $imageFile = null;
 
-    #[ORM\Column(name: 'url', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'url', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $url = null;
 
-    #[ORM\Column(name: 'titre', type: 'string', length: 100)]
+    #[ORM\Column(name: 'titre', type: \Doctrine\DBAL\Types\Types::STRING, length: 100)]
     private ?string $titre = null;
 
-    #[ORM\Column(name: 'texte', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'texte', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $texte = null;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $created = null;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $updated = null;
 
-    #[ORM\OneToMany(targetEntity: 'EquipesHasSliders', mappedBy: 'slider', cascade: ['persist'])]
+    #[ORM\OneToMany(mappedBy: 'slider', targetEntity: 'EquipesHasSliders', cascade: ['persist'])]
     private Collection $equipes;
 
-    #[ORM\OneToMany(targetEntity: 'ProjetsHasSliders', mappedBy: 'slider', cascade: ['persist'])]
+    #[ORM\OneToMany(mappedBy: 'slider', targetEntity: 'ProjetsHasSliders', cascade: ['persist'])]
     private Collection $projets;
 
-    #[ORM\OneToMany(targetEntity: 'PlateformesHasSliders', mappedBy: 'slider', cascade: ['persist'])]
+    #[ORM\OneToMany(mappedBy: 'slider', targetEntity: 'PlateformesHasSliders', cascade: ['persist'])]
     private Collection $plateformes;
 
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic')]
     #[ORM\OrderBy(['nom' => 'ASC'])]
-    private ?MembresCrestic $auteur = null;
+    private ?MembresCrestic $membresCrestic = null;
 
     public function __construct()
     {
@@ -85,7 +86,7 @@ class Slider implements Stringable
      *
      * @return string
      */
-    public function getTitre()
+    public function getTitre(): ?string
     {
         return $this->titre;
     }
@@ -94,10 +95,8 @@ class Slider implements Stringable
      * Set titre
      *
      * @param string $titre
-     *
-     * @return Slider
      */
-    public function setTitre($titre)
+    public function setTitre(?string $titre): static
     {
         $this->titre = $titre;
 
@@ -106,20 +105,16 @@ class Slider implements Stringable
 
     /**
      * Get id
-     *
-     * @return integer
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
 
     /**
      * Get image
-     *
-     * @return string
      */
-    public function getImage()
+    public function getImage(): string
     {
         return $this->image;
     }
@@ -127,11 +122,9 @@ class Slider implements Stringable
     /**
      * Set image
      *
-     * @param string $image
      *
-     * @return Slider
      */
-    public function setImage($image)
+    public function setImage(string $image): static
     {
         $this->image = $image;
 
@@ -143,7 +136,7 @@ class Slider implements Stringable
      *
      * @return string
      */
-    public function getUrl()
+    public function getUrl(): ?string
     {
         return $this->url;
     }
@@ -152,10 +145,8 @@ class Slider implements Stringable
      * Set url
      *
      * @param string $url
-     *
-     * @return Slider
      */
-    public function setUrl($url)
+    public function setUrl(?string $url): static
     {
         $this->url = $url;
 
@@ -167,7 +158,7 @@ class Slider implements Stringable
      *
      * @return string
      */
-    public function getTexte()
+    public function getTexte(): ?string
     {
         return $this->texte;
     }
@@ -176,10 +167,8 @@ class Slider implements Stringable
      * Set texte
      *
      * @param string $texte
-     *
-     * @return Slider
      */
-    public function setTexte($texte)
+    public function setTexte(?string $texte): static
     {
         $this->texte = $texte;
 
@@ -189,7 +178,7 @@ class Slider implements Stringable
     /**
      * @return File
      */
-    public function getImageFile()
+    public function getImageFile(): ?\Symfony\Component\HttpFoundation\File\File
     {
         return $this->imageFile;
     }
@@ -200,14 +189,12 @@ class Slider implements Stringable
      * bundle's configuration parameter 'inject_on_load' is set to 'true' this setter
      * must be able to accept an instance of 'File' as the bundle will inject one here
      * during Doctrine hydration.
-     *
-     * @param File|\Symfony\Component\HttpFoundation\File\UploadedFile $image
      */
-    public function setImageFile(File|UploadedFile $image = null)
+    public function setImageFile(File|UploadedFile $image = null): void
     {
         $this->imageFile = $image;
 
-        if ($image) {
+        if ($image instanceof \Symfony\Component\HttpFoundation\File\File) {
             // It is required that at least one field changes if you are using doctrine
             // otherwise the event listeners won't be called and the file is lost
             $this->setUpdated(new DateTime('now'));
@@ -219,7 +206,7 @@ class Slider implements Stringable
      *
      * @return \DateTime
      */
-    public function getCreated()
+    public function getCreated(): ?\DateTime
     {
         return $this->created;
     }
@@ -228,10 +215,8 @@ class Slider implements Stringable
      * Set created
      *
      * @param \DateTime $created
-     *
-     * @return Slider
      */
-    public function setCreated($created)
+    public function setCreated(?\DateTime $created): static
     {
         $this->created = $created;
 
@@ -243,7 +228,7 @@ class Slider implements Stringable
      *
      * @return \DateTime
      */
-    public function getUpdated()
+    public function getUpdated(): ?\DateTime
     {
         return $this->updated;
     }
@@ -252,10 +237,8 @@ class Slider implements Stringable
      * Set updated
      *
      * @param \DateTime $updated
-     *
-     * @return Slider
      */
-    public function setUpdated($updated)
+    public function setUpdated(?\DateTime $updated): static
     {
         $this->updated = $updated;
 
@@ -265,12 +248,10 @@ class Slider implements Stringable
     /**
      * Add equipe
      *
-     *
-     * @return Slider
      */
-    public function addEquipe(EquipesHasSliders $equipe)
+    public function addEquipe(EquipesHasSliders $equipesHasSliders): static
     {
-        $this->equipes[] = $equipe;
+        $this->equipes[] = $equipesHasSliders;
 
         return $this;
     }
@@ -278,17 +259,15 @@ class Slider implements Stringable
     /**
      * Remove projet
      */
-    public function removeEquipe(EquipesHasSliders $equipe)
+    public function removeEquipe(EquipesHasSliders $equipesHasSliders): void
     {
-        $this->equipes->removeElement($equipe);
+        $this->equipes->removeElement($equipesHasSliders);
     }
 
     /**
      * Get equipes
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getEquipes()
+    public function getEquipes(): \Doctrine\Common\Collections\Collection
     {
         return $this->equipes;
     }
@@ -296,12 +275,10 @@ class Slider implements Stringable
     /**
      * Add projet
      *
-     *
-     * @return Slider
      */
-    public function addProjet(ProjetsHasSliders $projet)
+    public function addProjet(ProjetsHasSliders $projetsHasSliders): static
     {
-        $this->projets[] = $projet;
+        $this->projets[] = $projetsHasSliders;
 
         return $this;
     }
@@ -309,17 +286,15 @@ class Slider implements Stringable
     /**
      * Remove projet
      */
-    public function removeProjet(ProjetsHasSliders $projet)
+    public function removeProjet(ProjetsHasSliders $projetsHasSliders): void
     {
-        $this->projets->removeElement($projet);
+        $this->projets->removeElement($projetsHasSliders);
     }
 
     /**
      * Get projets
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getProjets()
+    public function getProjets(): \Doctrine\Common\Collections\Collection
     {
         return $this->projets;
     }
@@ -327,12 +302,10 @@ class Slider implements Stringable
     /**
      * Add plateforme
      *
-     *
-     * @return Slider
      */
-    public function addPlateforme(PlateformesHasSliders $plateforme)
+    public function addPlateforme(PlateformesHasSliders $plateformesHasSliders): static
     {
-        $this->plateformes[] = $plateforme;
+        $this->plateformes[] = $plateformesHasSliders;
 
         return $this;
     }
@@ -340,17 +313,15 @@ class Slider implements Stringable
     /**
      * Remove projet
      */
-    public function removePlateforme(PlateformesHasSliders $plateforme)
+    public function removePlateforme(PlateformesHasSliders $plateformesHasSliders): void
     {
-        $this->plateformes->removeElement($plateforme);
+        $this->plateformes->removeElement($plateformesHasSliders);
     }
 
     /**
      * Get projets
-     *
-     * @return \Doctrine\Common\Collections\Collection
      */
-    public function getPlateformes()
+    public function getPlateformes(): \Doctrine\Common\Collections\Collection
     {
         return $this->plateformes;
     }
@@ -362,18 +333,16 @@ class Slider implements Stringable
      */
     public function getAuteur()
     {
-        return $this->auteur;
+        return $this->membresCrestic;
     }
 
     /**
      * Set auteur
      *
-     *
-     * @return Slider
      */
-    public function setAuteur(MembresCrestic $auteur = null)
+    public function setAuteur(MembresCrestic $membresCrestic = null): static
     {
-        $this->auteur = $auteur;
+        $this->membresCrestic = $membresCrestic;
 
         return $this;
     }
