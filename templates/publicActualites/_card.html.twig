@@ -1,0 +1,50 @@
+<article class="news-card">
+    <div class="news-card-body">
+        <div class="news-date-badge">
+            <div class="news-date-day">{{ actualite.dateactu|date('d') }}</div>
+            <div class="news-date-month">{{ actualite.dateactu|date('M Y') }}</div>
+        </div>
+
+        <div class="news-content">
+            <div class="news-badges">
+                <span class="news-badge">{{ actualite.categorie == 'interne' ? 'Interne' : 'Actualité' }}</span>
+                {% if actualite.isPdf %}
+                    <span class="news-badge news-badge-accent"><span class="fa fa-file-pdf-o"></span> PDF</span>
+                {% endif %}
+                {% if actualite.image != '' and actualite.image != 'noimage.png' and not actualite.isPdf %}
+                    <span class="news-badge news-badge-soft"><span class="fa fa-image"></span> Illustration</span>
+                {% endif %}
+            </div>
+
+            <h2 class="news-card-title">
+                <a href="{{ path('public_actualites_show', {slug: actualite.slug}) }}" class="news-card-link">
+                    {{ actualite.titre }}
+                </a>
+            </h2>
+
+            <div class="news-card-excerpt">
+                {{ actualite.message|striptags|slice(0, 260) }}{% if actualite.message|length > 260 %}...{% endif %}
+            </div>
+
+            <div class="news-card-actions">
+                <a href="{{ path('public_actualites_show', {slug: actualite.slug}) }}" class="btn btn-primary btn-sm">
+                    <span class="fa fa-book"></span> Lire la suite
+                </a>
+
+                {% if actualite.isPdf %}
+                    <a href="{{ asset('uploads/actualites/'~actualite.image) }}" target="_blank" class="btn btn-default btn-sm">
+                        <span class="fa fa-download"></span> Télécharger
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if actualite.image != '' and actualite.image != 'noimage.png' and not actualite.isPdf %}
+            <div class="news-media">
+                <a href="{{ path('public_actualites_show', {slug: actualite.slug}) }}">
+                    <img class="img-responsive" src="{{ asset('uploads/actualites/'~actualite.image) }}" alt="{{ actualite.titre }}">
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</article>

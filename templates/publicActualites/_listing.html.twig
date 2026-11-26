@@ -1,0 +1,81 @@
+<div class="news-page">
+    <div class="news-hero-card">
+        <div class="news-hero-content">
+            <div class="news-eyebrow">{{ eyebrow }}</div>
+            <h1 class="news-title">{{ title|trans }}</h1>
+            <p class="news-lead">{{ intro }}</p>
+        </div>
+    </div>
+
+    <div class="news-toolbar">
+        <form method="get"
+              action="{{ path(routeName) }}"
+              class="news-search-form"
+              data-controller="news-search"
+              data-news-search-target="form"
+              data-news-search-delay-value="250">
+            <input type="hidden" name="page" value="1" data-news-search-target="page">
+            <div class="search-container">
+                <div class="search-input-wrapper">
+                    <input type="search"
+                           name="q"
+                           value="{{ search }}"
+                           class="search-input news-search-input"
+                           placeholder="Rechercher une actualité..."
+                           autocomplete="off"
+                           data-news-search-target="input"
+                           data-action="input->news-search#queueSubmit">
+                    <span class="fa fa-search search-icon"></span>
+                    <button type="button"
+                            class="search-clear{% if search is empty %} d-none{% endif %}"
+                            data-news-search-target="clear"
+                            data-action="click->news-search#clear">
+                        <span class="fa fa-times-circle"></span>
+                    </button>
+                </div>
+            </div>
+            <div class="news-toolbar-meta">
+                <span class="news-count">{{ totalItems }} résultat(s)</span>
+                {% if search is not empty %}
+                    <span class="news-filter-chip">Recherche : "{{ search }}"</span>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    {% if actualites is not empty %}
+        <div class="news-list">
+            {% for actualite in actualites %}
+                {% include 'publicActualites/_card.html.twig' with { actualite: actualite } only %}
+            {% endfor %}
+        </div>
+
+        {% if totalPages > 1 %}
+            <nav class="news-pagination-wrap" aria-label="Pagination des actualités">
+                <ul class="pagination news-pagination">
+                    <li class="{% if page == 1 %}disabled{% endif %}">
+                        <a href="{{ path(routeName, {page: page > 1 ? page - 1 : 1, q: search}) }}" aria-label="Précédent">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% for current in 1..totalPages %}
+                        <li class="{% if current == page %}active{% endif %}">
+                            <a href="{{ path(routeName, {page: current, q: search}) }}">{{ current }}</a>
+                        </li>
+                    {% endfor %}
+                    <li class="{% if page == totalPages %}disabled{% endif %}">
+                        <a href="{{ path(routeName, {page: page < totalPages ? page + 1 : totalPages, q: search}) }}" aria-label="Suivant">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="news-empty-state">
+            <div class="news-empty-icon"><span class="fa fa-newspaper-o"></span></div>
+            <h3>Aucune actualité trouvée</h3>
+            <p>Essayez un autre mot-clé ou revenez plus tard.</p>
+        </div>
+    {% endif %}
+</div>
