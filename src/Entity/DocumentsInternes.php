@@ -23,11 +23,10 @@ class DocumentsInternes
     private ?float $size = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $created = null;
+    private ?\DateTimeInterface $created;
 
     #[ORM\ManyToOne(inversedBy: 'documentsInternes')]
-    #[ORM\JoinColumn(name: 'categorie_id', referencedColumnName: 'id')]
-    private ?CategorieDocument $categorieDocument = null;
+    private ?CategorieDocument $categorie = null;
 
     public function getId(): ?int
     {
@@ -77,12 +76,12 @@ class DocumentsInternes
 
     public function getCategorie(): ?CategorieDocument
     {
-        return $this->categorieDocument;
+        return $this->categorie;
     }
 
-    public function setCategorie(?CategorieDocument $categorieDocument): self
+    public function setCategorie(?CategorieDocument $categorie): self
     {
-        $this->categorieDocument = $categorieDocument;
+        $this->categorie = $categorie;
 
         return $this;
     }

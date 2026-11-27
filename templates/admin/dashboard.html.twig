@@ -30,7 +30,7 @@
                 <tr>
                     <td>{{ key|trans }}</td>
                     <td>{{ item }}</td>
-                    <td>{{ (item/totalMembres*100)|number_format(2) }} %</td>
+                    <td>{{ (totalMembres > 0 ? (item / totalMembres * 100) : 0)|number_format(2) }} %</td>
                 </tr>
             {% endfor %}
             </tbody>

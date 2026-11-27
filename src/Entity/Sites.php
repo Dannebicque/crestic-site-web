@@ -50,7 +50,7 @@ class Sites implements Stringable
 
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic')]
     #[ORM\JoinColumn(name: 'membre_id', referencedColumnName: 'id')]
-    private ?MembresCrestic $membresCrestic = null;
+    private ?MembresCrestic $membreCrestic = null;
 
     #[ORM\ManyToOne(targetEntity: 'Cms')]
     private ?Cms $cms = null;
@@ -66,19 +66,19 @@ class Sites implements Stringable
      *
      * @return MembresCrestic
      */
-    public function getMembreCrestic()
+    public function getMembreCrestic(): ?\App\Entity\MembresCrestic
     {
-        return $this->membresCrestic;
+        return $this->membreCrestic;
     }
 
     /**
      * Set membre
      *
-     * @param MembresCrestic|null $membresCrestic
+     * @param MembresCrestic|null $membreCrestic
      */
-    public function setMembreCrestic(MembresCrestic $membresCrestic = null): static
+    public function setMembreCrestic(?MembresCrestic $membreCrestic = null): static
     {
-        $this->membresCrestic = $membresCrestic;
+        $this->membreCrestic = $membreCrestic;
 
         return $this;
     }
@@ -313,7 +313,7 @@ class Sites implements Stringable
      * Set cms
      *
      */
-    public function setCms(Cms $cms = null): static
+    public function setCms(?Cms $cms = null): static
     {
         $this->cms = $cms;
 

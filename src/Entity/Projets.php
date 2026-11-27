@@ -10,16 +10,12 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Stringable;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 use Gedmo\Mapping\Annotation as Gedmo;
 
-/**
- * Projets
- *
- * @Vich\Uploadable
- */
 #[ORM\Entity(repositoryClass: ProjetsRepository::class)]
 #[ORM\HasLifecycleCallbacks]
+#[Vich\Uploadable]
 class Projets implements Stringable
 {
 
@@ -34,9 +30,7 @@ class Projets implements Stringable
     #[ORM\Column(name: 'description', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $description = null;
 
-    /**
-     * @Gedmo\Slug(fields={"titre"})
-     */
+    #[Gedmo\Slug(fields: ['titre'])]
     #[ORM\Column(length: 128, unique: true, nullable: true)]
     private ?string $slug = null;
 
@@ -52,10 +46,10 @@ class Projets implements Stringable
     #[ORM\Column(name: 'porteurprojet', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $porteurprojet = null;
 
-    #[ORM\ManyToOne(targetEntity: 'MembresCrestic', cascade: ['persist'], inversedBy: 'equipes')]
+    #[ORM\ManyToOne(targetEntity: 'MembresCrestic', cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'responable_id', referencedColumnName: 'id')]
     #[ORM\OrderBy(['nom' => 'ASC'])]
-    private ?MembresCrestic $membresCrestic = null;
+    private ?MembresCrestic $responsable = null;
 
     #[ORM\Column(name: 'financement', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $financement = null;
@@ -115,11 +109,11 @@ class Projets implements Stringable
     private Collection $sliders;
 
 
-    #[ORM\OneToMany(mappedBy: 'projets', targetEntity: 'Emplois', fetch: 'EAGER')]
+    #[ORM\OneToMany(mappedBy: 'projet', targetEntity: 'Emplois', fetch: 'EAGER')]
     private Collection $emplois;
 
     #[ORM\ManyToOne(targetEntity: 'CategorieProjet', inversedBy: 'projets')]
-    private ?CategorieProjet $categorieProjet = null;
+    private ?CategorieProjet $categorie = null;
 
     /**
      * Constructor
@@ -132,6 +126,7 @@ class Projets implements Stringable
         $this->equipes = new ArrayCollection();
         $this->membres = new ArrayCollection();
         $this->partenaires = new ArrayCollection();
+        $this->financeurs = new ArrayCollection();
         $this->plateformes = new ArrayCollection();
         $this->sliders = new ArrayCollection();
         $this->emplois = new ArrayCollection();
@@ -410,21 +405,19 @@ class Projets implements Stringable
 
     /**
      * Get responsable
-     *
-     * @return MembresCrestic
      */
-    public function getResponsable()
+    public function getResponsable(): ?MembresCrestic
     {
-        return $this->membresCrestic;
+        return $this->responsable;
     }
 
     /**
      * Set responsable
      *
      */
-    public function setResponsable(MembresCrestic $membresCrestic = null): static
+    public function setResponsable(?MembresCrestic $responsable = null): static
     {
-        $this->membresCrestic = $membresCrestic;
+        $this->responsable = $responsable;
 
         return $this;
     }
@@ -793,9 +786,9 @@ class Projets implements Stringable
      * Set categorie
      *
      */
-    public function setCategorie(CategorieProjet $categorieProjet = null): static
+    public function setCategorie(?CategorieProjet $categorie = null): static
     {
-        $this->categorieProjet = $categorieProjet;
+        $this->categorie = $categorie;
 
         return $this;
     }
@@ -805,9 +798,9 @@ class Projets implements Stringable
      *
      * @return \App\Entity\CategorieProjet
      */
-    public function getCategorie()
+    public function getCategorie(): ?\App\Entity\CategorieProjet
     {
-        return $this->categorieProjet;
+        return $this->categorie;
     }
 
     /**

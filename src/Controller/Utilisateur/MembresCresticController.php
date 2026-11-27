@@ -31,8 +31,13 @@ class MembresCresticController extends AbstractController
             return $this->json(['error' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
         }
 
-        $data = json_decode($request->getContent(), true);
-        if ($data === null) {
+        try {
+            $data = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            return $this->json(['error' => 'Requête invalide'], Response::HTTP_BAD_REQUEST);
+        }
+
+        if (!is_array($data)) {
             return $this->json(['error' => 'Requête invalide'], Response::HTTP_BAD_REQUEST);
         }
 
@@ -50,7 +55,7 @@ class MembresCresticController extends AbstractController
             'telPortable' => 'setTelPortable',
             'url' => 'setUrl',
             'adresse' => 'setAdresse',
-            'localisation' => 'setLocalisation',
+            'localisation' => 'setSite',
             'idhal' => 'setIdhal',
             'cnu' => 'setCnu',
             'status' => 'setStatus',
@@ -100,15 +105,20 @@ class MembresCresticController extends AbstractController
                 'value' => $value,
                 'valueEn' => $valueEn
             ]);
-        } catch (\Exception $e) {
-            return $this->json(['error' => $e->getMessage()], Response::HTTP_INTERNAL_SERVER_ERROR);
+        } catch (\Exception $exception) {
+            return $this->json(['error' => $exception->getMessage()], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
     #[Route(path: '/espace-utilisateur/edit', name: 'utilisateur_membres_edit')]
     public function edit(
         Request $request
     ): RedirectResponse|Response {
         $membresCrestic = $this->getUser();
+        if (!$membresCrestic instanceof MembresCrestic) {
+            throw $this->createAccessDeniedException();
+        }
+
         $editForm = $this->createForm(MembresCresticUtilisateurType::class, $membresCrestic);
         $editForm->handleRequest($request);
 
@@ -122,11 +132,16 @@ class MembresCresticController extends AbstractController
         return $this->render('utilisateur/membres/edit.html.twig',
             ['membresCrestic' => $membresCrestic, 'edit_form' => $editForm]);
     }
+
     #[Route(path: '/espace-utilisateur/edit/anglais', name: 'utilisateur_membres_edit_en')]
     public function editEn(
         Request $request
     ): RedirectResponse|Response {
         $membresCrestic = $this->getUser();
+        if (!$membresCrestic instanceof MembresCrestic) {
+            throw $this->createAccessDeniedException();
+        }
+
         $editForm = $this->createForm(MembresCresticUtilisateurEnType::class, $membresCrestic);
         $editForm->handleRequest($request);
 

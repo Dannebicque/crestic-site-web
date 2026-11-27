@@ -44,7 +44,7 @@ class ProjetsHasEquipes implements Stringable
      * Set projet
      *
      */
-    public function setProjet(Projets $projet = null): static
+    public function setProjet(?Projets $projet = null): static
     {
         $this->projet = $projet;
 
@@ -56,7 +56,7 @@ class ProjetsHasEquipes implements Stringable
      *
      * @return Projets
      */
-    public function getProjet()
+    public function getProjet(): ?\App\Entity\Projets
     {
         return $this->projet;
     }
@@ -65,7 +65,7 @@ class ProjetsHasEquipes implements Stringable
      * Set equipe
      *
      */
-    public function setEquipe(Equipes $equipe = null): static
+    public function setEquipe(?Equipes $equipe = null): static
     {
         $this->equipe = $equipe;
 
@@ -77,7 +77,7 @@ class ProjetsHasEquipes implements Stringable
      *
      * @return Equipes
      */
-    public function getEquipe()
+    public function getEquipe(): ?\App\Entity\Equipes
     {
         return $this->equipe;
     }

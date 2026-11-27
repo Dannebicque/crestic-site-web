@@ -12,15 +12,11 @@ use Doctrine\ORM\Mapping as ORM;
 use Stringable;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
-/**
- * Partenaires
- *
- * @Vich\Uploadable
- */
 #[ORM\Entity(repositoryClass: PartenairesRepository::class)]
 #[ORM\HasLifecycleCallbacks]
+#[Vich\Uploadable]
 class Partenaires implements Stringable
 {
     #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
@@ -46,11 +42,7 @@ class Partenaires implements Stringable
     #[ORM\Column(name: 'image', type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
     private ?string $image = null;
 
-    /**
-     * NOTE: This is not a mapped field of entity metadata, just a simple property.
-     *
-     * @Vich\UploadableField(mapping="partenaires_images", fileNameProperty="image")
-     */
+    #[Vich\UploadableField(mapping: 'partenaires_images', fileNameProperty: 'image')]
     private ?File $imageFile = null;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
@@ -70,7 +62,7 @@ class Partenaires implements Stringable
 
     public function __toString(): string
     {
-        return $this->getNom();
+        return (string) $this->getNom();
     }
 
     /**
@@ -162,7 +154,7 @@ class Partenaires implements Stringable
      * must be able to accept an instance of 'File' as the bundle will inject one here
      * during Doctrine hydration.
      */
-    public function setImageFile(File|UploadedFile $image = null): void
+    public function setImageFile(File|UploadedFile|null $image = null): void
     {
         $this->imageFile = $image;
 

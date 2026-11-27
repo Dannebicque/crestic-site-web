@@ -23,7 +23,6 @@ class ProjetsHasFinanceurs
     private ?Projets $projet = null;
 
     #[ORM\ManyToOne(targetEntity: Financeurs::class, inversedBy: 'projets')]
-    #[ORM\JoinColumn(name: 'financeurs_id', referencedColumnName: 'id')]
     private ?Financeurs $financeur = null;
 
     /**
@@ -38,7 +37,7 @@ class ProjetsHasFinanceurs
      * Set projet
      *
      */
-    public function setProjet(Projets $projet = null): static
+    public function setProjet(?Projets $projet = null): static
     {
         $this->projet = $projet;
 
@@ -50,7 +49,7 @@ class ProjetsHasFinanceurs
      *
      * @return Projets
      */
-    public function getProjet()
+    public function getProjet(): ?\App\Entity\Projets
     {
         return $this->projet;
     }
@@ -59,7 +58,7 @@ class ProjetsHasFinanceurs
      * Set financeur
      *
      */
-    public function setFinanceur(Financeurs $financeur = null): static
+    public function setFinanceur(?Financeurs $financeur = null): static
     {
         $this->financeur = $financeur;
 
@@ -71,7 +70,7 @@ class ProjetsHasFinanceurs
      *
      * @return Financeurs
      */
-    public function getFinanceur()
+    public function getFinanceur(): ?\App\Entity\Financeurs
     {
         return $this->financeur;
     }

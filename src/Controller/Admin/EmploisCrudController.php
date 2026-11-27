@@ -40,13 +40,10 @@ class EmploisCrudController extends AbstractCrudController
             TextField::new('titre', 'Titre'),
             DateField::new('debut', 'Date de début souhaité'),
             TextField::new('duree', 'Durée du contrat'),
-            AssociationField::new('contact', "Contact pour l'offre")->setCrudController(MembresCrestic::class),
+            AssociationField::new('contact', "Contact pour l'offre")->setCrudController(MembresCresticCrudController::class),
             ImageField::new('pdf', 'Fichier PDF')
                 ->setUploadDir('/public/uploads/emplois/')
-                ->setFileConstraints(new Assert\File([
-                    'mimeTypes' => ['application/pdf'],
-                    'mimeTypesMessage' => 'Please upload a valid PDF document',
-                ]))
+                ->setFileConstraints(new Assert\File(mimeTypes: ['application/pdf'], mimeTypesMessage: 'Please upload a valid PDF document'))
                 ->setBasePath('/uploads/emplois/')
                 ->hideOnIndex(),
             ChoiceField::new('typeEmploi', "Type d'offre d'emploi")

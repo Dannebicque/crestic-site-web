@@ -22,7 +22,7 @@ class EmploisRepository  extends ServiceEntityRepository
         parent::__construct($registry, Emplois::class);
     }
 
-    public function findAll()
+    public function findAll(): array
     {
         return $this->findBy([], ['updated' => 'desc']);
     }

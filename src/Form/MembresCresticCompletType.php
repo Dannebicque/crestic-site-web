@@ -69,7 +69,7 @@ class MembresCresticCompletType extends AbstractType
             ->add('ancienMembresCrestic', ChoiceType::class, ['label'    => 'Ancien membre du CReSTIC', 'choices'  => ['Oui' => true, 'Non' => false], 'expanded' => true])
             ->add('membreAssocie', ChoiceType::class, ['label'    => 'Membre associé', 'choices'  => ['Oui' => true, 'Non' => false], 'expanded' => true])
             ->add('membreConseilLabo', ChoiceType::class, ['label'    => 'Membre du conseil de laboratoire', 'choices'  => ['Oui' => true, 'Non' => false], 'expanded' => true])
-            ->add('role', ChoiceType::class, ['choices'  => ['Membre du CReSTIC'                       => 'ROLE_UTILISATEUR', 'Administrateur du site'                  => 'ROLE_ADMIN', 'Responsable d\'équipe/Projet/Plateforme' => 'ROLE_RESPONSABLE'], 'required' => true, 'label'    => 'Autorisations']);;
+            ->add('role', ChoiceType::class, ['choices'  => ['Membre du CReSTIC'                       => 'ROLE_UTILISATEUR', 'Administrateur du site'                  => 'ROLE_ADMIN', "Responsable d'équipe/Projet/Plateforme" => 'ROLE_RESPONSABLE'], 'required' => true, 'label'    => 'Autorisations']);;
     }
 
     /**

@@ -37,7 +37,7 @@ class MembresCresticType extends AbstractType
             ->add('email', TextType::class, ['required' => true, 'label' => 'Email'])
             ->add('username', TextType::class, ['required' => true, 'label' => 'Login (Urca si possible)'])
             ->add('membreConseilLabo', ChoiceType::class, ['required' => true, 'label'    => 'Membre du Conseil de laboratoire', 'choices'  => ['Oui' => true, 'Non' => false], 'expanded' => true, 'attr'         => ['class' => 'select2']])
-            ->add('role', ChoiceType::class, ['choices'  => ['Membre du CReSTIC'                       => 'ROLE_UTILISATEUR', 'Administrateur du site'                  => 'ROLE_ADMIN', 'Responsable d\'équipe/Projet/Plateforme' => 'ROLE_RESPONSABLE'], 'required' => true, 'label'    => 'Autorisations', 'attr'         => ['class' => 'select2']]);
+            ->add('role', ChoiceType::class, ['choices'  => ['Membre du CReSTIC'                       => 'ROLE_UTILISATEUR', 'Administrateur du site'                  => 'ROLE_ADMIN', "Responsable d'équipe/Projet/Plateforme" => 'ROLE_RESPONSABLE'], 'required' => true, 'label'    => 'Autorisations', 'attr'         => ['class' => 'select2']]);
     }
 
     /**

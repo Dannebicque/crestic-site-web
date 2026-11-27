@@ -19,10 +19,10 @@ class EmploisHasProjets
     private int $id;
 
     #[ORM\ManyToOne(targetEntity: 'Emplois')]
-    private ?Emplois $emplois = null;
+    private ?Emplois $emploi = null;
 
     #[ORM\ManyToOne(targetEntity: 'Projets')]
-    private ?Projets $projets = null;
+    private ?Projets $projet = null;
 
     /**
      * Get id
@@ -36,9 +36,9 @@ class EmploisHasProjets
      * Set emploi
      *
      */
-    public function setEmploi(Emplois $emplois = null): static
+    public function setEmploi(?Emplois $emploi = null): static
     {
-        $this->emplois = $emplois;
+        $this->emploi = $emploi;
 
         return $this;
     }
@@ -46,20 +46,20 @@ class EmploisHasProjets
     /**
      * Get emploi
      *
-     * @return Entity\Emplois
+     * @return \App\Entity\Emplois
      */
-    public function getEmploi()
+    public function getEmploi(): ?\App\Entity\Emplois
     {
-        return $this->emplois;
+        return $this->emploi;
     }
 
     /**
      * Set projet
      *
      */
-    public function setProjet(Projets $projets = null): static
+    public function setProjet(?Projets $projet = null): static
     {
-        $this->projets = $projets;
+        $this->projet = $projet;
 
         return $this;
     }
@@ -69,8 +69,8 @@ class EmploisHasProjets
      *
      * @return Projets
      */
-    public function getProjet()
+    public function getProjet(): ?\App\Entity\Projets
     {
-        return $this->projets;
+        return $this->projet;
     }
 }

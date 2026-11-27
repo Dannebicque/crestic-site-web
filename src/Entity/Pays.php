@@ -36,7 +36,7 @@ class Pays implements \Stringable
 
     public function __toString(): string
     {
-        return $this->getNomFR();
+        return (string) $this->getNomFR();
     }
 
     /**

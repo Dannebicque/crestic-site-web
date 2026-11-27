@@ -41,7 +41,7 @@ class PlateformesCrudController extends AbstractCrudController
             TextEditorField::new('description', 'Description')->hideOnIndex()->setNumOfRows(20)
                 ->setTrixEditorConfig([]),
             TextField::new('localisation', 'Localisation (bâtiment, site)'),
-            AssociationField::new('responsable', 'Référent de la plateforme')->setCrudController( MembresCrestic::class),
+            AssociationField::new('responsable', 'Référent de la plateforme')->setCrudController(MembresCresticCrudController::class),
             ImageField::new('image', 'Illustration')
                 ->setUploadDir('/public/uploads/plateformes/')->setBasePath('/uploads/plateformes/')
                 ->hideOnIndex(),

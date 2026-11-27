@@ -21,7 +21,7 @@ class Organigramme implements Stringable
 
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic', cascade: ['persist'])]
     #[ORM\JoinColumn(name: 'membreCrestic_id', referencedColumnName: 'id')]
-    private ?MembresCrestic $membresCrestic = null;
+    private ?MembresCrestic $membreCrestic = null;
 
     #[ORM\Column(name: 'responsabiliteFonction', type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true)]
     private ?string $responsabiliteFonction = null;
@@ -32,7 +32,7 @@ class Organigramme implements Stringable
 
     public function __toString(): string
     {
-        return $this->membresCrestic . ' ' . $this->responsabiliteFonction;
+        return $this->membreCrestic . ' ' . $this->responsabiliteFonction;
     }
 
     /**
@@ -45,8 +45,6 @@ class Organigramme implements Stringable
 
     /**
      * Get responsabiliteFonction
-     *
-     * @return boolean
      */
     public function getResponsabiliteFonction(): ?string
     {
@@ -70,18 +68,18 @@ class Organigramme implements Stringable
      *
      * @return MembresCrestic
      */
-    public function getMembreCrestic()
+    public function getMembreCrestic(): ?\App\Entity\MembresCrestic
     {
-        return $this->membresCrestic;
+        return $this->membreCrestic;
     }
 
     /**
      * Set membreCrestic
      *
      */
-    public function setMembreCrestic(MembresCrestic $membresCrestic = null): static
+    public function setMembreCrestic(?MembresCrestic $membreCrestic = null): static
     {
-        $this->membresCrestic = $membresCrestic;
+        $this->membreCrestic = $membreCrestic;
 
         return $this;
     }

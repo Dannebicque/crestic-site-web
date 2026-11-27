@@ -47,7 +47,7 @@ class ActualitesCrudController extends AbstractCrudController
             ImageField::new('image', 'Image')
                 ->setUploadDir('/public/uploads/actualites/')
             ->setBasePath('/uploads/actualites/'),
-            ChoiceField::new('categorie', 'Type d\'actualité')
+            ChoiceField::new('categorie', "Type d'actualité")
                 ->setChoices([
                     'Interne' => 'interne',
                     'Actualité' => 'actualites',

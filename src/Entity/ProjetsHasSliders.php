@@ -45,7 +45,7 @@ class ProjetsHasSliders implements Stringable
      * Set projet
      *
      */
-    public function setProjet(Projets $projet = null): static
+    public function setProjet(?Projets $projet = null): static
     {
         $this->projet = $projet;
 
@@ -57,7 +57,7 @@ class ProjetsHasSliders implements Stringable
      *
      * @return Projets
      */
-    public function getProjet()
+    public function getProjet(): ?\App\Entity\Projets
     {
         return $this->projet;
     }
@@ -66,7 +66,7 @@ class ProjetsHasSliders implements Stringable
      * Set slider
      *
      */
-    public function setSlider(Slider $slider = null): static
+    public function setSlider(?Slider $slider = null): static
     {
         $this->slider = $slider;
 

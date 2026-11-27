@@ -20,9 +20,9 @@ class EquipesResponsableType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('nomlong', TextType::class, ['label' => 'Nom long de l\'équipe'])
+            ->add('nomlong', TextType::class, ['label' => "Nom long de l'équipe"])
             ->add('themeRecherche', TextareaType::class, ['label' => 'Thématiques de recherche', 'attr'  => ['class' => 'tinyMCE']])
-            ->add('imageFile', FileType::class, ['label' => 'Illustration de l\'équipe', 'required' => false])
+            ->add('imageFile', FileType::class, ['label' => "Illustration de l'équipe", 'required' => false])
             ->add('video');
     }
 

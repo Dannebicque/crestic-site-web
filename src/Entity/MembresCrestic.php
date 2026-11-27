@@ -17,15 +17,13 @@ use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 use Gedmo\Mapping\Annotation as Gedmo;
 use const JSON_THROW_ON_ERROR;
 
-/**
- * @Vich\Uploadable
- */
 #[ORM\Entity(repositoryClass: MembresCresticRepository::class)]
 #[ORM\HasLifecycleCallbacks]
+#[Vich\Uploadable]
 class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticatedUserInterface
 {
     #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
@@ -64,7 +62,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     private ?string $prenom = null;
 
     #[ORM\Column(name: 'roles', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
-    private string $roles;
+    private ?string $roles = null;
 
     #[ORM\Column(name: 'cnu', type: \Doctrine\DBAL\Types\Types::STRING, length: 5, nullable: true)]
     private ?string $cnu = null;
@@ -126,20 +124,14 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $updated;
 
-    /**
-     * @Gedmo\Slug(fields={"prenom", "nom"})
-     */
+    #[Gedmo\Slug(fields: ['prenom', 'nom'])]
     #[ORM\Column(length: 128, unique: true)]
     private ?string $slug = null;
 
     #[ORM\Column(name: 'image', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $image = null;
 
-    /**
-     * NOTE: This is not a mapped field of entity metadata, just a simple property.
-     *
-     * @Vich\UploadableField(mapping="membresCrestic_images", fileNameProperty="image")
-     */
+    #[Vich\UploadableField(mapping: 'membresCrestic_images', fileNameProperty: 'image')]
     private ?File $imageFile = null;
 
     #[ORM\Column(name: 'dateNaissance', type: \Doctrine\DBAL\Types\Types::DATE_MUTABLE, nullable: true)]
@@ -588,7 +580,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param File|UploadedFile|null $image
      */
-    public function setImageFile(File|UploadedFile $image = null): void
+    public function setImageFile(File|UploadedFile|null $image = null): void
     {
         $this->imageFile = $image;
 
@@ -1250,9 +1242,8 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
 
         if ($loc !== []) {
             return implode(', ', $loc);
-        } else {
-            return '';
         }
+        return '';
     }
 
     /**
@@ -1480,7 +1471,7 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      *
      * @param Departements|null $departements
      */
-    public function setDepartementMembre(Departements $departements = null): static
+    public function setDepartementMembre(?Departements $departements = null): static
     {
         $this->departementMembre = $departements;
 
@@ -1497,18 +1488,16 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
         if ($this->getStatus() === 'MCF') {
             if ($this->getHdr()) {
                 return 'MCF-HDR';
-            } else {
-                return $this->getStatus();
             }
-        } elseif ($this->getStatus() === 'MCU-PH') {
-            if ($this->getHdr()) {
-                return 'MCU-PH HDR';
-            } else {
-                return $this->getStatus();
-            }
-        } else {
             return $this->getStatus();
         }
+        if ($this->getStatus() === 'MCU-PH') {
+            if ($this->getHdr()) {
+                return 'MCU-PH HDR';
+            }
+            return $this->getStatus();
+        }
+        return $this->getStatus();
     }
 
     /**
@@ -1880,15 +1869,18 @@ class MembresCrestic implements UserInterface, Stringable, PasswordAuthenticated
      */
     public function getRoles(): array
     {
-        $roles = json_decode($this->roles);
+        $roles = $this->roles !== null && $this->roles !== '' ? json_decode($this->roles, true) : [];
+        if (!is_array($roles)) {
+            $roles = [];
+        }
 
         // Afin d'être sûr qu'un user a toujours au moins 1 rôle
-        if (empty($roles)) {
+        if ($roles === []) {
             $roles[] = 'ROLE_UTILISATEUR';
         }
 
         // recopier les valeurs dans les clés du tableau $roles
-        return array_unique($roles);
+        return array_values(array_unique($roles));
     }
 
     /**

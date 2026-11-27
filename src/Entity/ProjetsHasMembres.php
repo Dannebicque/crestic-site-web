@@ -44,7 +44,7 @@ class ProjetsHasMembres implements Stringable
      * Set membreCrestic
      *
      */
-    public function setMembreCrestic(MembresCrestic $membreCrestic = null): static
+    public function setMembreCrestic(?MembresCrestic $membreCrestic = null): static
     {
         $this->membreCrestic = $membreCrestic;
 
@@ -56,7 +56,7 @@ class ProjetsHasMembres implements Stringable
      *
      * @return MembresCrestic
      */
-    public function getMembreCrestic()
+    public function getMembreCrestic(): ?\App\Entity\MembresCrestic
     {
         return $this->membreCrestic;
     }
@@ -65,7 +65,7 @@ class ProjetsHasMembres implements Stringable
      * Set projet
      *
      */
-    public function setProjet(Projets $projet = null): static
+    public function setProjet(?Projets $projet = null): static
     {
         $this->projet = $projet;
 
@@ -77,7 +77,7 @@ class ProjetsHasMembres implements Stringable
      *
      * @return Projets
      */
-    public function getProjet()
+    public function getProjet(): ?\App\Entity\Projets
     {
         return $this->projet;
     }

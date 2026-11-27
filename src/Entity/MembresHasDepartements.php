@@ -21,11 +21,11 @@ class MembresHasDepartements implements Stringable
 
 
     #[ORM\ManyToOne(targetEntity: MembresCrestic::class, fetch: 'EAGER')]
-    private ?MembresCrestic $membresCrestic = null;
+    private ?MembresCrestic $membre = null;
 
-    #[ORM\ManyToOne(targetEntity: 'Departements', inversedBy: 'equipes')]
+    #[ORM\ManyToOne(targetEntity: 'Departements')]
     #[ORM\JoinColumn(name: 'departement_id', referencedColumnName: 'id')]
-    private ?Departements $departements = null;
+    private ?Departements $departement = null;
 
     public function __toString(): string
     {
@@ -40,26 +40,23 @@ class MembresHasDepartements implements Stringable
         return $this->id;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getMembre()
+    public function getMembre(): ?\App\Entity\MembresCrestic
     {
-        return $this->membresCrestic;
+        return $this->membre;
     }
 
     public function setMembre(mixed $membre): void
     {
-        $this->membresCrestic = $membre;
+        $this->membre = $membre;
     }
 
     /**
      * Set departement
      *
      */
-    public function setDepartement(Departements $departements = null): void
+    public function setDepartement(?Departements $departement = null): void
     {
-        $this->departements = $departements;
+        $this->departement = $departement;
     }
 
     /**
@@ -67,8 +64,8 @@ class MembresHasDepartements implements Stringable
      *
      * @return Departements
      */
-    public function getDepartement()
+    public function getDepartement(): ?\App\Entity\Departements
     {
-        return $this->departements;
+        return $this->departement;
     }
 }

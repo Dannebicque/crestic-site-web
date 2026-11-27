@@ -18,6 +18,7 @@ class PublicEquipesController extends AbstractController
     public function __construct(private readonly \App\Repository\EquipesRepository $equipesRepository, private readonly \App\Repository\EquipesHasMembresRepository $equipesHasMembresRepository, private readonly \App\Repository\EquipesHasSlidersRepository $equipesHasSlidersRepository, private readonly \App\Repository\ProjetsHasEquipesRepository $projetsHasEquipesRepository)
     {
     }
+
     #[Route(path: 'equipe/{slug}', name: 'public_equipes_profil')]
     public function profil(
         $slug

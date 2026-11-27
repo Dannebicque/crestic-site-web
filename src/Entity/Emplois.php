@@ -10,14 +10,11 @@ use Doctrine\ORM\Mapping as ORM;
 use Stringable;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
-/**
- * Emplois
- * @Vich\Uploadable
- */
 #[ORM\Entity(repositoryClass: EmploisRepository::class)]
 #[ORM\HasLifecycleCallbacks]
+#[Vich\Uploadable]
 class Emplois implements Stringable
 {
     #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
@@ -51,12 +48,9 @@ class Emplois implements Stringable
     private ?DateTime $updated;
 
     /**
-     * NOTE: This is not a mapped field of entity metadata, just a simple property.
-     *
-     * @Vich\UploadableField(mapping="emplois_pdf", fileNameProperty="pdf")
-     *
-     * @var File
+     * @var File|string
      */
+    #[Vich\UploadableField(mapping: 'emplois_pdf', fileNameProperty: 'pdf')]
     private $pdfFile = '';
 
 
@@ -65,10 +59,10 @@ class Emplois implements Stringable
 
 
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic', fetch: 'EAGER', inversedBy: 'emplois')]
-    private ?MembresCrestic $membresCrestic = null;
+    private ?MembresCrestic $contact = null;
 
     #[ORM\ManyToOne(targetEntity: 'Projets', fetch: 'EAGER', inversedBy: 'emplois')]
-    private ?Projets $projets = null;
+    private ?Projets $projet = null;
 
     #[ORM\Column(length: 20)]
     private ?string $typeEmploi = 'emploi';
@@ -82,7 +76,7 @@ class Emplois implements Stringable
 
     public function __toString(): string
     {
-        return $this->getTitre();
+        return (string) $this->getTitre();
     }
 
     /**
@@ -268,7 +262,7 @@ class Emplois implements Stringable
      * must be able to accept an instance of 'File' as the bundle will inject one here
      * during Doctrine hydration.
      */
-    public function setPdfFile(File|UploadedFile $image = null): void
+    public function setPdfFile(File|UploadedFile|null $image = null): void
     {
         $this->pdfFile = $image;
 
@@ -303,42 +297,38 @@ class Emplois implements Stringable
 
     /**
      * Get projet
-     *
-     * @return Projets
      */
-    public function getProjet()
+    public function getProjet(): ?Projets
     {
-        return $this->projets;
+        return $this->projet;
     }
 
     /**
-     * Set contact
+     * Set projet
      *
      */
-    public function setProjet(Projets $projets = null): static
+    public function setProjet(?Projets $projet = null): static
     {
-        $this->projets = $projets;
+        $this->projet = $projet;
 
         return $this;
     }
 
     /**
      * Get contact
-     *
-     * @return MembresCrestic
      */
-    public function getContact()
+    public function getContact(): ?MembresCrestic
     {
-        return $this->membresCrestic;
+        return $this->contact;
     }
 
     /**
      * Set contact
      *
      */
-    public function setContact(MembresCrestic $membresCrestic = null): static
+    public function setContact(?MembresCrestic $contact = null): static
     {
-        $this->membresCrestic = $membresCrestic;
+        $this->contact = $contact;
 
         return $this;
     }

@@ -16,6 +16,7 @@ class PublicAgendaController extends AbstractController
     public function __construct(private readonly ManagerRegistry $managerRegistry, private readonly \Symfony\Contracts\HttpClient\HttpClientInterface $httpClient)
     {
     }
+
     #[Route(path: '/agenda/', name: 'public_agenda')]
     public function index(
     ): Response
@@ -26,6 +27,7 @@ class PublicAgendaController extends AbstractController
             'evenements' => $evt,
         ]);
     }
+
     //méthode qui récupère une URL en HTTPClient et retourne une reponse au format ics
     #[Route(path: '/agenda/ics', name: 'public_agenda_ics')]
     public function getIcs(): Response
@@ -50,6 +52,7 @@ class PublicAgendaController extends AbstractController
         $data = $response->getContent();
         return new Response($data, $statusCode);
     }
+
     #[Route(path: '/agenda/{id}', name: 'public_agenda_show')]
     public function show(Agenda $agenda): Response
     {

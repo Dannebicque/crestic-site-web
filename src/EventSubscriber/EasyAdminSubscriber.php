@@ -13,24 +13,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityPersistedEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-readonly class EasyAdminSubscriber implements EventSubscriberInterface
+readonly class EasyAdminSubscriber
 {
     public function __construct(private SluggerInterface $slugger, private EntityManagerInterface $entityManager)
     {
     }
 
-    public static function getSubscribedEvents(): array
-    {
-        return [
-            AfterEntityUpdatedEvent::class => [
-                'setUpdateEquipeForMembre'
-            ],
-            BeforeEntityPersistedEvent::class => [
-                'setSlug'
-            ],
-        ];
-    }
-
+    #[\Symfony\Component\EventDispatcher\Attribute\AsEventListener(event: BeforeEntityPersistedEvent::class)]
     public function setSlug(BeforeEntityPersistedEvent $beforeEntityPersistedEvent): void
     {
         $entity = $beforeEntityPersistedEvent->getEntityInstance();
@@ -45,14 +34,15 @@ readonly class EasyAdminSubscriber implements EventSubscriberInterface
         }
 
         if ($entity instanceof Actualites) {
-            $entity->setSlug($this->slugger->slug($entity->getTitre()));
+            $entity->setSlug($this->slugger->slug((string) $entity->getTitre())->toString());
         }
 
         if ($entity instanceof Projets) {
-            $entity->setSlug($this->slugger->slug($entity->getTitre()));
+            $entity->setSlug($this->slugger->slug((string) $entity->getTitre())->toString());
         }
     }
 
+    #[\Symfony\Component\EventDispatcher\Attribute\AsEventListener(event: AfterEntityUpdatedEvent::class)]
     public function setUpdateEquipeForMembre(AfterEntityUpdatedEvent $afterEntityUpdatedEvent): void
     {
         $entity = $afterEntityUpdatedEvent->getEntityInstance();

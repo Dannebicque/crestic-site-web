@@ -15,6 +15,7 @@ use Stringable;
 class ProjetsHasPartenaires implements Stringable
 {
     public $financeur;
+
     #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
@@ -44,7 +45,7 @@ class ProjetsHasPartenaires implements Stringable
      * Set projet
      *
      */
-    public function setProjet(Projets $projet = null): static
+    public function setProjet(?Projets $projet = null): static
     {
         $this->projet = $projet;
 
@@ -56,7 +57,7 @@ class ProjetsHasPartenaires implements Stringable
      *
      * @return Projets
      */
-    public function getProjet()
+    public function getProjet(): ?\App\Entity\Projets
     {
         return $this->projet;
     }
@@ -65,7 +66,7 @@ class ProjetsHasPartenaires implements Stringable
      * Set partenaire
      *
      */
-    public function setPartenaire(Partenaires $partenaire = null): static
+    public function setPartenaire(?Partenaires $partenaire = null): static
     {
         $this->partenaire = $partenaire;
 
@@ -77,7 +78,7 @@ class ProjetsHasPartenaires implements Stringable
      *
      * @return Partenaires
      */
-    public function getPartenaire()
+    public function getPartenaire(): ?\App\Entity\Partenaires
     {
         return $this->partenaire;
     }

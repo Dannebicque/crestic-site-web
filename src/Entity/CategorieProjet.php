@@ -29,23 +29,23 @@ class CategorieProjet implements Stringable
     private ?string $libelle_en = null;
 
 
-    #[ORM\OneToMany(mappedBy: 'categorieProjet', targetEntity: Projets::class)]
+    #[ORM\OneToMany(mappedBy: 'categorie', targetEntity: Projets::class)]
     #[ORM\OrderBy(['titre' => 'ASC'])]
     private Collection $projets;
 
-    #[ORM\OneToMany(mappedBy: 'categorieProjet', targetEntity: CategorieProjet::class)]
+    #[ORM\OneToMany(mappedBy: 'parent', targetEntity: CategorieProjet::class)]
     #[ORM\OrderBy(['ordre' => 'ASC'])]
     private Collection $enfants;
 
     #[ORM\ManyToOne(targetEntity: CategorieProjet::class, inversedBy: 'enfants')]
-    private ?CategorieProjet $categorieProjet = null;
+    private ?CategorieProjet $parent = null;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::INTEGER)]
     private ?int $ordre = null;
 
     public function __toString(): string
     {
-        return $this->getLibelle();
+        return (string) $this->getLibelle();
     }
 
     /**
@@ -82,9 +82,9 @@ class CategorieProjet implements Stringable
      * Set parent
      *
      */
-    public function setParent(CategorieProjet $categorieProjet = null): static
+    public function setParent(?CategorieProjet $parent = null): static
     {
-        $this->categorieProjet = $categorieProjet;
+        $this->parent = $parent;
 
         return $this;
     }
@@ -94,9 +94,9 @@ class CategorieProjet implements Stringable
      *
      * @return \App\Entity\CategorieProjet
      */
-    public function getParent()
+    public function getParent(): ?\App\Entity\CategorieProjet
     {
-        return $this->categorieProjet;
+        return $this->parent;
     }
 
     /**

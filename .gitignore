@@ -9,6 +9,7 @@
 /node_modules/
 /var/
 /vendor/
+/config/reference.php
 ###< symfony/framework-bundle ###
 
 ###> symfony/phpunit-bridge ###

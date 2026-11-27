@@ -33,7 +33,7 @@ class CategorieProjetCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         return [
-            AssociationField::new('parent', 'Catégorie parent')->setCrudController(CategorieProjet::class)->setHelp('Laisser vide, si catégorie principale')->setRequired(false),
+            AssociationField::new('parent', 'Catégorie parent')->setCrudController(CategorieProjetCrudController::class)->setHelp('Laisser vide, si catégorie principale')->setRequired(false),
             IntegerField::new('ordre', 'Ordre dans la catégorie'),
             TextField::new('libelle', 'Libellé'),
             TextField::new('libelle_en', 'Libelle anglais'),

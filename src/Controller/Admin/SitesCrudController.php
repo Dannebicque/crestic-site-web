@@ -43,7 +43,7 @@ class SitesCrudController extends AbstractCrudController
             BooleanField::new('principale', 'Site principal ?'),
 
             FormField::addPanel('Contact local'),
-            AssociationField::new('membreCrestic', 'Contact local')->setCrudController(MembresCrestic::class),
+            AssociationField::new('membreCrestic', 'Contact local')->setCrudController(MembresCresticCrudController::class),
             TextField::new('mail', 'Email'),
             TextField::new('tel', 'Téléphone')->hideOnIndex(),
             TextField::new('fax', 'Fax')->hideOnIndex(),
@@ -53,7 +53,7 @@ class SitesCrudController extends AbstractCrudController
             TextField::new('ville', 'Ville'),
             FormField::addPanel('Accéder au site'),
             TextareaField::new('map', 'Lien Google Map')->hideOnIndex(),
-            AssociationField::new('cms', 'Page descriptive')->setCrudController(Cms::class),
+            AssociationField::new('cms', 'Page descriptive')->setCrudController(CmsCrudController::class),
 
 
         ];

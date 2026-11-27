@@ -28,7 +28,7 @@ class CategorieDocumentCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         return [
-            AssociationField::new('categorieParent', 'Catégorie parent')->setCrudController(CategorieDocument::class)->setHelp('Laisser vide, si catégorie principale')->setRequired(false),
+            AssociationField::new('categorieParent', 'Catégorie parent')->setCrudController(CategorieDocumentCrudController::class)->setHelp('Laisser vide, si catégorie principale')->setRequired(false),
             TextField::new('libelle', 'Libellé'),
         ];
     }

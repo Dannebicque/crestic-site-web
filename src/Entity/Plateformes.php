@@ -11,7 +11,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Stringable;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
 use Doctrine\Common\Collections\ArrayCollection;
 
 #[ORM\Entity(repositoryClass: PlateformesRepository::class)]
@@ -35,7 +34,7 @@ class Plateformes implements Stringable
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic', inversedBy: 'plateformes')]
     #[ORM\JoinColumn(name: 'responsable_id', referencedColumnName: 'id')]
     #[ORM\OrderBy(['nom' => 'ASC'])]
-    private ?MembresCrestic $membresCrestic = null;
+    private ?MembresCrestic $responsable = null;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private ?DateTime $created = null;
@@ -53,7 +52,6 @@ class Plateformes implements Stringable
     private string $url = '';
 
     #[ORM\OneToMany(mappedBy: 'plateforme', targetEntity: 'ProjetsHasPlateformes', cascade: ['persist'])]
-    #[ORM\JoinColumn(name: 'projet_id', referencedColumnName: 'id')]
     private Collection $projets;
 
     #[ORM\OneToMany(mappedBy: 'plateforme', targetEntity: 'PlateformesHasSliders', cascade: ['persist'])]
@@ -70,7 +68,7 @@ class Plateformes implements Stringable
 
     public function __toString(): string
     {
-        return $this->getNom();
+        return (string) $this->getNom();
     }
 
     /**
@@ -139,21 +137,19 @@ class Plateformes implements Stringable
 
     /**
      * Get responsable
-     *
-     * @return MembresCrestic
      */
-    public function getResponsable()
+    public function getResponsable(): ?MembresCrestic
     {
-        return $this->membresCrestic;
+        return $this->responsable;
     }
 
     /**
      * Set responsable
      *
      */
-    public function setResponsable(MembresCrestic $membresCrestic = null): static
+    public function setResponsable(?MembresCrestic $responsable = null): static
     {
-        $this->membresCrestic = $membresCrestic;
+        $this->responsable = $responsable;
 
         return $this;
     }

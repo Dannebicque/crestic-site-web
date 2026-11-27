@@ -8,14 +8,11 @@ use App\Repository\DocumentsRepository;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\HttpFoundation\File\File;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
-/**
- * Documents
- * @Vich\Uploadable
- */
 #[ORM\Entity(repositoryClass: DocumentsRepository::class)]
 #[ORM\HasLifecycleCallbacks]
+#[Vich\Uploadable]
 class Documents implements \Stringable
 {
 
@@ -42,7 +39,7 @@ class Documents implements \Stringable
     private ?string $pdf = null;
 
     #[ORM\Column(name: 'size', type: \Doctrine\DBAL\Types\Types::FLOAT, nullable: true)]
-    private int $size = 0;
+    private ?float $size = 0.0;
 
     public function __construct()
     {
@@ -52,7 +49,7 @@ class Documents implements \Stringable
 
     public function __toString(): string
     {
-        return $this->getTitre();
+        return (string) $this->getTitre();
     }
 
     /**
@@ -172,7 +169,7 @@ class Documents implements \Stringable
      * must be able to accept an instance of 'File' as the bundle will inject one here
      * during Doctrine hydration.
      */
-    public function setPdfFile(\Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile $image = null): void
+    public function setPdfFile(\Symfony\Component\HttpFoundation\File\File|\Symfony\Component\HttpFoundation\File\UploadedFile|null $image = null): void
     {
         $this->pdfFile = $image;
 
@@ -205,12 +202,12 @@ class Documents implements \Stringable
         return $this;
     }
 
-    public function getSize(): float
+    public function getSize(): ?float
     {
         return $this->size;
     }
 
-    public function setSize(int $size): void
+    public function setSize(?float $size): void
     {
         $this->size = $size;
     }

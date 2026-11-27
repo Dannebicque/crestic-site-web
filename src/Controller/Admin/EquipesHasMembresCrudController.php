@@ -21,7 +21,7 @@ class EquipesHasMembresCrudController extends AbstractCrudController
         return $crud->showEntityActionsInlined()
             ->setPageTitle('index', 'Equipes - Membres')
             ->setPageTitle('new', 'Ajouter un membre à une équipe')
-            ->setPageTitle('edit', 'Modifier un membre d\'une équipe')
+            ->setPageTitle('edit', "Modifier un membre d'une équipe")
             ;
     }
 

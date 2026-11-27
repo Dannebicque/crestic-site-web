@@ -72,17 +72,17 @@ class MembresCresticCrudController extends AbstractCrudController
 
         yield FormField::addTab('Coordonnées');
         yield EmailField::new('email', 'Email professionnel')->setRequired(false)
-            ->setHelp('Vider le champ pour supprimer l\'adresse mail.');
+            ->setHelp("Vider le champ pour supprimer l'adresse mail.");
         yield EmailField::new('emailPerso', 'Email personnel')->hideOnIndex()->setRequired(false)
-            ->setHelp('Vider le champ pour supprimer l\'adresse mail personnelle.');
+            ->setHelp("Vider le champ pour supprimer l'adresse mail personnelle.");
         yield TelephoneField::new('tel', 'Téléphone')->hideOnIndex()->setRequired(false)
             ->setHelp('Vider le champ pour supprimer le numéro.');
         yield TelephoneField::new('telPortable', 'Téléphone portable')->hideOnIndex()->setRequired(false)
             ->setHelp('Vider le champ pour supprimer le numéro.');
         yield TextField::new('adresse', 'Adresse professionnelle')->hideOnIndex()->setRequired(false)
-            ->setHelp('Vider le champ pour supprimer l\'adresse.');
+            ->setHelp("Vider le champ pour supprimer l'adresse.");
         yield TextField::new('adressePerso', 'Adresse personnelle')->hideOnIndex()->setRequired(false)
-            ->setHelp('Vider le champ pour supprimer l\'adresse.');
+            ->setHelp("Vider le champ pour supprimer l'adresse.");
 
         yield FormField::addTab('Situation');
         yield ChoiceField::new('status', 'Status')->setChoices(Data::TAB_STATUS_FORM)->setRequired(false);
@@ -95,7 +95,7 @@ class MembresCresticCrudController extends AbstractCrudController
         yield BooleanField::new('membreAssocie', 'Membre associé ?')->hideOnIndex();
         yield BooleanField::new('membreConseilLabo', 'Membre du conseil de labo ?')->hideOnIndex();
         yield BooleanField::new('ancienMembresCrestic', 'Ancien membre ?');
-        yield DateField::new('dateDepart', 'Fin d\'activité au CReSTIC');
+        yield DateField::new('dateDepart', "Fin d'activité au CReSTIC");
 
         yield FormField::addTab('Localisation');
         yield TextField::new('site', 'Site');

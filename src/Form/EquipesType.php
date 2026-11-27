@@ -19,10 +19,10 @@ class EquipesType extends AbstractType
      */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('nom', TextType::class, ['label' => 'Nom cours (sigle) de l\'équipe'])
-            ->add('nomlong', TextType::class, ['label' => 'Nom long de l\'équipe'])
-            ->add('imageFile', FileType::class, ['label' => 'Illustration de l\'équipe', 'required' => false])
-            ->add('responsable', EntityType::class, ['label'        => 'Responsable de l\'équipe', 'class'        => \App\Entity\MembresCrestic::class, 'empty_data'   => 'Choisir un responsable', 'choice_label' => 'display', 'attr'         => ['class' => 'select2']])
+        $builder->add('nom', TextType::class, ['label' => "Nom cours (sigle) de l'équipe"])
+            ->add('nomlong', TextType::class, ['label' => "Nom long de l'équipe"])
+            ->add('imageFile', FileType::class, ['label' => "Illustration de l'équipe", 'required' => false])
+            ->add('responsable', EntityType::class, ['label'        => "Responsable de l'équipe", 'class'        => \App\Entity\MembresCrestic::class, 'empty_data'   => 'Choisir un responsable', 'choice_label' => 'display', 'attr'         => ['class' => 'select2']])
             ->add('themeRecherche', TextareaType::class, ['label' => 'Thématiques de recherche', 'attr'  => ['class' => 'tinyMCE']]);
     }
 

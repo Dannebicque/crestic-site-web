@@ -18,6 +18,7 @@ class MembresCresticExportController extends AbstractController
     public function __construct(private readonly \App\Repository\MembresCresticRepository $membresCresticRepository, private readonly \App\Classes\MyExcelWriter $myExcelWriter)
     {
     }
+
     #[Route('/admin/membres/crestic/export', name: 'admin_membres_crestic_export')]
     public function exportMembresCrestic(): StreamedResponse
     {
@@ -32,6 +33,7 @@ class MembresCresticExportController extends AbstractController
         $this->myExcelWriter->writeCellName('G1', 'dateDépart');
         $this->myExcelWriter->writeCellName('H1', 'ancienMembreCrestic');
         $this->myExcelWriter->writeCellName('I1', 'email');
+
         $membres = $this->membresCresticRepository->findAllMembres();
         $row = 2;
         foreach ($membres as $membre) {

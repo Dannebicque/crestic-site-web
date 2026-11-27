@@ -22,7 +22,7 @@ class AgendaRepository  extends ServiceEntityRepository
         parent::__construct($registry, Agenda::class);
     }
 
-    public function findAll()
+    public function findAll(): array
     {
         return $this->findBy([], ['type' => 'asc', 'datedebut' => 'desc']);
     }

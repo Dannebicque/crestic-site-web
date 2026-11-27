@@ -19,7 +19,7 @@ use App\Repository\ConfigurationRepository;
 class Configuration
 {
     /**
-     * @var \App\Entity\Configuration[]
+     * @var array<string, string>
      */
     private array $settings = [];
 
@@ -27,13 +27,13 @@ class Configuration
     {
     }
 
-    public function get($name): string
+    public function get(string $name): string
     {
         if ([] === $this->settings) {
             $this->getAllSettings();
         }
 
-        return $this->settings[$name];
+        return $this->settings[$name] ?? '';
     }
 
     public function getAllSettings(): void
@@ -41,7 +41,10 @@ class Configuration
         $settings = $this->configurationRepository->findAll();
 
         foreach ($settings as $setting) {
-            $this->settings[$setting->getCle()] = $setting->getValue();
+            $cle = $setting->getCle();
+            if ($cle !== null) {
+                $this->settings[$cle] = (string) $setting->getValue();
+            }
         }
     }
 }

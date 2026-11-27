@@ -7,7 +7,6 @@ namespace App\Entity;
 use App\Repository\ActualitesRepository;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
-use Gedmo\Mapping\Annotation as Gedmo;
 
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Entity(repositoryClass: ActualitesRepository::class)]
@@ -118,7 +117,7 @@ class Actualites
      *
      * @return string
      */
-    public function getSlug()
+    public function getSlug(): ?string
     {
         return $this->slug;
     }
@@ -128,7 +127,7 @@ class Actualites
      *
      * @param string $slug
      */
-    public function setSlug($slug): static
+    public function setSlug(?string $slug): static
     {
         $this->slug = $slug;
 
@@ -205,7 +204,7 @@ class Actualites
      * Set membreCrestic
      *
      */
-    public function setMembreCrestic(MembresCrestic $membresCrestic = null): static
+    public function setMembreCrestic(?MembresCrestic $membresCrestic = null): static
     {
         $this->membreCrestic = $membresCrestic;
 

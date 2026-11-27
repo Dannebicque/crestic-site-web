@@ -33,10 +33,7 @@ class DocumentsCrudController extends AbstractCrudController
             TextField::new('titre', 'Titre'),
             ImageField::new('pdf', 'Fichier')
                 ->setUploadDir('/public/uploads/documents/')
-                ->setFileConstraints(new Assert\File([
-                    'mimeTypes' => ['application/pdf'],
-                    'mimeTypesMessage' => 'Please upload a valid PDF document',
-                ]))
+                ->setFileConstraints(new Assert\File(mimeTypes: ['application/pdf'], mimeTypesMessage: 'Please upload a valid PDF document'))
                 ->setBasePath('/uploads/documents/')
                 ->hideOnIndex(),
             TextareaField::new('description', 'Description')

@@ -10,7 +10,6 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Stringable;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
 
 #[ORM\Entity(repositoryClass: EquipesRepository::class)]
 #[ORM\HasLifecycleCallbacks]
@@ -169,7 +168,7 @@ class Equipes implements Stringable
      * Set responsable
      *
      */
-    public function setResponsable(MembresCrestic $membresCrestic = null): static
+    public function setResponsable(?MembresCrestic $membresCrestic = null): static
     {
         $this->responsable = $membresCrestic;
 
@@ -185,7 +184,7 @@ class Equipes implements Stringable
      * Set responsable
      *
      */
-    public function setCoResponsable(MembresCrestic $membresCrestic = null): static
+    public function setCoResponsable(?MembresCrestic $membresCrestic = null): static
     {
         $this->coResponsable = $membresCrestic;
 

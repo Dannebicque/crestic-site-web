@@ -47,10 +47,7 @@ class ProjetsHasFinanceursRepository  extends ServiceEntityRepository
         $result = [];
         $array  =  $this->findAllFinanceursFromProjet($id_projet);
 
-        /**
-         * @var  $key
-         * @var ProjetsHasFinanceurs $value
-         */
+        /** @var ProjetsHasFinanceurs $value */
         foreach ($array as $value)
         {
             $id = $value->getFinanceur()->getId();

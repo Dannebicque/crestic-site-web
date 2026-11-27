@@ -102,9 +102,8 @@ class MembresCresticRepository extends ServiceEntityRepository
      */
     public function findAllMembresCresticBuilder(array|null $array_options = null): ?QueryBuilder
     {
-        $result = null;
         if (is_array($array_options) && array_key_exists('role', $array_options)) {
-            $result = match ($array_options['role']) {
+            return match ($array_options['role']) {
                 'ROLE_RESPONSABLE', 'ROLE_UTILISATEUR' => $this->createQueryBuilder('a', 'a.id')
                     ->where('a.id = ?1 and a.ancienMembresCrestic = false')
                     ->orderBy('a.nom', 'ASC')
@@ -113,14 +112,10 @@ class MembresCresticRepository extends ServiceEntityRepository
                     ->where('a.ancienMembresCrestic = false')
                     ->orderBy('a.nom', 'ASC'),
             };
-        } else {
-            $result = $this->createQueryBuilder('a', 'a.id')
-                ->where('a.ancienMembresCrestic = false')
-                ->orderBy('a.nom', 'ASC')
-            ;
         }
-
-        return $result;
+        return $this->createQueryBuilder('a', 'a.id')
+            ->where('a.ancienMembresCrestic = false')
+            ->orderBy('a.nom', 'ASC');
     }
 
     /**
@@ -341,30 +336,9 @@ class MembresCresticRepository extends ServiceEntityRepository
      */
     public function findMembreCresticBuilder(array $data): QueryBuilder
     {
-        $queryBuilder = $this->createQueryBuilder('a','a.id');
+        $queryBuilder = $this->createQueryBuilder('a', 'a.id');
         $queryBuilder->orderBy('a.nom', 'ASC');
         $queryBuilder->where('a.ancienMembresCrestic = 0');
-
-        $nom = array_key_exists('nom', $data) ? $data['nom'] : '';
-        if ($nom != '')
-        {
-            $queryBuilder->andWhere('a.nom LIKE :nom');
-            $queryBuilder->setParameter('nom',"%".$nom."%");
-        }
-
-        $prenom = array_key_exists('prenom', $data) ? $data['prenom'] : '';
-        if ($prenom != '')
-        {
-            $queryBuilder->andWhere('a.prenom LIKE :prenom');
-            $queryBuilder->setParameter('prenom',"%".$prenom."%");
-        }
-
-        $keywords = array_key_exists('keywords', $data) ? $data['keywords'] : '';
-        if ($keywords != '')
-        {
-            $queryBuilder->andWhere('a.url LIKE :keywords OR a.cv LIKE :keywords OR a.themes LIKE :keywords OR a.pointsForts LIKE :keywords OR a.responsabilitesScientifiques LIKE :keywords OR a.responsabilitesAdministratives LIKE :keywords OR a.valorisation LIKE :keywords  OR a.enseignements LIKE :keywords OR a.responsabiliteFonction LIKE :keywords');
-            $queryBuilder->setParameter('keywords',"%".$keywords."%");
-        }
 
         return $this->extracted($data, $queryBuilder);
     }
@@ -425,22 +399,22 @@ class MembresCresticRepository extends ServiceEntityRepository
      */
     public function extracted(array $data, QueryBuilder $queryBuilder): QueryBuilder
     {
-        $nom = $data['nom'];
-        if ($nom != '') {
+        $nom = (string) ($data['nom'] ?? '');
+        if ($nom !== '') {
             $queryBuilder->andWhere('a.nom LIKE :nom');
-            $queryBuilder->setParameter('nom', "%" . $nom . "%");
+            $queryBuilder->setParameter('nom', '%' . $nom . '%');
         }
 
-        $prenom = $data['prenom'];
-        if ($prenom != '') {
+        $prenom = (string) ($data['prenom'] ?? '');
+        if ($prenom !== '') {
             $queryBuilder->andWhere('a.prenom LIKE :prenom');
-            $queryBuilder->setParameter('prenom', "%" . $prenom . "%");
+            $queryBuilder->setParameter('prenom', '%' . $prenom . '%');
         }
 
-        $keywords = $data['keywords'];
-        if ($keywords != '') {
-            $queryBuilder->andWhere('a.url LIKE :keywords OR a.cv LIKE :keywords OR a.themes LIKE :keywords OR a.pointsForts LIKE :keywords OR a.responsabilitesScientifiques LIKE :keywords OR a.responsabilitesAdministratives LIKE :keywords OR a.valorisation LIKE :keywords  OR a.enseignements LIKE :keywords OR a.responsabiliteFonction LIKE :keywords');
-            $queryBuilder->setParameter('keywords', "%" . $keywords . "%");
+        $keywords = (string) ($data['keywords'] ?? '');
+        if ($keywords !== '') {
+            $queryBuilder->andWhere('a.url LIKE :keywords OR a.cv LIKE :keywords OR a.themes LIKE :keywords OR a.responsabilitesScientifiques LIKE :keywords OR a.responsabilitesAdministratives LIKE :keywords OR a.valorisation LIKE :keywords OR a.enseignements LIKE :keywords OR a.responsabiliteFonction LIKE :keywords');
+            $queryBuilder->setParameter('keywords', '%' . $keywords . '%');
         }
 
         return $queryBuilder;

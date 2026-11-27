@@ -14,7 +14,12 @@ use App\Entity\Plateformes;
 use App\Entity\Projets;
 use App\Entity\Sites;
 use App\Kernel;
+use App\Repository\ActualitesRepository;
+use App\Repository\AgendaRepository;
 use App\Repository\CmsRepository;
+use App\Repository\EquipesRepository;
+use App\Repository\MembresCresticRepository;
+use App\Repository\ProjetsRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,16 +30,36 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class DefaultController extends AbstractController
 {
-    public function __construct(private readonly Kernel $kernel, private readonly ManagerRegistry $managerRegistry, private readonly \App\Repository\CmsRepository $cmsRepository)
+    public function __construct(private readonly Kernel $kernel, private readonly ManagerRegistry $managerRegistry, private readonly CmsRepository $cmsRepository)
     {
     }
 
     #[Route(path: '/accueil', name: 'default_homepage')]
-    public function index(): Response
-    {
+    public function index(
+        EquipesRepository $equipesRepository,
+        MembresCresticRepository $membresCresticRepository,
+        ProjetsRepository $projetsRepository,
+        ActualitesRepository $actualitesRepository,
+        AgendaRepository $agendaRepository,
+    ): Response {
         $page = $this->cmsRepository->findOneBy(['slug' => 'presentation']);
+        $equipes = $equipesRepository->findAllEquipesActives();
+        $membresCount = $membresCresticRepository->count(['ancienMembresCrestic' => false]);
+        $projetsCount = $projetsRepository->count(['actif' => true]);
+        $actualites = $actualitesRepository->findListingPage('actualites', null, 0, 3);
+
+        $agenda = array_slice($agendaRepository->findEventComing(), 0, 3);
+        if ($agenda === []) {
+            $agenda = $agendaRepository->findBy([], ['datedebut' => 'DESC'], 3);
+        }
+
         return $this->render('default/index.html.twig', [
-            'page' => $page
+            'page' => $page,
+            'equipes' => $equipes,
+            'membresCount' => $membresCount,
+            'projetsCount' => $projetsCount,
+            'actualites' => $actualites,
+            'agenda' => $agenda,
         ]);
     }
 
@@ -115,40 +140,32 @@ class DefaultController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/tinyMce/upload', name: 'tinymce_upload')]
-    public function uploadImageTinyMce(Request $request): \Symfony\Component\HttpFoundation\JsonResponse|Response
+    #[Route(path: '/tinyMce/upload', name: 'tinymce_upload', methods: ['POST'])]
+    public function uploadImageTinyMce(Request $request): JsonResponse
     {
-        //gérer l'upload
-
-        if ($request->files !== null) {
-            foreach ($request->files as $file) {
-                //var_dump($file);
-                // générer un nom aléatoire et essayer de deviner l'extension (plus sécurisé)
-                $extension = $file->guessExtension();
-                if (!$extension) {
-                    // l'extension n'a pas été trouvée
-                    $extension = 'bin';
-                }
-
-                $nomfile = random_int(1, 99999) . '_' . date('YmdHis') . '.' . $extension;
-                $dir = $this->kernel->getProjectDir() . '/public/uploads/images/';
-                $filetowrite = $request->getSchemeAndHttpHost() . '/uploads/images/' . $nomfile;
-                $file->move($dir, $nomfile);
-
-                return new JsonResponse(['location' => $filetowrite]);
-            }
-
-            // Accept upload if there was no origin, or if it is an accepted origin
-
-            // Respond to the successful upload with JSON.
-            // Use a location key to specify the path to the saved image resource.
-            // { location : '/your/uploaded/image/file'}
-        } else {
-            // Notify editor that the upload failed
-            header("HTTP/1.0 500 Server Error");
+        if ($request->files->count() === 0) {
+            return new JsonResponse(['error' => 'Aucun fichier reçu'], Response::HTTP_BAD_REQUEST);
         }
 
-        return new Response('', Response::HTTP_OK);
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        foreach ($request->files as $file) {
+            if (!$file instanceof \Symfony\Component\HttpFoundation\File\UploadedFile || !$file->isValid()) {
+                return new JsonResponse(['error' => 'Fichier invalide'], Response::HTTP_BAD_REQUEST);
+            }
+
+            $extension = $file->guessExtension();
+            if ($extension === null || !in_array(strtolower($extension), $allowedExtensions, true)) {
+                return new JsonResponse(['error' => 'Format de fichier non autorisé'], Response::HTTP_UNSUPPORTED_MEDIA_TYPE);
+            }
+
+            $nomfile = bin2hex(random_bytes(8)) . '_' . date('YmdHis') . '.' . $extension;
+            $dir = $this->kernel->getProjectDir() . '/public/uploads/images/';
+            $file->move($dir, $nomfile);
+
+            return new JsonResponse(['location' => $request->getSchemeAndHttpHost() . '/uploads/images/' . $nomfile]);
+        }
+
+        return new JsonResponse(['error' => 'Échec de l\'upload'], Response::HTTP_INTERNAL_SERVER_ERROR);
     }
 
     #[Route(path: '/deconnexion', name: 'security_logout')]

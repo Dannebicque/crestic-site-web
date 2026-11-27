@@ -43,8 +43,9 @@ class ProjetsCrudController extends AbstractCrudController
 
         if (!$this->isGranted('ROLE_ADMINISTRATEUR')) {
             # Getting data User wise
+            $user = $this->getUser();
             $queryBuilder->where('entity.responsable = :user')
-                ->setParameter('user', $this->getUser()->getId());
+                ->setParameter('user', $user instanceof MembresCrestic ? $user->getId() : null);
         }
 
         return $queryBuilder;
@@ -74,9 +75,9 @@ class ProjetsCrudController extends AbstractCrudController
             DateField::new('dateFin', 'Fin du projet'),
             TextField::new('financement'),
             ChoiceField::new('typeprojet', 'Type de projet')->setChoices(Data::TAB_CATEGORIES_PROJETS),
-            AssociationField::new('categorie','Catégorie de projet')->setCrudController(CategorieProjet::class),
+            AssociationField::new('categorie','Catégorie de projet')->setCrudController(CategorieProjetCrudController::class),
             TextField::new('porteurprojet', 'Porteur du projet'),
-            AssociationField::new('responsable', 'Responsable pour le CReSTIC')->setCrudController(MembresCrestic::class)->hideOnIndex(),
+            AssociationField::new('responsable', 'Responsable pour le CReSTIC')->setCrudController(MembresCresticCrudController::class)->hideOnIndex(),
             ImageField::new('image', 'Illustration du projet')->setUploadDir('/public/uploads/projets/')->hideOnIndex(),
             TextEditorField::new('description', 'Description')->setFormType(CKEditorType::class)->hideOnIndex()->setNumOfRows(20),
 

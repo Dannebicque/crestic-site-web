@@ -45,7 +45,7 @@ class EquipesHasMembres implements Stringable
      * Set equipe
      *
      */
-    public function setEquipe(Equipes $equipe = null): static
+    public function setEquipe(?Equipes $equipe = null): static
     {
         $this->equipe = $equipe;
 
@@ -57,7 +57,7 @@ class EquipesHasMembres implements Stringable
      *
      * @return Equipes
      */
-    public function getEquipe()
+    public function getEquipe(): ?\App\Entity\Equipes
     {
         return $this->equipe;
     }
@@ -67,7 +67,7 @@ class EquipesHasMembres implements Stringable
      *
      * @param MembresCrestic|null $membreCrestic
      */
-    public function setMembreCrestic(MembresCrestic $membreCrestic = null): static
+    public function setMembreCrestic(?MembresCrestic $membreCrestic = null): static
     {
         $this->membreCrestic = $membreCrestic;
 
@@ -79,7 +79,7 @@ class EquipesHasMembres implements Stringable
      *
      * @return MembresCrestic
      */
-    public function getMembreCrestic()
+    public function getMembreCrestic(): ?\App\Entity\MembresCrestic
     {
         return $this->membreCrestic;
     }

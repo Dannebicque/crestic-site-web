@@ -16,6 +16,7 @@ class StatistiquesPublicationsController extends AbstractController
     public function __construct(private readonly \App\Repository\DepartementsRepository $departementsRepository, private readonly \App\Repository\EquipesRepository $equipesRepository, private readonly \App\Classes\Hal $hal)
     {
     }
+
     #[\Symfony\Component\Routing\Attribute\Route(path: '/administration/publications/statistiques', name: 'admin_statistiques_publications')]
     public function index(): Response
     {

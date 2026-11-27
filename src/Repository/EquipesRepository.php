@@ -91,7 +91,7 @@ class EquipesRepository extends ServiceEntityRepository
     public function findEquipesDepartement($departement)
     {
         return $this->createQueryBuilder('e')
-            ->innerJoin('CRESTICEquipesBundle:EquipesHasDepartements', 'ed', 'WITH', 'e.id = ed.equipe')
+            ->innerJoin(\App\Entity\EquipesHasDepartements::class, 'ed', 'WITH', 'e.id = ed.equipe')
             ->where('ed.departement = :departement')
             ->andWhere('e.active = 1')
             ->setParameter('departement', $departement)

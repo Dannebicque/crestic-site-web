@@ -21,7 +21,7 @@ class EmploisType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('titre', TextType::class, ['label' => "Titre de l'offre"])
-            ->add('resume', TextType::class, ['label' => 'Résumé de l\'offre'])
+            ->add('resume', TextType::class, ['label' => "Résumé de l'offre"])
             ->add('description', TextareaType::class,
                 ['label' => "Description de l'offre", 'attr' => ['class' => 'tinyMCE']])
             ->add('debut', DateType::class, ['label' => 'Début souhaité'])

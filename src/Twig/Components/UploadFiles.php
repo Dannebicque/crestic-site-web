@@ -52,19 +52,19 @@ class UploadFiles
 
     private function processFileUpload(UploadedFile $uploadedFile): string
     {
-        $uploadedFile->move('uploads/membresCrestic', $uploadedFile->getClientOriginalName());
-        $this->membreCrestic->setImage($uploadedFile->getClientOriginalName());
+        $extension = $uploadedFile->guessExtension() ?? 'bin';
+        $filename = bin2hex(random_bytes(8)) . '.' . $extension;
+        $uploadedFile->move('uploads/membresCrestic', $filename);
+        $this->membreCrestic->setImage($filename);
 
         $this->entityManager->flush();
-        return $uploadedFile->getClientOriginalName();
+        return $filename;
     }
 
     private function validateSingleFile(UploadedFile $uploadedFile): void
     {
         $constraintViolationList = $this->validator->validate($uploadedFile, [
-            new Assert\File([
-                'maxSize' => '1M',
-            ]),
+            new Assert\Image(maxSize: '1M'),
         ]);
 
         if (0 === \count($constraintViolationList)) {

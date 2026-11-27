@@ -23,7 +23,7 @@ class ActualitesRepository  extends ServiceEntityRepository
         parent::__construct($registry, Actualites::class);
     }
 
-    public function findAll()
+    public function findAll(): array
     {
         return $this->findBy([], ['updated' => 'desc']);
     }
@@ -145,7 +145,7 @@ class ActualitesRepository  extends ServiceEntityRepository
         }
 
         // Shuffle the tags
-        uksort($tagWeights, fn(): bool => random_int(0, mt_getrandmax()) > random_int(0, mt_getrandmax()));
+        uksort($tagWeights, static fn (): int => random_int(-1, 1));
 
         $max = max($tagWeights);
 
@@ -166,48 +166,33 @@ class ActualitesRepository  extends ServiceEntityRepository
 
         $queryBuilder->innerJoin($type_actualite, 'tyac'  , 'WITH' , 'a.id = tyac.id');
 
-        $projet_id = $data['projet'];
-        if ($projet_id != '' && $projet_id != "-2")
-        {
-            if ($projet_id == "-1")
-            {
-                $queryBuilder->innerJoin('CRESTICProjetsBundle:Projets', 'pr'  , 'WITH' , 'a.projet = pr.id');
-            }
-            else
-            {
-                $queryBuilder->innerJoin('CRESTICProjetsBundle:Projets', 'pr'  , 'WITH' , 'a.projet = pr.id AND pr.id = :projet_id');
-                $queryBuilder->setParameter('projet_id' ,$projet_id);
-
+        $projet_id = $data['projet'] ?? '';
+        if ($projet_id != '' && $projet_id != '-2') {
+            if ($projet_id == '-1') {
+                $queryBuilder->innerJoin(\App\Entity\Projets::class, 'pr', 'WITH', 'a.projet = pr.id');
+            } else {
+                $queryBuilder->innerJoin(\App\Entity\Projets::class, 'pr', 'WITH', 'a.projet = pr.id AND pr.id = :projet_id');
+                $queryBuilder->setParameter('projet_id', $projet_id);
             }
         }
 
-        $equipe_id = $data['equipe'];
-        if ($equipe_id != '' && $equipe_id != "-2")
-        {
-            if ($equipe_id == "-1")
-            {
-
-                $queryBuilder->innerJoin('CRESTICEquipesBundle:Equipes', 'eq'  , 'WITH' , 'a.equipe = eq.id');
-            }
-            else
-            {
-                $queryBuilder->innerJoin('CRESTICEquipesBundle:Equipes', 'eq'  , 'WITH' , 'a.equipe = eq.id AND eq.id = :equipe_id');
-                $queryBuilder->setParameter('equipe_id' ,$equipe_id);
+        $equipe_id = $data['equipe'] ?? '';
+        if ($equipe_id != '' && $equipe_id != '-2') {
+            if ($equipe_id == '-1') {
+                $queryBuilder->innerJoin(\App\Entity\Equipes::class, 'eq', 'WITH', 'a.equipe = eq.id');
+            } else {
+                $queryBuilder->innerJoin(\App\Entity\Equipes::class, 'eq', 'WITH', 'a.equipe = eq.id AND eq.id = :equipe_id');
+                $queryBuilder->setParameter('equipe_id', $equipe_id);
             }
         }
 
-        $plateforme_id = $data['plateforme'];
-        if ($plateforme_id != '' && $plateforme_id != "-2")
-        {
-            if ($plateforme_id == "-1")
-            {
-
-                $queryBuilder->innerJoin('CRESTICPlateformesBundle:Plateformes', 'pl'  , 'WITH' , 'a.plateforme = pl.id');
-            }
-            else
-            {
-                $queryBuilder->innerJoin('CRESTICPlateformesBundle:Plateformes', 'pl'  , 'WITH' , 'a.plateforme = pl.id AND pl.id = :plateforme_id');
-                $queryBuilder->setParameter('plateforme_id' ,$plateforme_id);
+        $plateforme_id = $data['plateforme'] ?? '';
+        if ($plateforme_id != '' && $plateforme_id != '-2') {
+            if ($plateforme_id == '-1') {
+                $queryBuilder->innerJoin(\App\Entity\Plateformes::class, 'pl', 'WITH', 'a.plateforme = pl.id');
+            } else {
+                $queryBuilder->innerJoin(\App\Entity\Plateformes::class, 'pl', 'WITH', 'a.plateforme = pl.id AND pl.id = :plateforme_id');
+                $queryBuilder->setParameter('plateforme_id', $plateforme_id);
             }
         }
 

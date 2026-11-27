@@ -19,11 +19,11 @@ class EquipesHasDepartements implements Stringable
 
     #[ORM\ManyToOne(targetEntity: 'Equipes', fetch: 'EAGER', inversedBy: 'departements')]
     #[ORM\JoinColumn(name: 'equipe_id', referencedColumnName: 'id')]
-    private ?Equipes $equipes = null;
+    private ?Equipes $equipe = null;
 
     #[ORM\ManyToOne(targetEntity: 'Departements', inversedBy: 'equipes')]
     #[ORM\JoinColumn(name: 'departement_id', referencedColumnName: 'id')]
-    private ?Departements $departements = null;
+    private ?Departements $departement = null;
 
     public function __toString(): string
     {
@@ -42,9 +42,9 @@ class EquipesHasDepartements implements Stringable
      * Set equipe
      *
      */
-    public function setEquipe(Equipes $equipes = null): static
+    public function setEquipe(?Equipes $equipe = null): static
     {
-        $this->equipes = $equipes;
+        $this->equipe = $equipe;
 
         return $this;
     }
@@ -54,18 +54,18 @@ class EquipesHasDepartements implements Stringable
      *
      * @return Equipes
      */
-    public function getEquipe()
+    public function getEquipe(): ?\App\Entity\Equipes
     {
-        return $this->equipes;
+        return $this->equipe;
     }
 
     /**
      * Set departement
      *
      */
-    public function setDepartement(Departements $departements = null): static
+    public function setDepartement(?Departements $departement = null): static
     {
-        $this->departements = $departements;
+        $this->departement = $departement;
 
         return $this;
     }
@@ -75,8 +75,8 @@ class EquipesHasDepartements implements Stringable
      *
      * @return Departements
      */
-    public function getDepartement()
+    public function getDepartement(): ?\App\Entity\Departements
     {
-        return $this->departements;
+        return $this->departement;
     }
 }

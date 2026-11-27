@@ -20,7 +20,7 @@ class PlateformesHasSliders implements Stringable
     private int $id;
 
     #[ORM\ManyToOne(targetEntity: 'Plateformes', inversedBy: 'sliders')]
-    private ?Plateformes $plateformes = null;
+    private ?Plateformes $plateforme = null;
 
     #[ORM\ManyToOne(targetEntity: 'Slider', inversedBy: 'plateformes')]
     private ?Slider $slider = null;
@@ -43,9 +43,9 @@ class PlateformesHasSliders implements Stringable
      * Set plateforme
      *
      */
-    public function setPlateforme(Plateformes $plateformes = null): static
+    public function setPlateforme(?Plateformes $plateforme = null): static
     {
-        $this->plateformes = $plateformes;
+        $this->plateforme = $plateforme;
 
         return $this;
     }
@@ -55,16 +55,16 @@ class PlateformesHasSliders implements Stringable
      *
      * @return Plateformes
      */
-    public function getPlateforme()
+    public function getPlateforme(): ?\App\Entity\Plateformes
     {
-        return $this->plateformes;
+        return $this->plateforme;
     }
 
     /**
      * Set slider
      *
      */
-    public function setSlider(Slider $slider = null): static
+    public function setSlider(?Slider $slider = null): static
     {
         $this->slider = $slider;
 

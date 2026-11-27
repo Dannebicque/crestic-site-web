@@ -12,16 +12,12 @@ use Doctrine\ORM\Mapping as ORM;
 use Stringable;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
 
-/**
- * Slider
- *
- * @Vich\Uploadable
- */
 #[ORM\Entity(repositoryClass: SliderRepository::class)]
 #[ORM\HasLifecycleCallbacks]
+#[Vich\Uploadable]
 class Slider implements Stringable
 {
     #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
@@ -32,11 +28,7 @@ class Slider implements Stringable
     #[ORM\Column(name: 'image', type: \Doctrine\DBAL\Types\Types::STRING, length: 100)]
     private string $image = 'noimage.png';
 
-    /**
-     * NOTE: This is not a mapped field of entity metadata, just a simple property.
-     *
-     * @Vich\UploadableField(mapping="slider_images", fileNameProperty="image")
-     */
+    #[Vich\UploadableField(mapping: 'slider_images', fileNameProperty: 'image')]
     private ?File $imageFile = null;
 
     #[ORM\Column(name: 'url', type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
@@ -49,10 +41,10 @@ class Slider implements Stringable
     private ?string $texte = null;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
-    private ?DateTime $created = null;
+    private ?DateTime $created;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
-    private ?DateTime $updated = null;
+    private ?DateTime $updated;
 
     #[ORM\OneToMany(mappedBy: 'slider', targetEntity: 'EquipesHasSliders', cascade: ['persist'])]
     private Collection $equipes;
@@ -65,7 +57,7 @@ class Slider implements Stringable
 
     #[ORM\ManyToOne(targetEntity: 'MembresCrestic')]
     #[ORM\OrderBy(['nom' => 'ASC'])]
-    private ?MembresCrestic $membresCrestic = null;
+    private ?MembresCrestic $auteur = null;
 
     public function __construct()
     {
@@ -190,7 +182,7 @@ class Slider implements Stringable
      * must be able to accept an instance of 'File' as the bundle will inject one here
      * during Doctrine hydration.
      */
-    public function setImageFile(File|UploadedFile $image = null): void
+    public function setImageFile(File|UploadedFile|null $image = null): void
     {
         $this->imageFile = $image;
 
@@ -331,18 +323,18 @@ class Slider implements Stringable
      *
      * @return \App\Entity\MembresCrestic
      */
-    public function getAuteur()
+    public function getAuteur(): ?\App\Entity\MembresCrestic
     {
-        return $this->membresCrestic;
+        return $this->auteur;
     }
 
     /**
      * Set auteur
      *
      */
-    public function setAuteur(MembresCrestic $membresCrestic = null): static
+    public function setAuteur(?MembresCrestic $auteur = null): static
     {
-        $this->membresCrestic = $membresCrestic;
+        $this->auteur = $auteur;
 
         return $this;
     }

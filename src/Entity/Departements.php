@@ -52,11 +52,12 @@ class Departements implements Stringable
     public function __construct()
     {
         $this->equipes = new ArrayCollection();
+        $this->membres = new ArrayCollection();
     }
 
     public function __toString(): string
     {
-        return $this->getNom();
+        return (string) $this->getNom();
     }
 
     /**
@@ -128,7 +129,7 @@ class Departements implements Stringable
      *
      * @return MembresCrestic
      */
-    public function getMembreCrestic()
+    public function getMembreCrestic(): ?\App\Entity\MembresCrestic
     {
         return $this->membreCrestic;
     }
@@ -138,7 +139,7 @@ class Departements implements Stringable
      *
      * @param MembresCrestic|null $membreCrestic
      */
-    public function setMembreCrestic(MembresCrestic $membreCrestic = null): static
+    public function setMembreCrestic(?MembresCrestic $membreCrestic = null): static
     {
         $this->membreCrestic = $membreCrestic;
 

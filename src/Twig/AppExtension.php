@@ -13,30 +13,13 @@ use Twig\TwigFunction;
 /**
  * Class AppExtension.
  */
-class AppExtension extends AbstractExtension
+class AppExtension
 {
     public function __construct(private readonly RouterInterface $router, protected Configuration $config)
     {
     }
 
-    public function getFilters()
-    {
-        return [
-            new TwigFilter('linkMembre', $this->linkMembre(...)),
-            new TwigFilter('formatFichier', $this->formatFichier(...)),
-            new TwigFilter('tel_format', $this->telFormat(...)),
-            new TwigFilter('moisfr', $this->moisfr(...)),
-            new TwigFilter('statut_long', $this->statutLong(...))
-        ];
-    }
-
-    public function getFunctions(): array
-    {
-        return [
-            new TwigFunction('settings', $this->getSetting(...))
-        ];
-    }
-
+    #[\Twig\Attribute\AsTwigFilter(name: 'formatFichier')]
     public function formatFichier(string $fichier): string
     {
         //récupération de l'extension
@@ -45,13 +28,15 @@ class AppExtension extends AbstractExtension
         return strtolower($ext);
     }
 
-    public function telFormat($number)
+    #[\Twig\Attribute\AsTwigFilter(name: 'tel_format')]
+    public function telFormat($number): string
     {
-        str_replace(['.', '-', ' '], '', (string)$number);
+        $cleaned = str_replace(['.', '-', ' '], '', (string) $number);
 
-        return \strlen((string)$number) === 10 ? chunk_split((string)$number, 2, ' ') : $number;
+        return \strlen($cleaned) === 10 ? trim(chunk_split($cleaned, 2, ' ')) : (string) $number;
     }
 
+    #[\Twig\Attribute\AsTwigFilter(name: 'moisfr')]
     public function moisfr(string|int $date): string
     {
         $mois = ['01' => 'Jan',
@@ -66,21 +51,23 @@ class AppExtension extends AbstractExtension
             '10' => 'Oct',
             '11' => 'Nov',
             '12' => 'Déc'];
-        return $mois[$date];
+        $key = str_pad((string) $date, 2, '0', STR_PAD_LEFT);
+
+        return $mois[$key] ?? (string) $date;
     }
 
+    #[\Twig\Attribute\AsTwigFilter(name: 'linkMembre')]
     public function linkMembre($obj): string
     {
         if ($obj !== null) {
-            $html = '<a href="' . $this->router->generate('public_membres_profil',
+            return '<a href="' . $this->router->generate('public_membres_profil',
                     ['slug' => $obj->getSlug()]) . '" target="_blank" title = "Profil de ' . $obj->getDisplay() . '">' . $obj->getDisplay() . '</a>';
-        } else {
-            $html = ' - ';
         }
 
-        return $html;
+        return ' - ';
     }
 
+    #[\Twig\Attribute\AsTwigFilter(name: 'statut_long')]
     public function statutLong(?string $status): string
     {
         if ($status === null || $status === '') {
@@ -119,6 +106,7 @@ class AppExtension extends AbstractExtension
         $this->config = $configuration;
     }
 
+    #[\Twig\Attribute\AsTwigFunction(name: 'settings')]
     public function getSetting($name): string
     {
         return $this->config->get($name);

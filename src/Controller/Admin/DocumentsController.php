@@ -57,7 +57,7 @@ class DocumentsController extends AbstractController
 
             $categorieDocument = new CategorieDocument();
             $parentId = $request->request->get('parent');
-            if ($parentId !== null && $parentId !== '' && $parentId !== 'null') {
+            if (!in_array($parentId, [null, '', 'null'], true)) {
                 if ((!is_string($parentId) && !is_int($parentId)) || !ctype_digit((string) $parentId)) {
                     return new JsonResponse(['error' => 'La rubrique parente est invalide.'], Response::HTTP_BAD_REQUEST);
                 }
@@ -187,6 +187,7 @@ class DocumentsController extends AbstractController
         $originalName = pathinfo($fichier->getClientOriginalName(), PATHINFO_FILENAME);
         $slug = strtolower((string) $this->slugger->slug($originalName));
         $slug = substr($slug !== '' ? $slug : 'document', 0, 100);
+
         $extension = strtolower($fichier->getClientOriginalExtension());
         if (!preg_match('/^[a-z0-9]{1,12}$/', $extension)) {
             $extension = $fichier->guessExtension() ?? '';

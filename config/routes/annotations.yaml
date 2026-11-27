@@ -14,7 +14,7 @@ en_homepage:
 
 controllers:
     resource: ../../src/Controller/
-    type: annotation
+    type: attribute
     prefix: /{_locale}
     defaults:
         _locale: fr
@@ -23,4 +23,4 @@ controllers:
 
 kernel:
     resource: ../../src/Kernel.php
-    type: annotation
+    type: attribute

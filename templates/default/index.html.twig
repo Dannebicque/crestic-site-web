@@ -1,18 +1,208 @@
 {% extends 'base.html.twig' %}
 
 {% block content %}
-	<div class="row">
-		<div class="col-sm-12">
-			{% if page != null %}
-				<div class="heading mb20">
-					<h1>
-						{{ page.titre }}
-					</h1>
-				</div>
-				<p class="da-text-justify">
-					{{ page.texte|raw }}
-				</p>
-			{% endif %}
-		</div>
-	</div>
+    {% set isEn = app.request.locale == 'en' %}
+
+    <div class="home-page">
+        {# Hero Section #}
+        <section class="home-hero">
+            <div class="home-hero-content">
+                <span class="home-eyebrow">
+                    {{ isEn ? 'Research Unit URCA · EA 3804' : 'Unité de recherche URCA · EA 3804' }}
+                </span>
+                <h1 class="home-hero-title">
+                    {% if page != null %}
+                        {{ page.titre }}
+                    {% else %}
+                        CReSTIC
+                    {% endif %}
+                </h1>
+                <p class="home-hero-lead">
+                    {{ isEn
+                        ? 'Centre for Research in Information and Communication Science and Technology — Computer Science, Automation and Signal Processing across Grand-Est.'
+                        : 'Centre de Recherche en Sciences et Technologies de l’Information et de la Communication — Informatique, Automatique et Traitement du Signal.' }}
+                </p>
+                <div class="home-hero-actions">
+                    <a href="#home-equipes" class="btn btn-primary">
+                        <span class="fa fa-sitemap"></span>
+                        {{ isEn ? 'Explore research teams' : 'Découvrir nos équipes' }}
+                    </a>
+                    <a href="{{ path('public_membres') }}" class="btn btn-default">
+                        <span class="fa fa-users"></span>
+                        {{ isEn ? 'Directory & Members' : 'Annuaire des membres' }}
+                    </a>
+                    <a href="{{ path('public_projets') }}" class="btn btn-default">
+                        <span class="fa fa-flask"></span>
+                        {{ isEn ? 'Research Projects' : 'Projets de recherche' }}
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        {# Key Numbers #}
+        <section class="home-stats-grid" aria-label="{{ isEn ? 'Key figures' : 'Chiffres clés' }}">
+            <a href="{{ path('public_membres') }}" class="home-stat-card">
+                <div class="home-stat-icon"><span class="fa fa-users"></span></div>
+                <div class="home-stat-value">{{ membresCount }}</div>
+                <div class="home-stat-label">{{ isEn ? 'Active members' : 'Membres actifs' }}</div>
+            </a>
+            <a href="#home-equipes" class="home-stat-card">
+                <div class="home-stat-icon"><span class="fa fa-sitemap"></span></div>
+                <div class="home-stat-value">{{ equipes|length }}</div>
+                <div class="home-stat-label">{{ isEn ? 'Research teams' : 'Équipes de recherche' }}</div>
+            </a>
+            <a href="{{ path('public_projets') }}" class="home-stat-card">
+                <div class="home-stat-icon"><span class="fa fa-rocket"></span></div>
+                <div class="home-stat-value">{{ projetsCount }}</div>
+                <div class="home-stat-label">{{ isEn ? 'Active projects' : 'Projets actifs' }}</div>
+            </a>
+            <a href="{{ path('public_publications') }}" class="home-stat-card">
+                <div class="home-stat-icon"><span class="fa fa-book"></span></div>
+                <div class="home-stat-value">HAL</div>
+                <div class="home-stat-label">{{ isEn ? 'Open publications' : 'Publications HAL' }}</div>
+            </a>
+        </section>
+
+        {# Presentation #}
+        {% if page != null %}
+            <section class="home-section">
+                <div class="home-about-card">
+                    <div class="home-section-header">
+                        <h2>
+                            <span class="fa fa-university"></span>
+                            {{ page.titre }}
+                        </h2>
+                    </div>
+                    <div class="home-about-text da-text-justify">
+                        {{ page.texte|raw }}
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+
+        {# Research Teams #}
+        {% if equipes is not empty %}
+            <section class="home-section" id="home-equipes">
+                <div class="home-section-header">
+                    <h2>
+                        <span class="fa fa-sitemap"></span>
+                        {{ isEn ? 'Research Teams' : 'Nos équipes de recherche' }}
+                    </h2>
+                    <span class="home-section-meta">
+                        {{ equipes|length }} {{ isEn ? 'active teams' : 'équipes actives' }}
+                    </span>
+                </div>
+                <div class="home-team-grid">
+                    {% for equipe in equipes %}
+                        <a href="{{ path('public_equipes_profil', {slug: equipe.slug}) }}" class="home-team-card">
+                            <div class="home-team-top">
+                                <span class="home-team-badge">{{ equipe.nom }}</span>
+                                <span class="fa fa-arrow-right home-team-arrow"></span>
+                            </div>
+                            <h3 class="home-team-title">{{ equipe.nomlong ?: equipe.nom }}</h3>
+                            {% if equipe.responsable %}
+                                <div class="home-team-lead">
+                                    <span class="fa fa-user-o"></span>
+                                    {{ equipe.responsable.display }}
+                                </div>
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        {# Latest News & Agenda #}
+        <section class="home-section">
+            <div class="home-split-grid">
+                <div class="home-feed-panel">
+                    <div class="home-section-header">
+                        <h2>
+                            <span class="fa fa-newspaper-o"></span>
+                            {{ isEn ? 'Latest News' : 'Dernières actualités' }}
+                        </h2>
+                        <a href="{{ path('public_actualites') }}" class="home-see-all">
+                            {{ isEn ? 'View all' : 'Toutes les actualités' }} <span class="fa fa-angle-right"></span>
+                        </a>
+                    </div>
+                    {% if actualites is not empty %}
+                        <div class="home-feed-list">
+                            {% for actu in actualites %}
+                                <a href="{{ path('public_actualites_show', {slug: actu.slug}) }}" class="home-feed-item">
+                                    <div class="home-feed-date">
+                                        <span class="day">{{ actu.dateactu|date('d') }}</span>
+                                        <span class="month">{{ actu.dateactu|date('M y') }}</span>
+                                    </div>
+                                    <div class="home-feed-body">
+                                        <h3>{{ actu.titre }}</h3>
+                                        <p>{{ actu.message|striptags|slice(0, 120) }}{% if actu.message|striptags|length > 120 %}...{% endif %}</p>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="home-empty">{{ isEn ? 'No news at the moment.' : 'Aucune actualité récente.' }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="home-feed-panel">
+                    <div class="home-section-header">
+                        <h2>
+                            <span class="fa fa-calendar"></span>
+                            {{ isEn ? 'Agenda & Events' : 'Agenda & Événements' }}
+                        </h2>
+                        <a href="{{ path('public_agenda') }}" class="home-see-all">
+                            {{ isEn ? 'Full agenda' : 'Tout l’agenda' }} <span class="fa fa-angle-right"></span>
+                        </a>
+                    </div>
+                    {% if agenda is not empty %}
+                        <div class="home-feed-list">
+                            {% for event in agenda %}
+                                <a href="{{ path('public_agenda_show', {id: event.id}) }}" class="home-feed-item">
+                                    <div class="home-feed-date home-feed-date-accent">
+                                        <span class="day">{{ event.datedebut|date('d') }}</span>
+                                        <span class="month">{{ event.datedebut|date('M y') }}</span>
+                                    </div>
+                                    <div class="home-feed-body">
+                                        <h3>{{ event.titre }}</h3>
+                                        <p>
+                                            {% if event.type %}<span class="home-event-tag">{{ event.type }}</span>{% endif %}
+                                            {% if event.lieu %}<span class="fa fa-map-marker"></span> {{ event.lieu }}{% endif %}
+                                        </p>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="home-empty">{{ isEn ? 'No scheduled events.' : 'Aucun événement programmé.' }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        {# Quick Access Strip #}
+        <section class="home-quick-grid">
+            <a href="{{ path('public_emploi', {type: 'emploi'}) }}" class="home-quick-card">
+                <span class="fa fa-briefcase home-quick-icon"></span>
+                <div>
+                    <strong>{{ isEn ? 'Jobs & Internships' : 'Offres d’emploi & stages' }}</strong>
+                    <span>{{ isEn ? 'Join our research teams' : 'Rejoindre nos équipes' }}</span>
+                </div>
+            </a>
+            <a href="{{ path('public_plateformes_index') }}" class="home-quick-card">
+                <span class="fa fa-cogs home-quick-icon"></span>
+                <div>
+                    <strong>{{ isEn ? 'Platforms' : 'Plateformes techniques' }}</strong>
+                    <span>{{ isEn ? 'Discover our facilities' : 'Découvrir nos équipements' }}</span>
+                </div>
+            </a>
+            <a href="{{ path('public_contact') }}" class="home-quick-card">
+                <span class="fa fa-map-marker home-quick-icon"></span>
+                <div>
+                    <strong>{{ isEn ? 'Contact & Access' : 'Contact & accès' }}</strong>
+                    <span>{{ isEn ? 'Reims, Troyes, Châlons, Charleville' : 'Sites du laboratoire' }}</span>
+                </div>
+            </a>
+        </section>
+    </div>
 {% endblock %}

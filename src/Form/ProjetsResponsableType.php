@@ -41,7 +41,7 @@ class ProjetsResponsableType extends AbstractType
             ->add('categorie', EntityType::class, ['class' => CategorieProjet::class, 'choice_label' => 'libelle', 'label' => 'Catégorie de menu'])
             ->add('projetInternational', ChoiceType::class, ['label'    => 'Projet international', 'choices'  => ['Oui' => true, 'Non' => false], 'expanded' => true])
             ->add('projetValorisation', ChoiceType::class, ['label'    => 'Projet de valorisation', 'choices'  => ['Oui' => true, 'Non' => false], 'expanded' => true])
-            ->add('projetThese', ChoiceType::class, ['label'    => 'Projet support d\'une thèse', 'choices'  => ['Oui' => true, 'Non' => false], 'expanded' => true])
+            ->add('projetThese', ChoiceType::class, ['label'    => "Projet support d'une thèse", 'choices'  => ['Oui' => true, 'Non' => false], 'expanded' => true])
             ->add('projetRi', ChoiceType::class, ['label'    => 'Projet Relations Internationales', 'choices'  => ['Oui' => true, 'Non' => false], 'expanded' => true]);
     }
 

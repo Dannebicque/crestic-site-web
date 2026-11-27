@@ -22,7 +22,7 @@ class DocumentsRepository  extends ServiceEntityRepository
         parent::__construct($registry, Documents::class);
     }
 
-    public function findAll()
+    public function findAll(): array
     {
         return $this->findBy([], ['updated' => 'desc']);
     }

@@ -10,15 +10,11 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\HttpFoundation\File\File;
-use Vich\UploaderBundle\Mapping\Annotation as Vich;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
-/**
- * Financeurs
- *
- * @Vich\Uploadable
- */
 #[ORM\Entity(repositoryClass: FinanceursRepository::class)]
 #[ORM\HasLifecycleCallbacks]
+#[Vich\Uploadable]
 class Financeurs implements \Stringable
 {
     #[ORM\Column(name: 'id', type: \Doctrine\DBAL\Types\Types::INTEGER)]
@@ -60,7 +56,7 @@ class Financeurs implements \Stringable
 
     public function __toString(): string
     {
-        return $this->getNom();
+        return (string) $this->getNom();
     }
 
     /**
@@ -150,7 +146,7 @@ class Financeurs implements \Stringable
      * must be able to accept an instance of 'File' as the bundle will inject one here
      * during Doctrine hydration.
      */
-    public function setImageFile(File|\Symfony\Component\HttpFoundation\File\UploadedFile $image = null): void
+    public function setImageFile(File|\Symfony\Component\HttpFoundation\File\UploadedFile|null $image = null): void
     {
         $this->imageFile = $image;
 

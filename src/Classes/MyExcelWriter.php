@@ -64,88 +64,90 @@ class MyExcelWriter
 
     public function writeCellXY(int $col, int $row, mixed $value = '', array $options = []): void
     {
-        if ($value instanceof \UnitEnum) {
+        if ($value instanceof \BackedEnum) {
             $value = $value->value;
+        } elseif ($value instanceof \UnitEnum) {
+            $value = $value->name;
         }
 
         $this->worksheet->setCellValue([$col, $row], $value);
         // traiter les options
         // style n'est pas un tableau
-        if (is_array($options)) {
-            foreach ($options as $key => $valeur) {
-                switch ($key) {
-                    case 'style':
-                        switch ($valeur) {
-                            case 'HORIZONTAL_RIGHT':
-                                $this->worksheet->getCell([$col,
-                                    $row])->getStyle()->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-                                break;
-                            case 'HORIZONTAL_CENTER':
-                                $this->worksheet->getCell([$col,
-                                    $row])->getStyle()->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-                                break;
-                            case 'numerique':
-                                $this->worksheet->getCell([$col,
-                                    $row])->getStyle()->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
-                                break;
+        foreach ($options as $key => $valeur) {
+            switch ($key) {
+                case 'style':
+                    switch ($valeur) {
+                        case 'HORIZONTAL_RIGHT':
+                            $this->worksheet->getCell([$col,
+                                $row])->getStyle()->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+                            break;
+                        case 'HORIZONTAL_CENTER':
+                            $this->worksheet->getCell([$col,
+                                $row])->getStyle()->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                            break;
+                        case 'numerique':
+                            $this->worksheet->getCell([$col,
+                                $row])->getStyle()->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
+                            break;
 
-                            case 'numerique3':
-                                $this->worksheet->getCell([$col,
-                                    $row])->getStyle()->getNumberFormat()->setFormatCode('#,##0.000');
-                                break;
-                        }
+                        case 'numerique3':
+                            $this->worksheet->getCell([$col,
+                                $row])->getStyle()->getNumberFormat()->setFormatCode('#,##0.000');
+                            break;
+                    }
 
-                        break;
-                    case 'valign':
-                        switch ($valeur) {
-                            case 'VERTICAL_TOP':
-                                $this->worksheet->getCell([$col,
-                                    $row])->getStyle()->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
-                                break;
-                            case 'VERTICAL_CENTER':
-                                $this->worksheet->getCell([$col,
-                                    $row])->getStyle()->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
-                                break;
-                            case 'VERTICAL_BOTTOM':
-                                $this->worksheet->getCell([$col,
-                                    $row])->getStyle()->getAlignment()->setVertical(Alignment::VERTICAL_BOTTOM);
-                                break;
-                        }
+                    break;
+                case 'valign':
+                    switch ($valeur) {
+                        case 'VERTICAL_TOP':
+                            $this->worksheet->getCell([$col,
+                                $row])->getStyle()->getAlignment()->setVertical(Alignment::VERTICAL_TOP);
+                            break;
+                        case 'VERTICAL_CENTER':
+                            $this->worksheet->getCell([$col,
+                                $row])->getStyle()->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+                            break;
+                        case 'VERTICAL_BOTTOM':
+                            $this->worksheet->getCell([$col,
+                                $row])->getStyle()->getAlignment()->setVertical(Alignment::VERTICAL_BOTTOM);
+                            break;
+                    }
 
-                        break;
-                    case 'number_format':
-                        $this->worksheet->getCell([$col,
-                            $row])->getStyle()->getNumberFormat()->setFormatCode($valeur);
-                        break;
-                    case 'color':
-                        if (str_starts_with((string) $valeur, '#')) {
-                            $valeur = mb_substr((string) $valeur, 1, mb_strlen((string) $valeur));
-                        }
+                    break;
+                case 'number_format':
+                    $this->worksheet->getCell([$col,
+                        $row])->getStyle()->getNumberFormat()->setFormatCode($valeur);
+                    break;
+                case 'color':
+                    if (str_starts_with((string) $valeur, '#')) {
+                        $valeur = mb_substr((string) $valeur, 1, mb_strlen((string) $valeur));
+                    }
 
-                        $this->worksheet->getCell([$col,
-                            $row])->getStyle()->getFont()->getColor()->setARGB('FF' . $valeur);
-                        break;
-                    case 'font-size':
-                        $this->worksheet->getCell([$col, $row])->getStyle()->getFont()->setSize($valeur);
-                        break;
-                    case 'font-weight':
-                        $this->worksheet->getCell([$col, $row])->getStyle()->getFont()->setBold(true);
-                        break;
-                    case 'font-italic':
-                        $this->worksheet->getCell([$col, $row])->getStyle()->getFont()->setItalic(true);
-                        break;
-                    case 'wrap':
-                        $this->worksheet->getCell([$col, $row])->getStyle()->getAlignment()->setWrapText(true);
-                        break;
-                }
+                    $this->worksheet->getCell([$col,
+                        $row])->getStyle()->getFont()->getColor()->setARGB('FF' . $valeur);
+                    break;
+                case 'font-size':
+                    $this->worksheet->getCell([$col, $row])->getStyle()->getFont()->setSize($valeur);
+                    break;
+                case 'font-weight':
+                    $this->worksheet->getCell([$col, $row])->getStyle()->getFont()->setBold(true);
+                    break;
+                case 'font-italic':
+                    $this->worksheet->getCell([$col, $row])->getStyle()->getFont()->setItalic(true);
+                    break;
+                case 'wrap':
+                    $this->worksheet->getCell([$col, $row])->getStyle()->getAlignment()->setWrapText(true);
+                    break;
             }
         }
     }
 
     public function writeCellName(string $adresse, mixed $value, array $options = []): void
     {
-        if ($value instanceof \UnitEnum) {
+        if ($value instanceof \BackedEnum) {
             $value = $value->value;
+        } elseif ($value instanceof \UnitEnum) {
+            $value = $value->name;
         }
 
         $this->worksheet->setCellValue($adresse, $value);

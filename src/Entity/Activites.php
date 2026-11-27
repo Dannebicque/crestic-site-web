@@ -136,7 +136,7 @@ class Activites
      * Set membreCrestic
      *
      */
-    public function setMembreCrestic(MembresCrestic $membresCrestic = null): static
+    public function setMembreCrestic(?MembresCrestic $membresCrestic = null): static
     {
         $this->membreCrestic = $membresCrestic;
 

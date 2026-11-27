@@ -24,14 +24,14 @@ return RectorConfig::configure()
     )
     // Register single rule
     ->withRules([
-        TypedPropertyFromStrictConstructorRector::class
+        TypedPropertyFromStrictConstructorRector::class,
+        \Rector\Php84\Rector\Param\ExplicitNullableParamTypeRector::class,
     ])
     // prepared sets of rules to be applied
     ->withPreparedSets(
         deadCode: true,
         codeQuality: true,
         codingStyle: true,
-        naming: true,
         privatization: true,
         typeDeclarations: true,
         rectorPreset: true,
@@ -39,6 +39,5 @@ return RectorConfig::configure()
     ->withPhpSets(php82: true)
     ->withSets([
         DoctrineSetList::DOCTRINE_CODE_QUALITY,
-        SymfonySetList::SYMFONY_64,
         SymfonySetList::SYMFONY_CODE_QUALITY,
     ]);

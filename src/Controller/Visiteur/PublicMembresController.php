@@ -33,6 +33,9 @@ class PublicMembresController extends AbstractController
     public function profil($slug): Response
     {
         $user = $this->managerRegistry->getRepository(MembresCrestic::class)->findOneBy(['slug' => $slug]);
+        if ($user === null) {
+            throw $this->createNotFoundException('Membre non trouvé');
+        }
 
         return $this->render('publicMembres/profil.html.twig', ['user' => $user]);
     }

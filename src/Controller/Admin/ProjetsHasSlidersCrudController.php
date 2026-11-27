@@ -47,8 +47,10 @@ class ProjetsHasSlidersCrudController extends AbstractCrudController
 
         if (!$this->isGranted('ROLE_ADMINISTRATEUR')) {
             # Getting data User wise
-            $queryBuilder->where('entity.responsable = :user')
-                ->setParameter('user', $this->getUser()?->getId());
+            $user = $this->getUser();
+            $queryBuilder->leftJoin('entity.projet', 'pr')
+                ->where('pr.responsable = :user')
+                ->setParameter('user', $user instanceof \App\Entity\MembresCrestic ? $user->getId() : null);
         }
 
         return $queryBuilder;
@@ -60,18 +62,21 @@ class ProjetsHasSlidersCrudController extends AbstractCrudController
     {
 
         if (!$this->isGranted('ROLE_ADMINISTRATEUR')) {
+            $user = $this->getUser();
+            $userId = $user instanceof \App\Entity\MembresCrestic ? $user->getId() : null;
+
             return [
                 AssociationField::new('projet', 'Projet')
-                    ->setQueryBuilder($this->projetsRepository->createQueryBuilder('eq')
+                    ->setQueryBuilder(fn () => $this->projetsRepository->createQueryBuilder('eq')
                         ->where('eq.responsable = :user')
-                        ->setParameter('user', $this->getUser()?->getId())
-                        ->orderBy('eq.nom', 'ASC')),
+                        ->setParameter('user', $userId)
+                        ->orderBy('eq.titre', 'ASC')),
                 AssociationField::new('slider', 'Image de slider')->renderAsEmbeddedForm( SliderCrudController::class),
             ];
         }
 
         return [
-            AssociationField::new('projet', 'Projet')->setCrudController( Equipes::class),
+            AssociationField::new('projet', 'Projet')->setCrudController(ProjetsCrudController::class),
             AssociationField::new('slider', 'Image de slider')->renderAsEmbeddedForm( SliderCrudController::class),
 
         ];

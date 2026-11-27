@@ -46,7 +46,6 @@
     <link href="{{ asset('assets/jquery-ui-1.11.4/jquery-ui.css') }}" rel="stylesheet"/>
     <link href="{{ asset('assets/datatables/datatables.min.css') }}" rel="stylesheet"/>
     <link href="{{ asset('assets/lou-multi-select-a789e06/css/multi-select.css') }}" rel="stylesheet"/>
-    <link href="{{ asset('assets/css/nosstyles.css') }}" rel="stylesheet"/>
     <link href="{{ asset('assets/fullcalendar/fullcalendar.css') }}" rel="stylesheet"/>
     <link href="{{ asset('assets/select2-master/dist/css/select2.min.css') }}" rel="stylesheet"/>
     <link href="{{ asset('assets/css/crestic26112023.css') }}" rel="stylesheet"/>
@@ -124,6 +123,7 @@
 
 {{ include('top-menu.html.twig') }}
 
+<main class="page-main">
 {% block mainContent %}
     <div class="content-40mg">
         <div class="container">
@@ -134,6 +134,7 @@
         </div>
     </div>
 {% endblock %}
+</main>
 
 <!-- Begin Footer -->
 <footer class="footer-light">

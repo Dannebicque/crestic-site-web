@@ -10,14 +10,15 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route(name: 'utilisateur_intranet_')]
+#[Route(path: '/intranet', name: 'utilisateur_intranet_')]
 class IntranetController extends AbstractController
 {
 
     public function __construct(private readonly \App\Repository\CategorieDocumentRepository $categorieDocumentRepository)
     {
     }
-    #[Route(path: 'intranet/documents', name: 'utilisateur_intranet_documents')]
+
+    #[Route(path: '/documents', name: 'documents')]
     public function documents(): Response
     {
         return $this->render('utilisateur/intranet/documents.html.twig', [
@@ -25,7 +26,7 @@ class IntranetController extends AbstractController
         ]);
     }
 
-    #[Route(path: 'intranet/documents/liste', name: 'utilisateur_intranet_liste_documents')]
+    #[Route(path: '/documents/liste', name: 'liste_documents')]
     public function listeDocuments(
         Request $request
     ): Response

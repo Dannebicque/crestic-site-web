@@ -97,7 +97,7 @@ class ProjetsRepository  extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function findAll()
+    public function findAll(): array
     {
         return $this->findBy([], ['titre' => 'ASC']);
     }

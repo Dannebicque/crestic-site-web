@@ -38,7 +38,7 @@ class DepartementsCrudController extends AbstractCrudController
         return [
             TextField::new('nom', 'Nom du département'),
             TextField::new('sigle', 'Sigle'),
-            AssociationField::new('membreCrestic', 'Responsable')->setCrudController( MembresCrestic::class),
+            AssociationField::new('membreCrestic', 'Responsable')->setCrudController(MembresCresticCrudController::class),
             TextEditorField::new('theme', 'Thème')->setFormType(CKEditorType::class)->hideOnIndex()->setNumOfRows(20)
 
 

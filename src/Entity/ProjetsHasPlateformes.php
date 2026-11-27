@@ -21,10 +21,10 @@ class ProjetsHasPlateformes implements Stringable
 
     #[ORM\ManyToOne(targetEntity: 'Projets', inversedBy: 'plateformes')]
     #[ORM\JoinColumn(name: 'projets_id', referencedColumnName: 'id')]
-    private ?Projets $projets = null;
+    private ?Projets $projet = null;
 
     #[ORM\ManyToOne(targetEntity: 'Plateformes', inversedBy: 'projets')]
-    private ?Plateformes $plateformes = null;
+    private ?Plateformes $plateforme = null;
 
 
     public function __toString(): string
@@ -46,9 +46,9 @@ class ProjetsHasPlateformes implements Stringable
      * Set projet
      *
      */
-    public function setProjet(Projets $projets = null): static
+    public function setProjet(?Projets $projet = null): static
     {
-        $this->projets = $projets;
+        $this->projet = $projet;
 
         return $this;
     }
@@ -58,18 +58,18 @@ class ProjetsHasPlateformes implements Stringable
      *
      * @return Projets
      */
-    public function getProjet()
+    public function getProjet(): ?\App\Entity\Projets
     {
-        return $this->projets;
+        return $this->projet;
     }
 
     /**
      * Set plateforme
      *
      */
-    public function setPlateforme(Plateformes $plateformes = null): static
+    public function setPlateforme(?Plateformes $plateforme = null): static
     {
-        $this->plateformes = $plateformes;
+        $this->plateforme = $plateforme;
 
         return $this;
     }
@@ -79,8 +79,8 @@ class ProjetsHasPlateformes implements Stringable
      *
      * @return Plateformes
      */
-    public function getPlateforme()
+    public function getPlateforme(): ?\App\Entity\Plateformes
     {
-        return $this->plateformes;
+        return $this->plateforme;
     }
 }

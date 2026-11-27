@@ -15,6 +15,7 @@ class PublicDocumentationController extends AbstractController
     public function __construct(private readonly ManagerRegistry $managerRegistry)
     {
     }
+
     #[Route(path: '/documents/', name: 'public_documentation')]
     public function index(): Response
     {

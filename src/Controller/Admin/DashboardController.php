@@ -65,14 +65,16 @@ class DashboardController extends AbstractDashboardController
         }
 
         foreach ($membres as $membre) {
-            ++$data[$membre->getStatus()];
+            $status = $membre->getStatus();
+            $label = ($status !== null && $status !== '') ? $status : 'Non renseigné';
+            $data[$label] = ($data[$label] ?? 0) + 1;
             ++$total;
         }
 
         $chart = $this->chartBuilder->createChart(Chart::TYPE_PIE);
 
         $chart->setData([
-            'labels' => $keys,
+            'labels' => array_keys($data),
             'datasets' => [
                 [
                     'label' => 'Membres du CReSTIC',

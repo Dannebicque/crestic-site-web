@@ -15,6 +15,7 @@ class PublicActualitesController extends AbstractController
     public function __construct(private readonly ActualitesRepository $actualitesRepository)
     {
     }
+
     #[Route(path: '/actualites/', name: 'public_actualites')]
     public function index(Request $request): Response
     {
@@ -27,6 +28,7 @@ class PublicActualitesController extends AbstractController
             intro: 'Les dernières informations, événements et annonces du CReSTIC.',
         );
     }
+
     #[Route(path: '/actualites/interne', name: 'public_actualites_interne')]
     public function interne(Request $request): Response
     {
@@ -39,6 +41,7 @@ class PublicActualitesController extends AbstractController
             intro: 'Les messages réservés aux membres et informations de fonctionnement interne.',
         );
     }
+
     /**
      * @param $slug
      */

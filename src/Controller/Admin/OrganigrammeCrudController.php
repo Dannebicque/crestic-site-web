@@ -24,7 +24,7 @@ class OrganigrammeCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         return [
-            AssociationField::new('membreCrestic', 'Membre')->setCrudController(MembresCrestic::class),
+            AssociationField::new('membreCrestic', 'Membre')->setCrudController(MembresCresticCrudController::class),
             ChoiceField::new('responsabiliteFonction', 'Fonction')->setChoices(Data::TAB_ORGANIGRAMME),
             IntegerField::new('ordre', 'Ordre'),
         ];
@@ -36,7 +36,7 @@ class OrganigrammeCrudController extends AbstractCrudController
             // ...
             ->showEntityActionsInlined()
             ->setPageTitle('index', 'Organigramme')
-            ->setPageTitle('new', 'Ajouter un membre à l\'organigramme')
+            ->setPageTitle('new', "Ajouter un membre à l'organigramme")
             ->setPageTitle('edit', "Modifier un membre de l'organigramme")
             ;
     }

@@ -24,10 +24,10 @@ class CategorieDocument implements \Stringable
     #[ORM\OrderBy(['libelle' => 'ASC'])]
     private Collection $enfants;
 
-    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'enfants')]
     private ?self $categorieParent = null;
 
-    #[ORM\OneToMany(mappedBy: 'categorieDocument', targetEntity: DocumentsInternes::class)]
+    #[ORM\OneToMany(mappedBy: 'categorie', targetEntity: DocumentsInternes::class)]
     #[ORM\OrderBy(['fichier' => 'ASC'])]
     private Collection $documentsInternes;
 

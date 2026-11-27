@@ -45,7 +45,7 @@ class EquipesHasSliders implements Stringable
      * Set equipe
      *
      */
-    public function setEquipe(Equipes $equipe = null): static
+    public function setEquipe(?Equipes $equipe = null): static
     {
         $this->equipe = $equipe;
 
@@ -57,7 +57,7 @@ class EquipesHasSliders implements Stringable
      *
      * @return Equipes
      */
-    public function getEquipe()
+    public function getEquipe(): ?\App\Entity\Equipes
     {
         return $this->equipe;
     }
@@ -66,7 +66,7 @@ class EquipesHasSliders implements Stringable
      * Set slider
      *
      */
-    public function setSlider(Slider $slider = null): static
+    public function setSlider(?Slider $slider = null): static
     {
         $this->slider = $slider;
 

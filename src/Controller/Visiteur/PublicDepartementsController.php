@@ -16,11 +16,7 @@ class PublicDepartementsController extends AbstractController
     public function __construct(private readonly \App\Repository\DepartementsRepository $departementsRepository, private readonly \App\Repository\EquipesHasDepartementsRepository $equipesHasDepartementsRepository)
     {
     }
-    #[Route(path: '/departement/', name: 'public_departements')]
-    public function index(): Response
-    {
-        return $this->render('publicDepartements/index.html.twig');
-    }
+
     /**
      * @param $slug
      */

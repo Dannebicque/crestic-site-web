@@ -34,8 +34,8 @@ class MembresHasDepartementsCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         return [
-            AssociationField::new('membre', 'Membre')->setCrudController( MembresCrestic::class),
-            AssociationField::new('departement', 'Département')->setCrudController( Departements::class)
+            AssociationField::new('membre', 'Membre')->setCrudController(MembresCresticCrudController::class),
+            AssociationField::new('departement', 'Département')->setCrudController(DepartementsCrudController::class)
         ];
     }
 

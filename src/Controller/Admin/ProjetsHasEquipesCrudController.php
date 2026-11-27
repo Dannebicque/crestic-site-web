@@ -34,8 +34,8 @@ class ProjetsHasEquipesCrudController extends AbstractCrudController
     public function configureFields(string $pageName): iterable
     {
         return [
-            AssociationField::new('equipe', 'Equipe')->setCrudController( Equipes::class),
-            AssociationField::new('projet', 'Projet')->setCrudController( Projets::class)
+            AssociationField::new('equipe', 'Equipe')->setCrudController(EquipesCrudController::class),
+            AssociationField::new('projet', 'Projet')->setCrudController(ProjetsCrudController::class)
         ];
     }
 
